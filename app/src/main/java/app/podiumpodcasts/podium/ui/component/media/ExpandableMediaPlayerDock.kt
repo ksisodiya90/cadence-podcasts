@@ -148,8 +148,8 @@ import kotlin.math.sin
 val BottomPlayingDockHeight = 76.dp
 
 private val ExpressiveSheetSpring = spring<Float>(
-    dampingRatio = 0.78f,
-    stiffness = 340f
+    dampingRatio = 0.68f,
+    stiffness = 360f
 )
 
 /**
@@ -386,21 +386,37 @@ fun ExpandableMediaPlayerDock(
                     }
                     .pointerInput(dragTravelPx) {
                         val velocityTracker = VelocityTracker()
+                        var crossedThreshold = false
                         detectVerticalDragGestures(
-                            onDragStart = { velocityTracker.resetTracking() },
+                            onDragStart = {
+                                velocityTracker.resetTracking()
+                                crossedThreshold = false
+                                view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            },
                             onVerticalDrag = { change, dragAmount ->
                                 change.consume()
                                 velocityTracker.addPosition(change.uptimeMillis, change.position)
                                 val deltaProgress = -dragAmount / dragTravelPx
+                                val next = (expandProgress.value + deltaProgress).coerceIn(0f, 1f)
+                                if (!crossedThreshold && next > 0.16f) {
+                                    crossedThreshold = true
+                                    view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                                }
                                 scope.launch {
-                                    expandProgress.snapTo(
-                                        (expandProgress.value + deltaProgress).coerceIn(0f, 1f)
-                                    )
+                                    expandProgress.snapTo(next)
                                 }
                             },
                             onDragEnd = {
                                 val velocityY = velocityTracker.calculateVelocity().y
                                 val shouldExpand = velocityY < -500f || expandProgress.value > 0.16f
+                                if (shouldExpand) {
+                                    val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                                        android.view.HapticFeedbackConstants.CONFIRM
+                                    } else {
+                                        android.view.HapticFeedbackConstants.KEYBOARD_TAP
+                                    }
+                                    view.performHapticFeedback(code)
+                                }
                                 scope.launch {
                                     expandProgress.animateTo(
                                         targetValue = if (shouldExpand) 1f else 0f,
@@ -416,7 +432,10 @@ fun ExpandableMediaPlayerDock(
                         )
                     }
                     .pointerInput(Unit) {
-                        detectTapGestures { animateExpand() }
+                        detectTapGestures {
+                            view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            animateExpand()
+                        }
                     }
             ) {
                 CollapsedBottomPlayingPillDock(
@@ -438,17 +457,24 @@ fun ExpandableMediaPlayerDock(
             // Reusable swipe-down drag modifier attached both to the sheet AND directly to the album artwork
             val swipeDownModifier = Modifier.pointerInput(dragTravelPx) {
                 val velocityTracker = VelocityTracker()
+                var crossedCollapse = false
                 detectVerticalDragGestures(
-                    onDragStart = { velocityTracker.resetTracking() },
+                    onDragStart = {
+                        velocityTracker.resetTracking()
+                        crossedCollapse = false
+                    },
                     onVerticalDrag = { change, dragAmount ->
                         if (dragAmount > 0f || expandProgress.value < 1f) {
                             change.consume()
                             velocityTracker.addPosition(change.uptimeMillis, change.position)
                             val deltaProgress = -dragAmount / dragTravelPx
+                            val next = (expandProgress.value + deltaProgress).coerceIn(0f, 1f)
+                            if (!crossedCollapse && next < 0.80f) {
+                                crossedCollapse = true
+                                view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            }
                             scope.launch {
-                                expandProgress.snapTo(
-                                    (expandProgress.value + deltaProgress).coerceIn(0f, 1f)
-                                )
+                                expandProgress.snapTo(next)
                             }
                         }
                     },
@@ -456,6 +482,14 @@ fun ExpandableMediaPlayerDock(
                         if (expandProgress.value < 0.999f) {
                             val velocityY = velocityTracker.calculateVelocity().y
                             val shouldCollapse = velocityY > 450f || expandProgress.value < 0.80f
+                            if (shouldCollapse) {
+                                val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                                    android.view.HapticFeedbackConstants.GESTURE_END
+                                } else {
+                                    android.view.HapticFeedbackConstants.CLOCK_TICK
+                                }
+                                view.performHapticFeedback(code)
+                            }
                             scope.launch {
                                 expandProgress.animateTo(
                                     targetValue = if (shouldCollapse) 0f else 1f,

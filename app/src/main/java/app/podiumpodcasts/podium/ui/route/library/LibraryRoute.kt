@@ -319,13 +319,49 @@ fun LibraryRoute(
                     }
                 }
 
-                // When no folders exist, span full width as a sleek horizontal CTA card (no empty right void)
+                // When no folders exist, span full width as a sleek horizontal CTA card + show subscribed shows below so there is no empty white void
                 if (nonSystemLists.itemCount == 0) {
                     item(key = "CREATE_FOLDER_EMPTY", span = { GridItemSpan(maxLineSpan) }) {
                         CreateFirstFolderBanner(
                             modifier = Modifier.animateItem(),
                             onClick = { vm.showListCreateBottomSheet.value = true }
                         )
+                    }
+
+                    if (subscriptionsPager.itemCount > 0) {
+                        item(key = "YOUR_SHOWS_HEADER", span = { GridItemSpan(maxLineSpan) }) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 6.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "Your shows",
+                                    style = Typography.titleSmallEmphasized.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "${subscriptionsPager.itemCount} followed",
+                                    style = Typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        items(
+                            count = subscriptionsPager.itemCount.coerceAtMost(6),
+                            key = { idx -> "FOLDER_PREVIEW_SHOW_${subscriptionsPager[idx]?.podcast?.origin ?: idx}" }
+                        ) { index ->
+                            subscriptionsPager[index]?.let { bundle ->
+                                SubscribedShowGridCard(
+                                    modifier = Modifier.animateItem(),
+                                    bundle = bundle,
+                                    onClick = { onClickPodcast(bundle.podcast.origin) }
+                                )
+                            }
+                        }
                     }
                 } else {
                     item(key = "CREATE_FOLDER") {

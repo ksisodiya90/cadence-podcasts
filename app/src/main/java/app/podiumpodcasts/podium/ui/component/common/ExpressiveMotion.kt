@@ -38,21 +38,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Tactile Material 3 Expressive spring bounce press modifier.
- * Scales cleanly to [pressedScale] on touch and rebounds with an energetic low-damped spring.
+ * Tactile Material 3 Expressive spring bounce press modifier with built-in haptic feedback.
+ * Scales cleanly to [pressedScale] on touch, fires a crisp haptic tick, and rebounds with a lively spring.
  */
 fun Modifier.bouncyClickable(
     enabled: Boolean = true,
-    pressedScale: Float = 0.93f,
+    pressedScale: Float = 0.92f,
+    haptic: Boolean = true,
     onClick: () -> Unit
 ): Modifier = composed {
+    val view = androidx.compose.ui.platform.LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed && enabled) pressedScale else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
+            dampingRatio = 0.45f,
+            stiffness = 560f
         ),
         label = "bouncyPressScale"
     )
@@ -66,7 +68,12 @@ fun Modifier.bouncyClickable(
             interactionSource = interactionSource,
             indication = null,
             enabled = enabled,
-            onClick = onClick
+            onClick = {
+                if (haptic) {
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                }
+                onClick()
+            }
         )
 }
 
