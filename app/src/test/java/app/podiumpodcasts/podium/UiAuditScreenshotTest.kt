@@ -77,7 +77,11 @@ class UiAuditScreenshotTest {
     private lateinit var context: Context
     private lateinit var db: AppDatabase
     private lateinit var settingsRepository: SettingsRepository
-    private val outDir = File("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/42e630b4-9ebf-4aa7-b79c-da15129b7f36/scratch/emu_shots")
+    private val outDir: File = File(
+        System.getProperty("ui.audit.outDir")
+            ?: System.getenv("UI_AUDIT_OUT_DIR")
+            ?: File(System.getProperty("user.dir"), "build/ui-audit-screenshots").absolutePath
+    )
 
     private lateinit var samplePodcast: PodcastModel
     private lateinit var sampleEpisode: PodcastEpisodeModel
@@ -85,7 +89,9 @@ class UiAuditScreenshotTest {
 
     @Before
     fun setup() {
-        outDir.mkdirs()
+        check(outDir.isDirectory || outDir.mkdirs()) {
+            "Could not create screenshot output directory: ${outDir.absolutePath}"
+        }
         context = ApplicationProvider.getApplicationContext()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()

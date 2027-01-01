@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.aboutLibraries)
     alias(libs.plugins.android.application)
@@ -7,6 +9,32 @@ plugins {
     id("kotlin-parcelize")
     id("com.google.devtools.ksp")
 }
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun signingValue(propertyKey: String, envKey: String): String? =
+    keystoreProperties.getProperty(propertyKey)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE") ?: "cadence-release.jks"
+val releaseStorePassword = signingValue("storePassword", "SIGNING_STORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "SIGNING_KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "SIGNING_KEY_PASSWORD")
+val releaseKeystore = file(releaseStoreFile)
+
+val missingSigningValues = buildList {
+    if (releaseStorePassword == null) add("storePassword (keystore.properties storePassword, or env SIGNING_STORE_PASSWORD)")
+    if (releaseKeyAlias == null) add("keyAlias (keystore.properties keyAlias, or env SIGNING_KEY_ALIAS)")
+    if (releaseKeyPassword == null) add("keyPassword (keystore.properties keyPassword, or env SIGNING_KEY_PASSWORD)")
+    if (!releaseKeystore.exists()) add("keystore file (looked for ${releaseKeystore.absolutePath}; set storeFile in keystore.properties or SIGNING_STORE_FILE)")
+}
+
+val hasReleaseSigning = missingSigningValues.isEmpty()
 
 android {
     namespace = "app.podiumpodcasts.podium"
@@ -33,10 +61,12 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("cadence-release.jks")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: "cadence2026release"
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "cadence"
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: "cadence2026release"
+            if (hasReleaseSigning) {
+                storeFile = releaseKeystore
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -49,7 +79,7 @@ android {
                 "proguard-rules.pro"
             )
 
-            signingConfig = signingConfigs["release"]
+            signingConfig = if (hasReleaseSigning) signingConfigs["release"] else null
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -194,4 +224,14 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+gradle.taskGraph.whenReady {
+    if (!hasReleaseSigning && allTasks.any { it.name.contains("Release") }) {
+        throw GradleException(
+            "Release signing is not configured. Missing: " +
+                missingSigningValues.joinToString("; ") +
+                ". Create keystore.properties at the repo root (it is gitignored) with storeFile, storePassword, keyAlias and keyPassword, or set SIGNING_STORE_FILE, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS and SIGNING_KEY_PASSWORD, then retry."
+        )
+    }
 }
