@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,9 +93,28 @@ fun FloatingPillNavBar(
     modifier: Modifier = Modifier
 ) {
     val visibleItems = NavBarItems.entries
+    val isDark = app.podiumpodcasts.podium.ui.theme.LocalIsDarkTheme.current
+
+    // Subtle expressive micro-pulse on the capsule whenever the active page changes
+    val barPulse = remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(currentNavKey) {
+        barPulse.animateTo(
+            targetValue = 1.025f,
+            animationSpec = spring(dampingRatio = 0.5f, stiffness = 700f)
+        )
+        barPulse.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 480f)
+        )
+    }
 
     Surface(
-        modifier = modifier.height(FloatingNavPillHeight),
+        modifier = modifier
+            .height(FloatingNavPillHeight)
+            .graphicsLayer {
+                scaleX = barPulse.value
+                scaleY = barPulse.value
+            },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -121,20 +141,28 @@ fun FloatingPillNavBar(
                     label = "navPillWidth"
                 )
                 val pillColor by animateColorAsState(
-                    targetValue = if (selected) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        Color.Transparent
+                    targetValue = when {
+                        selected && isDark -> MaterialTheme.colorScheme.primaryContainer
+                        selected -> MaterialTheme.colorScheme.primary
+                        else -> Color.Transparent
                     },
                     label = "navPillColor"
                 )
                 val iconTint by animateColorAsState(
-                    targetValue = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    targetValue = when {
+                        selected && isDark -> MaterialTheme.colorScheme.onPrimaryContainer
+                        selected -> MaterialTheme.colorScheme.onPrimary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     label = "navIconTint"
+                )
+                val iconScale by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (selected) 1.12f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = 0.45f,
+                        stiffness = 520f
+                    ),
+                    label = "navIconScale"
                 )
 
                 Surface(
@@ -155,7 +183,12 @@ fun FloatingPillNavBar(
                         Icon(
                             imageVector = item.icon,
                             contentDescription = stringResource(item.label),
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier
+                                .size(22.dp)
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                },
                             tint = iconTint
                         )
                         Text(
