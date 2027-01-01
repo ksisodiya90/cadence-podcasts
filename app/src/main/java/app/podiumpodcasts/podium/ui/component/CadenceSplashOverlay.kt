@@ -52,10 +52,10 @@ fun CadenceSplashOverlay(
     val luminousPeach = Color(0xFFFFD6C4)
     val arcColor = if (isDark) Color(0xFFE85A46) else warmCream
 
+    val baseDark = if (amoledBlack) Color.Black else Color(0xFF14100F)
     val backgroundBrush = if (isDark) {
-        val base = if (amoledBlack) Color.Black else Color(0xFF14100F)
         Brush.radialGradient(
-            colors = listOf(Color(0x22C83E2B), base),
+            colors = listOf(Color(0xFF26100D), baseDark),
             radius = 750f
         )
     } else {
