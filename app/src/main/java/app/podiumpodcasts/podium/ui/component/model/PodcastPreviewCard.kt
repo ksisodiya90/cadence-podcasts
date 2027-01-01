@@ -43,6 +43,7 @@ fun PodcastPreviewCard(
     modifier: Modifier = Modifier,
     podcast: PodcastPreviewModel,
     showSourceChip: Boolean = false,
+    titleMaxLines: Int = 2,
     onClick: () -> Unit
 ) {
     val artShape = RoundedCornerShape(16.dp)
@@ -130,7 +131,7 @@ fun PodcastPreviewCard(
 
         Text(
             text = podcast.title,
-            maxLines = 2,
+            maxLines = titleMaxLines,
             overflow = TextOverflow.Ellipsis,
             style = Typography.titleSmallEmphasized.copy(
                 fontSize = 13.sp,

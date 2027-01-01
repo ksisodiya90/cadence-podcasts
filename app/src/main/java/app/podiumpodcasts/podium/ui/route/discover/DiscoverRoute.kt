@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,10 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -253,40 +254,50 @@ fun DiscoverRoute(
                         is State.Loading -> LoadingLayout()
 
                         is State.Done -> {
-                            LazyVerticalGrid(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(bottom = LocalFloatingMediaPlayerHeight.current),
-                                columns = GridCells.Fixed(3),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                items(
-                                    count = state.result.size,
-                                    key = { idx -> "${state.result[idx].fetchUrl}_$idx" }
-                                ) { idx ->
-                                    val item = state.result[idx]
-                                    PodcastPreviewCard(
-                                        podcast = item,
-                                        onClick = { vm.clickPodcastPreview(item) }
-                                    )
-                                }
+                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                val columnCount = if (maxWidth < 600.dp) 2 else 3
 
-                                // Subtle, non-obstructive inline source attribution footer
-                                item(
-                                    key = "ATTRIBUTION_FOOTER",
-                                    span = { GridItemSpan(maxLineSpan) }
+                                LazyVerticalStaggeredGrid(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(bottom = LocalFloatingMediaPlayerHeight.current),
+                                    columns = StaggeredGridCells.Fixed(columnCount),
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalItemSpacing = 16.dp
                                 ) {
-                                    Text(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 12.dp, bottom = 6.dp),
-                                        text = vm.selectedSource.attribution,
-                                        style = Typography.labelSmall.copy(fontSize = 11.sp),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                        textAlign = TextAlign.Center
-                                    )
+                                    items(
+                                        count = state.result.size,
+                                        key = { idx -> "${state.result[idx].fetchUrl}_$idx" }
+                                    ) { idx ->
+                                        val item = state.result[idx]
+
+                                        // Deterministic per-card offset so rows never line up
+                                        val scatter = (((item.fetchUrl.hashCode() % 3) + 3) % 3) * 7
+
+                                        PodcastPreviewCard(
+                                            modifier = Modifier.padding(top = scatter.dp),
+                                            podcast = item,
+                                            titleMaxLines = if (item.title.length > 34) 3 else 2,
+                                            onClick = { vm.clickPodcastPreview(item) }
+                                        )
+                                    }
+
+                                    // Subtle, non-obstructive inline source attribution footer
+                                    item(
+                                        key = "ATTRIBUTION_FOOTER",
+                                        span = StaggeredGridItemSpan.FullLine
+                                    ) {
+                                        Text(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(top = 12.dp, bottom = 6.dp),
+                                            text = vm.selectedSource.attribution,
+                                            style = Typography.labelSmall.copy(fontSize = 11.sp),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
                                 }
                             }
                         }

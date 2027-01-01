@@ -14,8 +14,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -306,6 +308,7 @@ fun ExpandableMediaPlayerDock(
     var showSaveToListSheet by remember { mutableStateOf(false) }
     var showChaptersSheet by remember { mutableStateOf(false) }
     var showTranscriptSheet by remember { mutableStateOf(false) }
+    var showInlineTranscript by remember { mutableStateOf(false) }
 
     fun animateExpand() {
         scope.launch {
@@ -532,6 +535,7 @@ fun ExpandableMediaPlayerDock(
                         sleepTimerMinutes = sleepTimerState.value,
                         expandProgress = progress,
                         compactHeight = isVeryShortScreen,
+                        showInlineTranscript = showInlineTranscript,
                         albumSwipeModifier = swipeDownModifier,
                         onCollapse = { animateCollapse() },
                         onOpenInfo = {
@@ -546,6 +550,7 @@ fun ExpandableMediaPlayerDock(
                         onOpenSpeed = { showSpeedSheet = true },
                         onOpenChapters = { showChaptersSheet = true },
                         onOpenTranscript = { showTranscriptSheet = true },
+                        onToggleInlineTranscript = { showInlineTranscript = !showInlineTranscript },
                         onOpenFolders = {
                             if (vm.metadataEpisodeId != null) showSaveToListSheet = true
                         },
@@ -965,6 +970,7 @@ private fun ExpandedNowPlayingContent(
     sleepTimerMinutes: Int?,
     expandProgress: Float,
     compactHeight: Boolean,
+    showInlineTranscript: Boolean,
     albumSwipeModifier: Modifier,
     onCollapse: () -> Unit,
     onOpenInfo: () -> Unit,
@@ -973,6 +979,7 @@ private fun ExpandedNowPlayingContent(
     onOpenSpeed: () -> Unit,
     onOpenChapters: () -> Unit,
     onOpenTranscript: () -> Unit,
+    onToggleInlineTranscript: () -> Unit,
     onOpenFolders: () -> Unit,
     onOpenSleepTimer: () -> Unit
 ) {
@@ -1141,52 +1148,75 @@ private fun ExpandedNowPlayingContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 24.dp, vertical = 10.dp)
-                    .bouncyClickable(pressedScale = 0.97f, onClick = onOpenInfo),
+                    .align(Alignment.BottomCenter),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val subtitle = vm.mediaMetadata?.subtitle?.toString().orEmpty()
-                if (subtitle.isNotBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Text(
-                            text = subtitle,
-                            style = Typography.labelLarge.copy(
-                                color = palette.onBackdropMuted,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        if (vm.mediaSourceType is SourceTypeState.Downloaded) {
-                            Icon(
-                                imageVector = Icons.Rounded.DownloadDone,
-                                contentDescription = "Downloaded",
-                                modifier = Modifier.size(13.dp),
-                                tint = palette.onBackdropMuted
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(5.dp))
+                AnimatedVisibility(
+                    visible = showInlineTranscript && extras.transcriptCues.isNotEmpty(),
+                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
+                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
+                    label = "inlineTranscriptPanel"
+                ) {
+                    InlineTranscriptPanel(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        vm = vm,
+                        cues = extras.transcriptCues,
+                        palette = palette,
+                        isSynced = extras.isTranscriptSynced,
+                        compactHeight = compactHeight,
+                        onExpand = onOpenTranscript
+                    )
                 }
 
-                Text(
-                    text = vm.mediaMetadata?.title?.toString().orEmpty(),
-                    style = Typography.titleLarge.copy(
-                        color = palette.onBackdrop,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp,
-                        lineHeight = 28.sp
-                    ),
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 10.dp)
+                        .bouncyClickable(pressedScale = 0.97f, onClick = onOpenInfo),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    val subtitle = vm.mediaMetadata?.subtitle?.toString().orEmpty()
+                    if (subtitle.isNotBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Text(
+                                text = subtitle,
+                                style = Typography.labelLarge.copy(
+                                    color = palette.onBackdropMuted,
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (vm.mediaSourceType is SourceTypeState.Downloaded) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DownloadDone,
+                                    contentDescription = "Downloaded",
+                                    modifier = Modifier.size(13.dp),
+                                    tint = palette.onBackdropMuted
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(5.dp))
+                    }
+
+                    Text(
+                        text = vm.mediaMetadata?.title?.toString().orEmpty(),
+                        style = Typography.titleLarge.copy(
+                            color = palette.onBackdrop,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            lineHeight = 28.sp
+                        ),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
 
@@ -1282,15 +1312,17 @@ private fun ExpandedNowPlayingContent(
                         onClick = onOpenChapters
                     )
 
-                    // 4) Transcript pill (only active for real <podcast:transcript> feeds)
+                    // 4) Transcript pill: shows and hides the inline panel; opens the full sheet when there is no transcript
                     val hasTranscript = extras.transcriptCues.isNotEmpty()
                     ExpandedActionPill(
                         icon = Icons.Rounded.Subtitles,
                         label = "Transcript",
-                        active = hasTranscript,
+                        active = hasTranscript && showInlineTranscript,
                         dimmed = !hasTranscript && !isLoadingExtras,
                         palette = palette,
-                        onClick = onOpenTranscript
+                        onClick = {
+                            if (hasTranscript) onToggleInlineTranscript() else onOpenTranscript()
+                        }
                     )
 
                     // 5) Sleep Timer — compact circle when off, expands to pill with minutes when active

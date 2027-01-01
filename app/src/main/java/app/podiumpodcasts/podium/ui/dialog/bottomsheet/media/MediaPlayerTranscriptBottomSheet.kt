@@ -1079,7 +1079,7 @@ private fun TranscriptWordSyncedList(
     }
 }
 
-private fun buildWordSyncedText(
+internal fun buildWordSyncedText(
     cue: TranscriptCue,
     currentPosMs: Long,
     query: String,
