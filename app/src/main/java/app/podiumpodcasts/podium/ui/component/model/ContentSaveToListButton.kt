@@ -20,7 +20,9 @@ import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 @Composable
 fun ContentSaveToListButton(
     contentId: String,
-    isPodcast: Boolean
+    isPodcast: Boolean,
+    iconOnly: Boolean = false,
+    iconColors: androidx.compose.material3.IconToggleButtonColors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()
 ) {
     val db = LocalDatabase.current
 
@@ -28,25 +30,41 @@ fun ContentSaveToListButton(
 
     val isSaved = db.listItems().exists(contentId).collectAsState(false)
 
-    TonalToggleButton(
-        checked = isSaved.value,
-        onCheckedChange = {
-            showBottomSheet.value = true
-        }
-    ) {
-        AnimatedContent(
-            targetState = isSaved.value
-        ) { isSaved ->
-            ButtonLabelWithIconInset(
-                icon = when(isSaved) {
-                    true -> Icons.Rounded.Bookmarks
-                    false -> Icons.Rounded.BookmarkBorder
-                },
-                label = when(isSaved) {
-                    true -> stringResource(R.string.common_saved)
-                    false -> stringResource(R.string.common_action_save)
-                }
+    if (iconOnly) {
+        androidx.compose.material3.FilledTonalIconToggleButton(
+            checked = isSaved.value,
+            onCheckedChange = { showBottomSheet.value = true },
+            shapes = androidx.compose.material3.IconButtonDefaults.toggleableShapes(),
+            colors = iconColors
+        ) {
+            androidx.compose.material3.Icon(
+                imageVector = if (isSaved.value) Icons.Rounded.Bookmarks else Icons.Rounded.BookmarkBorder,
+                contentDescription = stringResource(
+                    if (isSaved.value) R.string.common_saved else R.string.common_action_save
+                )
             )
+        }
+    } else {
+        TonalToggleButton(
+            checked = isSaved.value,
+            onCheckedChange = {
+                showBottomSheet.value = true
+            }
+        ) {
+            AnimatedContent(
+                targetState = isSaved.value
+            ) { saved ->
+                ButtonLabelWithIconInset(
+                    icon = when(saved) {
+                        true -> Icons.Rounded.Bookmarks
+                        false -> Icons.Rounded.BookmarkBorder
+                    },
+                    label = when(saved) {
+                        true -> stringResource(R.string.common_saved)
+                        false -> stringResource(R.string.common_action_save)
+                    }
+                )
+            }
         }
     }
 

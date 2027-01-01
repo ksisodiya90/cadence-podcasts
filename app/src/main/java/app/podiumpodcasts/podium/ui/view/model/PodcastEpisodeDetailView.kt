@@ -303,7 +303,14 @@ fun PodcastEpisodeDetailView(
 
                             ContentSaveToListButton(
                                 contentId = episode.id,
-                                isPodcast = false
+                                isPodcast = false,
+                                iconOnly = true,
+                                iconColors = IconButtonDefaults.filledIconToggleButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
                             )
 
                             ContentFavoriteButton(
