@@ -80,7 +80,7 @@ import app.podiumpodcasts.podium.ui.component.common.buildVibrantShowPalette
 import app.podiumpodcasts.podium.ui.component.layout.InfoLayout
 import app.podiumpodcasts.podium.ui.component.layout.Section
 import app.podiumpodcasts.podium.ui.component.layout.SectionCarousel
-import app.podiumpodcasts.podium.ui.component.media.FloatingMediaPlayerSpacer
+import app.podiumpodcasts.podium.ui.component.media.LocalFloatingMediaPlayerHeight
 import app.podiumpodcasts.podium.ui.component.model.PodcastCard
 import app.podiumpodcasts.podium.ui.component.model.SubscriptionCard
 import app.podiumpodcasts.podium.ui.component.model.episode.PodcastEpisodeListItem
@@ -314,7 +314,9 @@ fun HomeRoute(
                 }
             ) {
                 if (loaded.value) LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = LocalFloatingMediaPlayerHeight.current),
                     state = listState
                 ) {
                     // Full-bleed Featured Hero Episode Carousel (matching Acquired / LEGO screenshot!)
@@ -526,10 +528,6 @@ fun HomeRoute(
                             }
                         }
                     }
-
-                    item(key = "HOME_BOTTOM_SPACER") {
-                        FloatingMediaPlayerSpacer()
-                    }
                 }
             }
         }
@@ -538,7 +536,7 @@ fun HomeRoute(
 
 /**
  * Full-bleed edge-to-edge Hero Featured Episode Carousel:
- * Truly centered `1/N` pill badge, full-bleed cover blending smoothly into vibrant show color,
+ * Truly centered `1 of N` pill badge, full-bleed cover blending smoothly into vibrant show color,
  * centered show + episode title + description, bold dark `▶ X left` pill + `⋯` circle.
  */
 @Composable
@@ -802,7 +800,11 @@ private fun HomeHeroEpisodeCarousel(
                 ) {
                     Text(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        text = "${pagerState.currentPage + 1}/${bundles.size}",
+                        text = stringResource(
+                            R.string.route_home_hero_page_indicator,
+                            pagerState.currentPage + 1,
+                            bundles.size
+                        ),
                         style = Typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp

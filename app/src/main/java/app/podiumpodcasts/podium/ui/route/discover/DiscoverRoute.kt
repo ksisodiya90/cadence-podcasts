@@ -54,7 +54,7 @@ import app.podiumpodcasts.podium.api.directory.P20SubFilter
 import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
 import app.podiumpodcasts.podium.ui.component.layout.ErrorLayout
 import app.podiumpodcasts.podium.ui.component.layout.LoadingLayout
-import app.podiumpodcasts.podium.ui.component.media.FloatingMediaPlayerSpacer
+import app.podiumpodcasts.podium.ui.component.media.LocalFloatingMediaPlayerHeight
 import app.podiumpodcasts.podium.ui.component.model.PodcastPreviewCard
 import app.podiumpodcasts.podium.ui.dialog.CountryCodeSelectorDialog
 import app.podiumpodcasts.podium.ui.dialog.bottomsheet.PodcastPreviewBottomSheet
@@ -254,7 +254,9 @@ fun DiscoverRoute(
 
                         is State.Done -> {
                             LazyVerticalGrid(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(bottom = LocalFloatingMediaPlayerHeight.current),
                                 columns = GridCells.Fixed(3),
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -285,13 +287,6 @@ fun DiscoverRoute(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                                         textAlign = TextAlign.Center
                                     )
-                                }
-
-                                item(
-                                    key = "DISCOVER_SPACER",
-                                    span = { GridItemSpan(maxLineSpan) }
-                                ) {
-                                    FloatingMediaPlayerSpacer(16.dp)
                                 }
                             }
                         }

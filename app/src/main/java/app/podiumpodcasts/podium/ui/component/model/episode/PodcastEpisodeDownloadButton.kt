@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Downloading
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -42,7 +41,7 @@ private val stateMap = mapOf(
             to (Pair(Icons.Rounded.Downloading, R.string.common_downloading)),
 
     PodcastEpisodeDownloadState.DOWNLOADED.value
-            to (Pair(Icons.Rounded.DownloadDone, R.string.common_downloaded))
+            to (Pair(Icons.Rounded.Download, R.string.common_downloaded))
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

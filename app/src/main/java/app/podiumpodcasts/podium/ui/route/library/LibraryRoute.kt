@@ -78,7 +78,7 @@ import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
 import app.podiumpodcasts.podium.api.db.model.PodcastSubscriptionBundle
 import app.podiumpodcasts.podium.api.db.model.SystemLists
 import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
-import app.podiumpodcasts.podium.ui.component.media.FloatingMediaPlayerSpacer
+import app.podiumpodcasts.podium.ui.component.media.LocalFloatingMediaPlayerHeight
 import app.podiumpodcasts.podium.ui.component.model.list.ListLibraryItem
 import app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage
 import app.podiumpodcasts.podium.ui.dialog.bottomsheet.ListCreateBottomSheet
@@ -181,7 +181,8 @@ fun LibraryRoute(
             },
             modifier = Modifier
                 .fillMaxSize()
-                .padding(inset),
+                .padding(inset)
+                .padding(bottom = LocalFloatingMediaPlayerHeight.current),
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -414,10 +415,6 @@ fun LibraryRoute(
                         }
                     }
                 }
-            }
-
-            item(key = "BOTTOM_SPACER", span = { GridItemSpan(maxLineSpan) }) {
-                FloatingMediaPlayerSpacer()
             }
         }
     }
