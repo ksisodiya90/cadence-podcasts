@@ -39,7 +39,7 @@ import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
 import app.podiumpodcasts.podium.ui.theme.Typography
 
-val FloatingNavPillHeight = 56.dp
+val FloatingNavPillHeight = 64.dp
 
 @Composable
 fun NavBarScaffold(
@@ -106,14 +106,14 @@ fun FloatingPillNavBar(
         )
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             visibleItems.forEach { item ->
                 val selected = currentNavKey == item.navKey
                 val pillWidth by animateDpAsState(
-                    targetValue = if (selected) 78.dp else 58.dp,
+                    targetValue = if (selected) 86.dp else 68.dp,
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioMediumBouncy,
                         stiffness = Spring.StiffnessMediumLow
@@ -140,7 +140,7 @@ fun FloatingPillNavBar(
                 Surface(
                     modifier = Modifier
                         .width(pillWidth)
-                        .height(46.dp)
+                        .height(52.dp)
                         .bouncyClickable(pressedScale = 0.90f) {
                             onClickItem(item)
                         },
@@ -155,7 +155,7 @@ fun FloatingPillNavBar(
                         Icon(
                             imageVector = item.icon,
                             contentDescription = stringResource(item.label),
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(22.dp),
                             tint = iconTint
                         )
                         Text(

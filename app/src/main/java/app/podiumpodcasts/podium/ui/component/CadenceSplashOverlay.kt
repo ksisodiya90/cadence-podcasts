@@ -118,11 +118,11 @@ fun CadenceSplashOverlay(
             launch { wordmarkOffsetY.animateTo(0f, tween(durationMillis = 280, easing = FastOutSlowInEasing)) }
         }
 
-        // 760ms -> 1000ms: Expressive dissolve & lift into Main
-        delay(760)
-        launch { exitAlpha.animateTo(0f, tween(durationMillis = 240, easing = FastOutSlowInEasing)) }
-        launch { exitScale.animateTo(1.06f, tween(durationMillis = 240, easing = FastOutSlowInEasing)) }
-        delay(240)
+        // 1220ms -> 1500ms: Expressive dissolve & lift into Main (1.5s total)
+        delay(1220)
+        launch { exitAlpha.animateTo(0f, tween(durationMillis = 280, easing = FastOutSlowInEasing)) }
+        launch { exitScale.animateTo(1.06f, tween(durationMillis = 280, easing = FastOutSlowInEasing)) }
+        delay(280)
         onFinished()
     }
 
