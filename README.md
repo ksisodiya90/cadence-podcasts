@@ -1,51 +1,65 @@
-![podium](/images/title_light.png#gh-light-mode-only)
-![podium](/images/title_dark.png#gh-dark-mode-only)
+# Cadence
+
+![License](https://img.shields.io/github/license/ksisodiya90/cadence-podcasts?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Android-8.0%20--%2016-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Version](https://img.shields.io/badge/Version-2.6.0-C83E2B?style=for-the-badge)
+
+**Cadence** is a modern, open-source **Material 3 Expressive** podcast player for **Android**, built with Kotlin and Jetpack Compose. It pairs fluid spring-driven gestures and adaptive artwork theming with **100% on-device offline transcription**, **word-by-word synced transcripts**, and **5-tier podcast chapters**.
+
 ---
-![GitHub](https://img.shields.io/github/license/aimok04/podium?style=for-the-badge) ![GitHub release (latest by date)](https://img.shields.io/github/v/release/aimok04/podium?style=for-the-badge)
 
-**podium** is a modern, open-source Podcast app for **Android**, written in Kotlin using Compose.
-The app uses **Material 3 Expressive** design to fit right in with modern Android UI.
+## Features
 
-> [!CAUTION]
-> Keep in mind that *podium* is work in progress software.
-> It is far from feature complete and can contain bugs.
+- **Material 3 Expressive UI & Gestures** — Fluid swipe-up / swipe-down Now Playing dock, floating bottom playing pill, animated waveform scrubber, organic library shapes, and spring-physics micro-interactions.
+- **100% On-Device Offline Transcription** — Download and transcribe any episode locally right on your phone using Vosk ASR + Android `MediaExtractor`/`MediaCodec` (one-time ~41 MB offline speech model — private, free, no cloud APIs).
+- **Word-by-Word Synced Transcripts** — Real-time karaoke-style word highlighting with zero layout jitter, tap any word to seek, manual-scroll yield with a floating *Jump to current* pill, and in-transcript search with match navigation.
+- **5-Tier Chapters + Automatic Logical Chapters** — Supports Podcasting 2.0 JSON chapters, Podlove Simple Chapters, MP3 ID3v2 (`CHAP`/`CTOC`), show-note timestamps, and automatic on-device logical chapters generated from local transcripts (TextTiling + acoustic pauses + transition cues).
+- **Multi-Source Free Discovery** — Browse **Chapters & CC** (Podcasting 2.0 spotlight), **Apple Charts**, **Podverse**, and **fyyd**, or paste any RSS feed URL directly.
+- **Themes & Personalization** — System, Light, Dark, and **AMOLED Pure Black** modes, plus Material You dynamic wallpaper colors or curated accent palettes and dynamic artwork-tinted player/show screens.
+- **Downloads, Queue, Sync & Android Auto** — Offline downloads with auto-cleanup rules, playback speed & silence trimming, sleep timer, OPML import/export, **gPodder / Nextcloud** sync, and **Android Auto** support.
 
+---
 
-> [!NOTE]
-> *podium* is still lacking some essential features.
-> Please open up a issue if you have any ideas! :)
+## Download
 
-## 🚀 Notable Features
+- **Latest Signed APK (v2.6.0)**: [Download Cadence-v2.6.0.apk](https://cadence-android-824792569744.asia-southeast1.run.app)
+- **Package ID**: `com.cadence.podcasts` (Android 8.0 / API 26+)
 
-- 📥 **Download** your favorite episodes or enable **auto-download** to always download new episodes.
-- Create **📂 lists** of podcasts or episodes to keep your library organized.
-- **🔍 Discover** new podcasts on the *» Discover «* tab *(powered by Apple Podcasts)*.
-- Listen to your favorite podcasts on the go with **🚘 Android Auto**.
-- **☁️ Sync** your subscriptions and play states with [**gpodder.net**](https://gpodder.net) or [**nextcloud-gpodder**](https://github.com/thrillfall/nextcloud-gpodder).
+---
 
-## 📦 Installation
+## Screenshots
 
-[<img src="/images/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/aimok04/podium)
-[<img src="/images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/aimok04/podium/releases)
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/app.podiumpodcasts.podium/)
-[<img src="/images/badge_google.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=app.podiumpodcasts.podium)
+<p align="center">
+  <img width="210" alt="Home (Dark AMOLED)" src="docs/screenshots/home_dark.png" />
+  <img width="210" alt="Now Playing" src="docs/screenshots/now_playing_dark.png" />
+  <img width="210" alt="Word-Synced Transcript" src="docs/screenshots/transcript_dark.png" />
+  <img width="210" alt="Chapters Sheet" src="docs/screenshots/chapters_dark.png" />
+</p>
+<p align="center">
+  <img width="210" alt="Discover (Light)" src="docs/screenshots/discover_light.png" />
+  <img width="210" alt="Library (Light)" src="docs/screenshots/library_light.png" />
+  <img width="210" alt="Episode Detail" src="docs/screenshots/episode_detail_dark.png" />
+  <img width="210" alt="Appearance Settings" src="docs/screenshots/appearance_dark.png" />
+</p>
 
-## 🖼️ Impressions
+---
 
-<div>
-    <img height="400" alt="Home" src="/images/screenshots/01.png" />
-    <img height="400" alt="Podcast" src="/images/screenshots/02.png" />
-    <img height="400" alt="Media player" src="/images/screenshots/03.png" />
-    <img height="400" alt="Discover" src="/images/screenshots/04.png" />
-    <img height="400" alt="Library" src="/images/screenshots/05.png" />
-    <img height="400" alt="Downloads" src="/images/screenshots/06.png" />
-</div>
+## Building from Source
 
-## 🌍 l10n
+```bash
+git clone https://github.com/ksisodiya90/cadence-podcasts.git
+cd cadence-podcasts
+./gradlew assembleDebug
+```
 
-*podium* isn't available on **Weblate** yet.
-If you still want to contribute a translation, feel free to open a *PR*! :)
+To build a release APK, provide your signing keystore environment variables (`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`) and run:
 
-## 📜 License
+```bash
+./gradlew assembleRelease
+```
 
-[GNU General Public License v3.0 or later](/LICENSE)
+---
+
+## Credits & License
+
+Cadence is forked from the open-source [aimok04/podium](https://github.com/aimok04/podium) project and licensed under the **[GNU General Public License v3.0 or later](LICENSE)**.
