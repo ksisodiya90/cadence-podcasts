@@ -24,7 +24,7 @@ fun SettingsSwitchListItem(
         label = label,
         description = description,
 
-        selected = checked,
+        selected = false,
         enabled = enabled,
 
         trailingContent = {

@@ -42,6 +42,9 @@ fun DetailsList(
             SegmentedListItem(
                 onClick = item.onClick,
                 shapes = ListItemDefaults.segmentedShapes(index, displayedItems.size),
+                colors = ListItemDefaults.segmentedColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer
+                ),
                 leadingContent = {
                     Icon(
                         imageVector = item.icon,

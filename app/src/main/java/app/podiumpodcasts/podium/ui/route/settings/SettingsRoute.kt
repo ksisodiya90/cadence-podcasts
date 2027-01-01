@@ -1,15 +1,20 @@
 package app.podiumpodcasts.podium.ui.route.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Balance
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.Download
@@ -17,7 +22,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.AlertDialog
@@ -36,18 +40,22 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.podiumpodcasts.podium.GITHUB_LINK
-import app.podiumpodcasts.podium.KOFI_LINK
+import app.podiumpodcasts.podium.BuildConfig
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.ui.component.common.BackButton
 import app.podiumpodcasts.podium.ui.component.common.ExperimentalBadge
@@ -78,8 +86,6 @@ fun SettingsRoute(
     val db = LocalDatabase.current
     val settingsRepository = LocalSettingsRepository.current
 
-    val uriHandler = LocalUriHandler.current
-
     val vm = viewModel { SettingsViewModel(db, settingsRepository) }
 
     val updatePodcastsIntervalMinutesState =
@@ -98,7 +104,19 @@ fun SettingsRoute(
         )
     }
 
+    var versionTapCount by remember { mutableIntStateOf(0) }
+    var debugUnlocked by rememberSaveable { mutableStateOf(false) }
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    @Composable
+    fun TrailingChevron() {
+        Icon(
+            imageVector = Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+        )
+    }
 
     Scaffold(
         Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -116,18 +134,178 @@ fun SettingsRoute(
             )
         }
     ) { inset ->
-
         LazyColumn(
-            Modifier
-                .padding(inset)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = inset.calculateTopPadding() + 12.dp,
+                bottom = inset.calculateBottomPadding() + 36.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
+            // 1) Listening (most frequently accessed settings right at the top!)
             item {
-                SettingsHeader(
-                    label = stringResource(R.string.route_settings_about)
+                SettingsHeader(label = "Listening")
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.ColorLens,
+                            stringResource(R.string.route_settings_appearance)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_appearance),
+                    description = "Theme, AMOLED black & accent colors",
+                    trailingContent = { TrailingChevron() },
+                    index = 0,
+                    count = 2,
+                    onClick = { onPane(SettingsAppearanceKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.PlayArrow,
+                            stringResource(R.string.route_settings_playback)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_playback),
+                    description = "Skip intervals, speed & silence trimming",
+                    trailingContent = { TrailingChevron() },
+                    index = 1,
+                    count = 2,
+                    onClick = { onPane(SettingsPlaybackKey()) }
+                )
+            }
+
+            item {
+                Spacer(Modifier.height(16.dp))
+            }
+
+            // 2) Library & Data
+            item {
+                SettingsHeader(label = "Library & Data")
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Download,
+                            stringResource(R.string.route_settings_downloads_and_storage)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_downloads_and_storage),
+                    description = "Auto-downloads, Wi-Fi rules & storage",
+                    trailingContent = { TrailingChevron() },
+                    index = 0,
+                    count = 4,
+                    onClick = { onPane(SettingsDownloadsAndStorageKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Construction,
+                            stringResource(R.string.route_settings_background_activity)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_background_activity),
+                    description = "Background feed refresh schedule",
+                    trailingContent = { TrailingChevron() },
+                    index = 1,
+                    count = 4,
+                    onClick = { onPane(SettingsBackgroundActivityKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Storage,
+                            stringResource(R.string.route_settings_database_and_backup)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_database_and_backup),
+                    description = "OPML import/export & local backups",
+                    trailingContent = { TrailingChevron() },
+                    index = 2,
+                    count = 4,
+                    onClick = { onPane(SettingsDatabaseKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Sync,
+                            stringResource(R.string.route_settings_synchronization)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_synchronization),
+                    description = "Nextcloud & gPodder sync",
+                    trailingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ExperimentalBadge()
+                            Spacer(Modifier.width(4.dp))
+                            TrailingChevron()
+                        }
+                    },
+                    index = 3,
+                    count = 4,
+                    onClick = { onPane(SettingsSynchronizationKey()) }
+                )
+            }
+
+            item {
+                Spacer(Modifier.height(16.dp))
+            }
+
+            // 3) Privacy & About
+            item {
+                SettingsHeader(label = "Privacy & About")
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Visibility,
+                            stringResource(R.string.route_settings_privacy)
+                        )
+                    },
+                    label = stringResource(R.string.route_settings_privacy),
+                    description = "Directory sources & network privacy",
+                    trailingContent = { TrailingChevron() },
+                    index = 0,
+                    count = 3,
+                    onClick = { onPane(SettingsPrivacyKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Balance,
+                            contentDescription = "Open-source licenses"
+                        )
+                    },
+                    label = "Open-source licenses",
+                    description = "Third-party libraries & GPLv3 attribution",
+                    trailingContent = { TrailingChevron() },
+                    index = 1,
+                    count = 3,
+                    onClick = { onLicenses() }
                 )
             }
 
@@ -141,228 +319,58 @@ fun SettingsRoute(
                     icon = {
                         Icon(
                             painterResource(R.drawable.ic_notification_icon),
-                            contentDescription = "",
+                            contentDescription = stringResource(R.string.app_name),
                             modifier = Modifier.size(24.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     },
                     label = stringResource(R.string.app_name),
                     description = "v${version.first} (${version.second})",
-
-                    index = 0,
-                    count = 3,
-
-                    onClick = {
-                        uriHandler.openUri(GITHUB_LINK)
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.Balance,
-                            contentDescription = ""
-                        )
-                    },
-                    label = "Open-source licenses",
-                    description = "See used software and their licenses",
-
-                    index = 1,
-                    count = 3,
-
-                    onClick = {
-                        onLicenses()
-                    }
-                )
-            }
-
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.VolunteerActivism,
-                            contentDescription = ""
-                        )
-                    },
-                    label = "Support the development on Ko-Fi",
-                    description = "You could buy me a coffee over there :)",
-
                     index = 2,
                     count = 3,
-
                     onClick = {
-                        uriHandler.openUri(KOFI_LINK)
+                        if (!debugUnlocked) {
+                            versionTapCount++
+                            if (versionTapCount >= 7) {
+                                debugUnlocked = true
+                                Toast.makeText(
+                                    context,
+                                    "Developer options unlocked",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else if (versionTapCount >= 4) {
+                                val remaining = 7 - versionTapCount
+                                Toast.makeText(
+                                    context,
+                                    "$remaining taps away from developer options",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
                     }
                 )
             }
 
-            item {
-                Spacer(
-                    Modifier.height(32.dp)
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.ColorLens,
-                            stringResource(R.string.route_settings_appearance)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_appearance),
-
-                    index = 0,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsAppearanceKey())
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.PlayArrow,
-                            stringResource(R.string.route_settings_playback)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_playback),
-
-                    index = 1,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsPlaybackKey())
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.Storage,
-                            stringResource(R.string.route_settings_database_and_backup)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_database_and_backup),
-
-                    index = 2,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsDatabaseKey())
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.Construction,
-                            stringResource(R.string.route_settings_background_activity)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_background_activity),
-
-                    index = 3,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsBackgroundActivityKey())
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.Download,
-                            stringResource(R.string.route_settings_downloads_and_storage)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_downloads_and_storage),
-
-                    index = 4,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsDownloadsAndStorageKey())
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.Sync,
-                            stringResource(R.string.route_settings_synchronization)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_synchronization),
-
-                    trailingContent = {
-                        ExperimentalBadge()
-                    },
-
-                    index = 5,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsSynchronizationKey())
-                    }
-                )
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(
-                            Icons.Rounded.Visibility,
-                            stringResource(R.string.route_settings_privacy)
-                        )
-                    },
-
-                    label = stringResource(R.string.route_settings_privacy),
-
-                    index = 6,
-                    count = 7,
-
-                    onClick = {
-                        onPane(SettingsPrivacyKey())
-                    }
-                )
-            }
-
-            item {
-                Spacer(Modifier.height(32.dp))
-            }
-
-            item {
-                SettingsListItem(
-                    icon = {
-                        Icon(Icons.Rounded.Work, "Debug")
-                    },
-                    label = "Debug",
-                    onClick = {
-                        onPane(SettingsDebugKey())
-                    }
-                )
+            if (debugUnlocked) {
+                item {
+                    Spacer(Modifier.height(16.dp))
+                }
+                item {
+                    SettingsHeader(label = "Developer")
+                }
+                item {
+                    SettingsListItem(
+                        icon = {
+                            Icon(Icons.Rounded.Work, "Debug")
+                        },
+                        label = "Debug",
+                        description = "Diagnostics, database & worker tools",
+                        trailingContent = { TrailingChevron() },
+                        index = 0,
+                        count = 1,
+                        onClick = { onPane(SettingsDebugKey()) }
+                    )
+                }
             }
         }
     }

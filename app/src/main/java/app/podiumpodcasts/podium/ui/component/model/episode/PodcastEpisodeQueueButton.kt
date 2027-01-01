@@ -28,7 +28,8 @@ import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PodcastEpisodeQueueButton(
-    bundle: PodcastEpisodeBundle
+    bundle: PodcastEpisodeBundle,
+    colors: androidx.compose.material3.IconToggleButtonColors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()
 ) {
     val context = LocalContext.current
     val vm = viewModel<MediaPlayerViewModel>()
@@ -42,6 +43,7 @@ fun PodcastEpisodeQueueButton(
     ) {
         FilledTonalIconToggleButton(
             checked = inQueue,
+            colors = colors,
             onCheckedChange = {
                 if(inQueue) {
                     vm.dequeue(bundle.episode.id)

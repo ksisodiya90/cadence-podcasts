@@ -24,9 +24,9 @@ fun googleSansChunky() = FontFamily(
     Font(
         resId = R.font.google_sans_flex,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(500),
-            FontVariation.grade(100),
-            FontVariation.width(115f)
+            FontVariation.weight(600),
+            FontVariation.grade(25),
+            FontVariation.width(103f)
         )
     )
 )
@@ -37,8 +37,8 @@ fun googleSansVeryChunky() = FontFamily(
         resId = R.font.google_sans_flex,
         variationSettings = FontVariation.Settings(
             FontVariation.weight(700),
-            FontVariation.grade(100),
-            FontVariation.width(180f)
+            FontVariation.grade(50),
+            FontVariation.width(106f)
         )
     )
 )
@@ -49,8 +49,8 @@ fun googleSansDisplay() = FontFamily(
         resId = R.font.google_sans_flex,
         variationSettings = FontVariation.Settings(
             FontVariation.weight(700),
-            FontVariation.grade(100),
-            FontVariation.width(125f)
+            FontVariation.grade(50),
+            FontVariation.width(105f)
         )
     )
 )
@@ -111,7 +111,7 @@ val Typography = defaultTypography.copy(
     ),
 
     labelSmall = defaultTypography.labelSmall.copy(fontFamily = googleSans()),
-    labelSmallEmphasized = defaultTypography.labelMediumEmphasized.copy(
+    labelSmallEmphasized = defaultTypography.labelSmallEmphasized.copy(
         fontFamily = googleSansVeryChunky()
     ),
 )

@@ -2,8 +2,8 @@ package app.podiumpodcasts.podium.ui.component.model
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
@@ -67,14 +67,14 @@ fun ContentFavoriteButton(
             when(isFavorite) {
                 true -> {
                     Icon(
-                        imageVector = Icons.Rounded.Star,
+                        imageVector = Icons.Rounded.Favorite,
                         contentDescription = stringResource(R.string.common_action_remove_from_favorites)
                     )
                 }
 
                 false -> {
                     Icon(
-                        imageVector = Icons.Rounded.StarBorder,
+                        imageVector = Icons.Rounded.FavoriteBorder,
                         contentDescription = stringResource(R.string.common_action_add_to_favorites)
                     )
                 }

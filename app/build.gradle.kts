@@ -22,21 +22,21 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.podiumpodcasts.podium"
+        applicationId = "com.cadence.podcasts"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1000009
-        versionName = "1.0.0-alpha09"
+        versionCode = 8
+        versionName = "2.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file("keystore.jks")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            storeFile = file("cadence-release.jks")
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: "cadence2026release"
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "cadence"
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: "cadence2026release"
         }
     }
 
@@ -65,6 +65,19 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+            all {
+                it.systemProperty(
+                    "robolectric.dependency.repo.url",
+                    "https://maven.aliyun.com/repository/central"
+                )
+                it.systemProperty("robolectric.dependency.repo.id", "aliyun")
+            }
+        }
     }
 }
 
@@ -167,7 +180,14 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
 
+    // On-device offline speech recognition (word-level timestamps)
+    implementation("com.alphacephei:vosk-android:0.3.75")
+    implementation("net.java.dev.jna:jna:5.18.1@aar")
+
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

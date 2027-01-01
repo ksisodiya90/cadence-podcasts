@@ -39,7 +39,9 @@ fun RssItem.toPodcastEpisode(
         origin = podcast.origin,
         link = link ?: "",
         title = title ?: "",
-        description = description ?: "",
+        description = content?.takeIf { it.length > (description?.length ?: 0) }
+            ?: description
+            ?: "",
         imageUrl = (itunesItemData?.image ?: image ?: "").ifBlank { podcast.imageUrl },
         author = author ?: "",
         pubDate = parsePubDate(pubDate ?: ""),

@@ -30,24 +30,16 @@ fun ExperimentalBadge(
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
     ) {
         Row(
-            Modifier.padding(8.dp),
+            Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                modifier = Modifier.size(12.dp),
-                imageVector = Icons.Rounded.Warning,
-                contentDescription = stringResource(R.string.common_info)
-            )
-
-            Spacer(Modifier.width(8.dp))
-
             Text(
-                text = stringResource(R.string.common_experimental),
-                style = Typography.labelMedium
+                text = "Beta",
+                style = Typography.labelSmall
             )
         }
     }

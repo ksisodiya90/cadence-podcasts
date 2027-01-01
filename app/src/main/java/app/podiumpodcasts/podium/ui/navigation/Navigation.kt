@@ -13,6 +13,8 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
+import app.podiumpodcasts.podium.api.directory.DiscoverSource
+import app.podiumpodcasts.podium.api.directory.P20SubFilter
 import app.podiumpodcasts.podium.ui.DetailPaneKey
 import app.podiumpodcasts.podium.ui.route.add.AddPodcastRoute
 import app.podiumpodcasts.podium.ui.route.content.ContinuePlayingRoute
@@ -85,6 +87,9 @@ fun Navigation(
 
     onBack: () -> Unit = { },
 
+    discoverInitialSource: DiscoverSource? = null,
+    discoverInitialSubFilter: P20SubFilter? = null,
+
     onClickPodcast: (origin: String) -> Unit,
     onClickEpisode: (episode: PodcastEpisodeModel) -> Unit
 ) {
@@ -92,19 +97,16 @@ fun Navigation(
         backStack = backStack,
         onBack = onBack,
         transitionSpec = {
-            (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
-                    scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
-                .togetherWith(fadeOut(animationSpec = tween(90)))
+            fadeIn(animationSpec = tween(160))
+                .togetherWith(fadeOut(animationSpec = tween(110)))
         },
         popTransitionSpec = {
-            (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
-                    scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
-                .togetherWith(fadeOut(animationSpec = tween(90)))
+            fadeIn(animationSpec = tween(160))
+                .togetherWith(fadeOut(animationSpec = tween(110)))
         },
         predictivePopTransitionSpec = {
-            (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
-                    scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
-                .togetherWith(fadeOut(animationSpec = tween(90)))
+            fadeIn(animationSpec = tween(160))
+                .togetherWith(fadeOut(animationSpec = tween(110)))
         },
         entryProvider = { key ->
             when(key) {
@@ -128,6 +130,8 @@ fun Navigation(
 
                 is Discover -> NavEntry(key) {
                     DiscoverRoute(
+                        initialSource = discoverInitialSource,
+                        initialSubFilter = discoverInitialSubFilter,
                         onClickPodcast = { podcast -> onClickPodcast(podcast) }
                     )
                 }

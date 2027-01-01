@@ -1,21 +1,53 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 / ProGuard keep rules for Cadence (Kotlin Serialization, XMLUtil, Ktor, Media3, Room)
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Kotlinx Serialization
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
+-keepclassmembers class kotlinx.serialization.json.** {
+    *** Companion;
+}
+-keepclasseswithmembers class kotlinx.serialization.json.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class app.podiumpodcasts.podium.**$$serializer { *; }
+-keepclassmembers class app.podiumpodcasts.podium.** {
+    *** Companion;
+}
+-keepclasseswithmembers class app.podiumpodcasts.podium.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# XMLUtil OPML serialization models
+-keep class app.podiumpodcasts.podium.api.opml.** { *; }
+-keep class app.podiumpodcasts.podium.api.rss.** { *; }
+-keep class app.podiumpodcasts.podium.api.apple.** { *; }
+-keep class app.podiumpodcasts.podium.api.directory.** { *; }
+-keep class app.podiumpodcasts.podium.api.model.** { *; }
+-keep class app.podiumpodcasts.podium.api.sync.** { *; }
+-keep class app.podiumpodcasts.podium.ui.navigation.** { *; }
+-keep class app.podiumpodcasts.podium.ui.DetailPaneKey** { *; }
+-keep class app.podiumpodcasts.podium.ui.route.settings.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Parcelize & Room models
+-keep class app.podiumpodcasts.podium.api.db.model.** { *; }
+
+# Avoid R8 warnings on optional Ktor / SLF4J / OkHttp / XMLUtil reflection targets
+-dontwarn org.slf4j.**
+-dontwarn io.ktor.**
+-dontwarn nl.adaptivity.**
+-dontwarn kotlinx.serialization.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn java.lang.invoke.**
+-dontwarn javax.xml.**
+
+# Vosk + JNA native bindings (vosk-android AAR ships no consumer proguard rules)
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.Structure {
+    public <fields>;
+}
+-dontwarn com.sun.jna.**
+-dontwarn java.awt.**
+-keep class app.podiumpodcasts.podium.api.transcription.** { *; }

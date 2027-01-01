@@ -7,5 +7,9 @@ data class PodcastPreviewModel(
     val description: String,
     val author: String,
     val imageUrl: String,
-    val languageCode: String
+    val languageCode: String,
+    val sourceLabel: String = "Apple",
+    val hasChaptersBadge: Boolean = false,
+    val hasTranscriptsBadge: Boolean = false,
+    val hasFundingBadge: Boolean = false
 )

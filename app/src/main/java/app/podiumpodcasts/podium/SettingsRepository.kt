@@ -20,11 +20,16 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "se
 object SettingsKeys {
     val APPEARANCE_ENABLE_ARTWORK_COLORS = booleanPreferencesKey("appearance_enable_artwork_colors")
     val APPEARANCE_ENABLE_DYNAMIC_COLORS = booleanPreferencesKey("appearance_enable_dynamic_colors")
+    val APPEARANCE_THEME_MODE = stringPreferencesKey("appearance_theme_mode")
+    val APPEARANCE_AMOLED_BLACK = booleanPreferencesKey("appearance_amoled_black")
+    val APPEARANCE_ACCENT_COLOR = stringPreferencesKey("appearance_accent_color")
     val APPEARANCE_USE_ALTERNATIVE_BRANDING =
         booleanPreferencesKey("appearance_use_alternative_branding")
 
     val BEHAVIOR_PLAYER_PLAYBACK_SPEED =
         floatPreferencesKey("behavior_player_playback_speed")
+    val BEHAVIOR_PLAYER_SKIP_SILENCE =
+        booleanPreferencesKey("behavior_player_skip_silence")
     val BEHAVIOR_DISCOVER_COUNTRY_CODE =
         stringPreferencesKey("behavior_discover_country_code")
     val BEHAVIOR_PLAYER_SEEK_BACK_INCREMENT =
@@ -62,6 +67,32 @@ object SettingsKeys {
         booleanPreferencesKey("debug_enable_nightly_notification")
 }
 
+enum class AppThemeMode(val key: String) {
+    SYSTEM("system"),
+    LIGHT("light"),
+    DARK("dark");
+
+    companion object {
+        fun fromKey(key: String?): AppThemeMode =
+            entries.firstOrNull { it.key == key } ?: SYSTEM
+    }
+}
+
+enum class AppAccentPalette(val key: String, val label: String, val seedArgb: Int) {
+    DYNAMIC("dynamic", "Wallpaper", 0),
+    CORAL("coral", "Coral", 0xFFC83E2B.toInt()),
+    OCEAN("ocean", "Ocean", 0xFF1F6FEB.toInt()),
+    EMERALD("emerald", "Emerald", 0xFF15803D.toInt()),
+    VIOLET("violet", "Violet", 0xFF7C3AED.toInt()),
+    AMBER("amber", "Amber", 0xFFD97706.toInt()),
+    ROSE("rose", "Rose", 0xFFDB2777.toInt());
+
+    companion object {
+        fun fromKey(key: String?): AppAccentPalette =
+            entries.firstOrNull { it.key == key } ?: CORAL
+    }
+}
+
 class SettingsRepository(val context: Context) {
 
     val dataStore = context.dataStore
@@ -91,14 +122,41 @@ class SettingsRepository(val context: Context) {
             preferences[SettingsKeys.APPEARANCE_ENABLE_DYNAMIC_COLORS] = enable
         }
 
+        val themeMode: Flow<AppThemeMode> = dataStore.data
+            .map { preferences ->
+                AppThemeMode.fromKey(preferences[SettingsKeys.APPEARANCE_THEME_MODE])
+            }
+
+        suspend fun setThemeMode(mode: AppThemeMode) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.APPEARANCE_THEME_MODE] = mode.key
+        }
+
+        val amoledBlack: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.APPEARANCE_AMOLED_BLACK] ?: false
+            }
+
+        suspend fun setAmoledBlack(enable: Boolean) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.APPEARANCE_AMOLED_BLACK] = enable
+        }
+
+        val accentPalette: Flow<AppAccentPalette> = dataStore.data
+            .map { preferences ->
+                AppAccentPalette.fromKey(preferences[SettingsKeys.APPEARANCE_ACCENT_COLOR])
+            }
+
+        suspend fun setAccentPalette(palette: AppAccentPalette) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.APPEARANCE_ACCENT_COLOR] = palette.key
+        }
+
         val useAlternativeBranding: Flow<Boolean> = dataStore.data
             .map { preferences ->
                 preferences[SettingsKeys.APPEARANCE_USE_ALTERNATIVE_BRANDING] ?: false
             }
 
         suspend fun setUseAlternativeBranding(context: Context, enable: Boolean): Preferences {
-            val default = ComponentName(context.packageName, "${context.packageName}.Default")
-            val alias = ComponentName(context.packageName, "${context.packageName}.Alias")
+            val default = ComponentName(context.packageName, "app.podiumpodcasts.podium.Default")
+            val alias = ComponentName(context.packageName, "app.podiumpodcasts.podium.Alias")
 
             context.packageManager.setComponentEnabledSetting(
                 if(enable) alias else default,
@@ -128,6 +186,15 @@ class SettingsRepository(val context: Context) {
             preferences[SettingsKeys.BEHAVIOR_PLAYER_PLAYBACK_SPEED] = speed
         }
 
+        val playerSkipSilence: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_PLAYER_SKIP_SILENCE] ?: false
+            }
+
+        suspend fun setPlayerSkipSilence(enable: Boolean) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.BEHAVIOR_PLAYER_SKIP_SILENCE] = enable
+        }
+
         fun getDiscoverCountryCode(default: String): Flow<String> {
             return dataStore.data.map { preferences ->
                 preferences[SettingsKeys.BEHAVIOR_DISCOVER_COUNTRY_CODE]
@@ -141,7 +208,7 @@ class SettingsRepository(val context: Context) {
 
         val playerSeekBackIncrement: Flow<Long> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.BEHAVIOR_PLAYER_SEEK_BACK_INCREMENT] ?: 10000
+                preferences[SettingsKeys.BEHAVIOR_PLAYER_SEEK_BACK_INCREMENT] ?: 30000
             }
 
         suspend fun setPlayerSeekBackIncrement(increment: Long) = dataStore.edit { preferences ->
@@ -150,7 +217,7 @@ class SettingsRepository(val context: Context) {
 
         val playerSeekForwardIncrement: Flow<Long> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.BEHAVIOR_PLAYER_SEEK_FORWARD_INCREMENT] ?: 10000
+                preferences[SettingsKeys.BEHAVIOR_PLAYER_SEEK_FORWARD_INCREMENT] ?: 30000
             }
 
         suspend fun setPlayerSeekForwardIncrement(increment: Long) = dataStore.edit { preferences ->

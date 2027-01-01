@@ -7,17 +7,21 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
+        maven { url = uri("https://cache-redirector.jetbrains.com/repo1.maven.org/maven2") }
+        maven { url = uri("https://maven.aliyun.com/repository/central") }
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven { url = uri("https://cache-redirector.jetbrains.com/repo1.maven.org/maven2") }
+        maven { url = uri("https://maven.aliyun.com/repository/central") }
         mavenCentral()
     }
 }
 
-rootProject.name = "podium"
+rootProject.name = "cadence"
 include(":app")

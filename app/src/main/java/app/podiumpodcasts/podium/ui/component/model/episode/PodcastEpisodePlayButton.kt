@@ -53,7 +53,7 @@ fun PodcastEpisodePlayButton(
 
     val buttonState = when(isCurrentlyEpisode && vm.isPlaying) {
         true -> ButtonState.PLAYING
-        false -> when(playState!!.played) {
+        false -> when(playState?.played == true) {
             true -> ButtonState.PLAYED
             false -> ButtonState.NOT_PLAYING
         }
@@ -62,7 +62,7 @@ fun PodcastEpisodePlayButton(
     StateDisplayingToggleButton(
         state = when(buttonState) {
             ButtonState.PLAYED -> 1f
-            else -> playState!!.state / episode.duration.toFloat()
+            else -> ((playState?.state ?: 0) / episode.duration.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
         },
         minimumState = 0.03f,
         checked = isCurrentlyEpisode,
@@ -97,7 +97,7 @@ fun PodcastEpisodePlayButton(
                     else -> formatEpisodePlayTime(
                         context = context,
                         duration = episode.duration,
-                        state = playState!!.state
+                        state = playState?.state ?: 0
                     )
                 }
             )

@@ -12,7 +12,8 @@ import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.podiumpodcasts.podium.ui.component.common.StateDisplayingComponent
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -30,35 +31,50 @@ fun StateDisplayingToggleButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val leftColor = ToggleButtonDefaults.toggleButtonColors(
-        containerColor = colors.checkedContainerColor,
-        contentColor = colors.checkedContentColor,
-        checkedContainerColor = colors.checkedContainerColor,
-        checkedContentColor = colors.checkedContentColor
-    )
-
-    val rightColor = ToggleButtonDefaults.toggleButtonColors(
-        containerColor = colors.containerColor,
-        contentColor = colors.contentColor,
-        checkedContainerColor = colors.containerColor,
-        checkedContentColor = colors.contentColor
-    )
-
-    StateDisplayingComponent(
-        state = state,
-        minimumState = minimumState
-    ) { left ->
-        ToggleButton(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = modifier,
-            enabled = enabled,
-            colors = if(left) leftColor else rightColor,
-            elevation = elevation,
-            border = border,
-            contentPadding = contentPadding,
-            interactionSource = interactionSource,
-            content = content
-        )
+    val clamped = state.coerceIn(0f, 1f)
+    val showProgress = clamped > minimumState && clamped < 0.99f
+    val progressTrackColor = if (checked) {
+        colors.checkedContentColor.copy(alpha = 0.24f)
+    } else {
+        colors.checkedContainerColor.copy(alpha = 0.28f)
     }
+    val progressFillColor = if (checked) {
+        colors.checkedContentColor.copy(alpha = 0.85f)
+    } else {
+        colors.checkedContainerColor
+    }
+
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier.drawWithContent {
+            drawContent()
+            if (showProgress) {
+                val barHeight = 3.dp.toPx()
+                val insetX = 14.dp.toPx()
+                val trackW = (size.width - insetX * 2f).coerceAtLeast(0f)
+                val y = size.height - barHeight - 2.dp.toPx()
+                val radius = androidx.compose.ui.geometry.CornerRadius(barHeight / 2f, barHeight / 2f)
+                drawRoundRect(
+                    color = progressTrackColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(insetX, y),
+                    size = androidx.compose.ui.geometry.Size(trackW, barHeight),
+                    cornerRadius = radius
+                )
+                drawRoundRect(
+                    color = progressFillColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(insetX, y),
+                    size = androidx.compose.ui.geometry.Size(trackW * clamped, barHeight),
+                    cornerRadius = radius
+                )
+            }
+        },
+        enabled = enabled,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content
+    )
 }

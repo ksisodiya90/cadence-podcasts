@@ -49,7 +49,8 @@ private val stateMap = mapOf(
 @Composable
 fun PodcastEpisodeDownloadButton(
     icon: Boolean,
-    bundle: PodcastEpisodeBundle
+    bundle: PodcastEpisodeBundle,
+    iconColors: androidx.compose.material3.IconToggleButtonColors = IconButtonDefaults.filledTonalIconToggleButtonColors()
 ) {
     val scope = rememberCoroutineScope()
 
@@ -117,7 +118,7 @@ fun PodcastEpisodeDownloadButton(
             state = animateState.value,
             minimumState = 0f,
             checked = bundle.download != null,
-            colors = IconButtonDefaults.filledTonalIconToggleButtonColors(),
+            colors = iconColors,
             onCheckedChange = { onCheckedChange() },
             content = { inner() }
         )

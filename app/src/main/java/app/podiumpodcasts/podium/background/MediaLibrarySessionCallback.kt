@@ -71,6 +71,8 @@ class MediaLibrarySessionCallback(
             .add(SessionCommand(COMMAND_CYCLE_SPEED, Bundle.EMPTY))
             .add(SessionCommand(COMMAND_SET_SEEK_BACK_INCREMENT, Bundle.EMPTY))
             .add(SessionCommand(COMMAND_SET_SEEK_FORWARD_INCREMENT, Bundle.EMPTY))
+            .add(SessionCommand(COMMAND_SET_SKIP_SILENCE, Bundle.EMPTY))
+            .add(SessionCommand(COMMAND_GET_SKIP_SILENCE, Bundle.EMPTY))
             .add(SessionCommand.COMMAND_CODE_LIBRARY_GET_CHILDREN)
             .add(SessionCommand.COMMAND_CODE_LIBRARY_GET_ITEM)
             .add(SessionCommand.COMMAND_CODE_LIBRARY_GET_LIBRARY_ROOT)
@@ -143,6 +145,27 @@ class MediaLibrarySessionCallback(
 
                 return Futures.immediateFuture(
                     SessionResult(SessionResult.RESULT_SUCCESS)
+                )
+            }
+
+            COMMAND_SET_SKIP_SILENCE -> {
+                val enabled = customCommand.customExtras.getBoolean("enabled", false)
+                (session.player as? ExoPlayer)?.skipSilenceEnabled = enabled
+                scope.future {
+                    service.settingsRepository.behavior.setPlayerSkipSilence(enabled)
+                }
+                return Futures.immediateFuture(
+                    SessionResult(SessionResult.RESULT_SUCCESS)
+                )
+            }
+
+            COMMAND_GET_SKIP_SILENCE -> {
+                val enabled = (session.player as? ExoPlayer)?.skipSilenceEnabled == true
+                val extras = Bundle().apply {
+                    putBoolean("enabled", enabled)
+                }
+                return Futures.immediateFuture(
+                    SessionResult(SessionResult.RESULT_SUCCESS, extras)
                 )
             }
 

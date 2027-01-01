@@ -1,5 +1,8 @@
 package app.podiumpodcasts.podium.ui.view.model
 
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChevronRight
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandIn
@@ -44,6 +47,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,6 +85,7 @@ import app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage
 import app.podiumpodcasts.podium.ui.formatEpisodePlayTime
 import app.podiumpodcasts.podium.ui.formatPubDate
 import app.podiumpodcasts.podium.ui.theme.Typography
+import app.podiumpodcasts.podium.utils.sha256
 import dev.chrisbanes.haze.hazeEffect
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
@@ -89,7 +94,7 @@ fun PodcastEpisodeDetailView(
     bundle: PodcastEpisodeBundle,
     parent: PodcastModel?,
     showParentLink: Boolean = false,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    backgroundColor: Color = MaterialTheme.colorScheme.background,
     onShowParent: () -> Unit = { },
     onBack: () -> Unit
 ) {
@@ -111,7 +116,7 @@ fun PodcastEpisodeDetailView(
                     if(showParentLink) FilledIconButton(
                         shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
                         onClick = {
                             onShowParent()
@@ -146,7 +151,8 @@ fun PodcastEpisodeDetailView(
                 model = episode.imageUrl ?: parent?.imageUrl,
                 contentDescription = null,
 
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                placeholderColor = MaterialTheme.colorScheme.surfaceContainer
             )
 
             Box(
@@ -173,14 +179,15 @@ fun PodcastEpisodeDetailView(
                             .size(128.dp)
                             .shadow(
                                 elevation = 8.dp,
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 clip = true
                             ),
 
                         model = episode.imageUrl ?: parent?.imageUrl,
                         contentDescription = null,
 
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Crop,
+                        placeholderColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 }
 
@@ -192,30 +199,34 @@ fun PodcastEpisodeDetailView(
                     Column(
                         Modifier.background(backgroundColor)
                     ) {
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
 
                         SelectionContainer(
                             Modifier
-                                .padding(start = 16.dp, end = 16.dp)
+                                .padding(horizontal = 16.dp)
                         ) {
                             Column {
                                 ExpandableText(
                                     text = episode.title,
                                     autoSize = TextAutoSize.StepBased(
-                                        minFontSize = 24.sp,
-                                        maxFontSize = 32.sp
+                                        minFontSize = 20.sp,
+                                        maxFontSize = 24.sp
                                     ),
-                                    minAutoSize = 24.sp,
-                                    maxLines = 5,
+                                    minAutoSize = 20.sp,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
-                                    style = Typography.headlineLargeEmphasized.copy(
-                                        lineHeight = TextUnit.Unspecified
+                                    style = Typography.headlineSmall.copy(
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        lineHeight = 29.sp
                                     )
                                 )
 
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(Modifier.height(8.dp))
 
-                                Row {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                                ) {
                                     AnimatedVisibility(
                                         visible = bundle.episode.new,
                                         enter = fadeIn() + expandIn(
@@ -225,89 +236,336 @@ fun PodcastEpisodeDetailView(
                                             shrinkTowards = Alignment.CenterStart
                                         )
                                     ) {
-                                        Text(
-                                            modifier = Modifier.padding(end = 16.dp),
-                                            text = stringResource(R.string.common_new_uppercase),
-                                            style = Typography.labelLargeEmphasized
-                                        )
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                        ) {
+                                            Text(
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                text = stringResource(R.string.common_new_uppercase),
+                                                style = Typography.labelSmall.copy(
+                                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                                )
+                                            )
+                                        }
                                     }
 
                                     Text(
                                         text = formatPubDate(LocalContext.current, episode.pubDate),
-                                        style = Typography.labelLarge
+                                        style = Typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                         }
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(14.dp))
 
                         Row(
-                            Modifier.horizontalScroll(rememberScrollState()),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
                         ) {
-                            Spacer(Modifier.width(16.dp))
-
                             PodcastEpisodePlayButton(
+                                modifier = Modifier.weight(1f),
                                 bundle = bundle,
                                 colors = ToggleButtonDefaults.toggleButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface
-                                )
-                            )
-
-                            PodcastEpisodeMarkAsPlayedButton(
-                                bundle = bundle,
-
-                                colors = IconButtonDefaults.filledIconToggleButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     checkedContainerColor = MaterialTheme.colorScheme.primary,
                                     checkedContentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
 
-                            Spacer(Modifier.width(8.dp))
-
-                            VerticalDivider(
-                                Modifier.height(24.dp)
+                            PodcastEpisodeMarkAsPlayedButton(
+                                bundle = bundle,
+                                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    checkedContainerColor = MaterialTheme.colorScheme.primary,
+                                    checkedContentColor = MaterialTheme.colorScheme.onPrimary
+                                )
                             )
-
-                            Spacer(Modifier.width(16.dp))
 
                             PodcastEpisodeDownloadButton(
-                                icon = false,
-                                bundle = bundle
+                                icon = true,
+                                bundle = bundle,
+                                iconColors = IconButtonDefaults.filledIconToggleButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
                             )
-
-                            Spacer(Modifier.width(8.dp))
 
                             ContentSaveToListButton(
                                 contentId = episode.id,
                                 isPodcast = false
                             )
 
-                            Spacer(Modifier.width(4.dp))
-
                             ContentFavoriteButton(
                                 contentId = episode.id,
-                                isPodcast = false
+                                isPodcast = false,
+                                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
                             )
-
-                            Spacer(Modifier.width(8.dp))
                         }
 
                         Column(
                             Modifier.padding(16.dp)
                         ) {
+                            val episodeContext = LocalContext.current
+                            var episodeExtras by remember(episode.id) {
+                                mutableStateOf(app.podiumpodcasts.podium.api.rss.EpisodeExtras())
+                            }
+                            val localStates by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.states.collectAsState()
+                            val localStoreVersion by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
+                            val localState = localStates[episode.id]
+                                ?: app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Idle
+
+                            androidx.compose.runtime.LaunchedEffect(episode.id, episode.origin, localStoreVersion) {
+                                if (episode.origin.isNotBlank()) {
+                                    val localFile = java.io.File(
+                                        java.io.File(java.io.File(episodeContext.noBackupFilesDir, "downloads"), episode.origin.sha256()),
+                                        episode.audioUrl.sha256()
+                                    )
+                                    episodeExtras = app.podiumpodcasts.podium.api.rss.EpisodeExtrasRepository.loadEpisodeExtras(
+                                        episodeId = episode.id,
+                                        originUrl = episode.origin,
+                                        audioUrl = episode.audioUrl,
+                                        episodeTitle = episode.title,
+                                        description = episode.description,
+                                        localAudioFile = localFile,
+                                        appContext = episodeContext.applicationContext
+                                    )
+                                }
+                            }
+
+                            // Compact On-Device Transcription & Logical Chapters Card
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .clickable(enabled = !localState.isActive && !episodeExtras.isLocalTranscript) {
+                                        app.podiumpodcasts.podium.api.transcription.LocalTranscriptionWorker.enqueue(
+                                            context = episodeContext.applicationContext,
+                                            episodeId = episode.id,
+                                            episodeTitle = episode.title
+                                        )
+                                    },
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.size(38.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                androidx.compose.material3.Icon(
+                                                    imageVector = androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = when {
+                                                    localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.DownloadingModel ->
+                                                        "Downloading speech model (${localState.downloadedMb.toInt()}/${localState.totalMb.toInt()} MB)"
+                                                    localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.DownloadingAudio ->
+                                                        "Downloading episode audio…"
+                                                    localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Transcribing ->
+                                                        "Transcribing locally · ${(localState.progress * 100).toInt()}%"
+                                                    localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.GeneratingChapters ->
+                                                        "Building logical chapters…"
+                                                    episodeExtras.isLocalTranscript ->
+                                                        "Local transcript ready" + if (episodeExtras.chapters.isNotEmpty()) " · ${episodeExtras.chapters.size} chapters" else ""
+                                                    episodeExtras.transcriptCues.isNotEmpty() ->
+                                                        "Synced transcript available"
+                                                    bundle.download != null ->
+                                                        "Transcribe Locally (On-Device)"
+                                                    else ->
+                                                        "Download & Transcribe Locally"
+                                                },
+                                                style = Typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = when {
+                                                    localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Error ->
+                                                        "${localState.stage}: ${localState.message} (Tap to retry)"
+                                                    episodeExtras.isLocalTranscript ->
+                                                        "Word-by-word sync & auto-chapters saved offline"
+                                                    episodeExtras.transcriptCues.isNotEmpty() ->
+                                                        "Provided by podcast feed"
+                                                    else ->
+                                                        "100% private · Word-by-word sync + logical chapters"
+                                                },
+                                                style = Typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+
+                                        if (localState.isActive) {
+                                            Surface(
+                                                modifier = Modifier
+                                                    .clip(CircleShape)
+                                                    .clickable {
+                                                        app.podiumpodcasts.podium.api.transcription.LocalTranscriptionWorker.cancel(
+                                                            context = episodeContext.applicationContext,
+                                                            episodeId = episode.id
+                                                        )
+                                                    },
+                                                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                                            ) {
+                                                Text(
+                                                    text = "Cancel",
+                                                    style = Typography.labelSmall,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                )
+                                            }
+                                        } else if (!episodeExtras.isLocalTranscript) {
+                                            androidx.compose.material3.Icon(
+                                                imageVector = androidx.compose.material.icons.Icons.Rounded.ChevronRight,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
+
+                                    if (localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Transcribing) {
+                                        androidx.compose.material3.LinearProgressIndicator(
+                                            progress = { localState.progress.coerceIn(0f, 1f) },
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    } else if (localState.isActive) {
+                                        androidx.compose.material3.LinearProgressIndicator(
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(14.dp))
+
+                            if (episodeExtras.people.isNotEmpty()) {
+                                Text(
+                                    text = "Hosts & Guests",
+                                    style = Typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                                ) {
+                                    episodeExtras.people.forEach { person ->
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surface,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.clickable(enabled = !person.linkUrl.isNullOrBlank()) {
+                                                person.linkUrl?.let { url ->
+                                                    runCatching { uriHandler.openUri(url) }
+                                                }
+                                            }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                if (!person.imageUrl.isNullOrBlank()) {
+                                                    ShimmerAsyncImage(
+                                                        modifier = Modifier
+                                                            .size(20.dp)
+                                                            .clip(CircleShape),
+                                                        model = person.imageUrl,
+                                                        contentDescription = person.name,
+                                                        contentScale = ContentScale.Crop
+                                                    )
+                                                }
+                                                Text(
+                                                    text = if (person.role.isNotBlank()) "${person.name} · ${person.role}" else person.name,
+                                                    style = Typography.labelMedium,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(14.dp))
+                            }
+
+                            if (episodeExtras.funding.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                                ) {
+                                    episodeExtras.funding.forEach { fund ->
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.clickable {
+                                                runCatching { uriHandler.openUri(fund.url) }
+                                            }
+                                        ) {
+                                            Text(
+                                                text = fund.label,
+                                                style = Typography.labelMedium,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(14.dp))
+                            }
+
                             var canExpandDescription by remember { mutableStateOf(false) }
                             var expandDescription by remember { mutableStateOf(false) }
 
+                            val parsedEpisodeDescription = remember(episode.description) {
+                                runCatching {
+                                    AnnotatedString.fromHtml(
+                                        htmlString = episode.description.replace("\n", "<br>")
+                                    )
+                                }.getOrElse { AnnotatedString(episode.description) }
+                            }
+
                             Surface(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(22.dp))
                                     .clickable(canExpandDescription || expandDescription) {
                                         expandDescription = !expandDescription
                                     },
-                                color = MaterialTheme.colorScheme.surface,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             ) {
                                 SelectionContainer(
@@ -316,17 +574,11 @@ fun PodcastEpisodeDetailView(
                                     AnimatedContent(expandDescription) {
                                         when(it) {
                                             true -> Text(
-                                                text = AnnotatedString.fromHtml(
-                                                    htmlString = episode.description
-                                                        .replace("\n", "<br>")
-                                                )
+                                                text = parsedEpisodeDescription
                                             )
 
                                             false -> Text(
-                                                text = AnnotatedString.fromHtml(
-                                                    htmlString = episode.description
-                                                        .replace("\n", "<br>")
-                                                ),
+                                                text = parsedEpisodeDescription,
                                                 maxLines = 5,
                                                 overflow = TextOverflow.Ellipsis,
                                                 onTextLayout = { result ->

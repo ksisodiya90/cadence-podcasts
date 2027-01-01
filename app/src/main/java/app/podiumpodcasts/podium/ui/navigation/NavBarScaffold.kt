@@ -1,6 +1,22 @@
 package app.podiumpodcasts.podium.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -9,10 +25,21 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavKey
+import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
+import app.podiumpodcasts.podium.ui.theme.Typography
+
+val FloatingNavPillHeight = 56.dp
 
 @Composable
 fun NavBarScaffold(
@@ -24,11 +51,13 @@ fun NavBarScaffold(
     onClickItem: (item: NavBarItems) -> Unit,
     content: @Composable () -> Unit
 ) {
-    val currentNavKey = currentNavKey()
+    val activeKey = currentNavKey()
 
-    val settingsRepository = LocalSettingsRepository.current
-    val disableApplePodcastsApi = settingsRepository.privacy.disableApplePodcastsApi
-        .collectAsState(false)
+    // Compact phones render our bouncy floating capsule pill inside Main's curved viewport
+    if (layoutType == NavigationSuiteType.NavigationBar) {
+        content()
+        return
+    }
 
     NavigationSuiteScaffold(
         layoutType = layoutType,
@@ -36,9 +65,6 @@ fun NavBarScaffold(
         containerColor = Color.Transparent,
         navigationSuiteItems = {
             NavBarItems.entries.forEach {
-                if(disableApplePodcastsApi.value && it == NavBarItems.DISCOVER)
-                    return@forEach
-
                 item(
                     icon = {
                         Icon(
@@ -47,7 +73,7 @@ fun NavBarScaffold(
                         )
                     },
                     label = { Text(stringResource(it.label)) },
-                    selected = currentNavKey == it.navKey,
+                    selected = activeKey == it.navKey,
                     onClick = {
                         onClickItem(it)
                     }
@@ -56,4 +82,94 @@ fun NavBarScaffold(
         },
         content = content
     )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun FloatingPillNavBar(
+    currentNavKey: NavKey,
+    onClickItem: (item: NavBarItems) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val visibleItems = NavBarItems.entries
+
+    Surface(
+        modifier = modifier.height(FloatingNavPillHeight),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 14.dp,
+        tonalElevation = 4.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            visibleItems.forEach { item ->
+                val selected = currentNavKey == item.navKey
+                val pillWidth by animateDpAsState(
+                    targetValue = if (selected) 88.dp else 64.dp,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    ),
+                    label = "navPillWidth"
+                )
+                val pillColor by animateColorAsState(
+                    targetValue = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        Color.Transparent
+                    },
+                    label = "navPillColor"
+                )
+                val iconTint by animateColorAsState(
+                    targetValue = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    label = "navIconTint"
+                )
+
+                Surface(
+                    modifier = Modifier
+                        .width(pillWidth)
+                        .height(46.dp)
+                        .bouncyClickable(pressedScale = 0.90f) {
+                            onClickItem(item)
+                        },
+                    shape = CircleShape,
+                    color = pillColor,
+                    contentColor = iconTint
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = stringResource(item.label),
+                            modifier = Modifier.size(20.dp),
+                            tint = iconTint
+                        )
+                        Text(
+                            text = stringResource(item.label),
+                            style = Typography.labelSmall.copy(
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 10.sp
+                            ),
+                            color = iconTint,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

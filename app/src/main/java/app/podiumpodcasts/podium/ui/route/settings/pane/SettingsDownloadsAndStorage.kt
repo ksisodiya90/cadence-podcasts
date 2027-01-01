@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -78,10 +79,16 @@ fun SettingsDownloadsAndStoragePane(
             Modifier
                 .padding(it)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 36.dp),
 
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
+            item {
+                app.podiumpodcasts.podium.ui.component.settings.SettingsHeader(
+                    label = "Network & Wi-Fi"
+                )
+            }
+
             item {
                 SettingsSwitchListItem(
                     checked = downloadMetered.value,
@@ -168,7 +175,10 @@ fun SettingsDownloadsAndStoragePane(
             }
 
             item {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
+                app.podiumpodcasts.podium.ui.component.settings.SettingsHeader(
+                    label = "Auto-Cleanup"
+                )
             }
 
             item {
@@ -235,6 +245,112 @@ fun SettingsDownloadsAndStoragePane(
 
                     index = 1,
                     count = 2
+                )
+            }
+
+            item {
+                Spacer(Modifier.height(16.dp))
+            }
+
+            item {
+                app.podiumpodcasts.podium.ui.component.settings.SettingsHeader(
+                    label = "On-Device Transcription"
+                )
+            }
+
+            item {
+                val storeVer by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
+                val modelProgress by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.modelDownloadProgress.collectAsState()
+                val modelInstalled = androidx.compose.runtime.remember(storeVer) {
+                    app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.isModelInstalled(context)
+                }
+                val modelSizeStr = androidx.compose.runtime.remember(storeVer, modelInstalled) {
+                    if (modelInstalled) {
+                        android.text.format.Formatter.formatFileSize(
+                            context,
+                            app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.getModelSizeBytes(context)
+                        )
+                    } else "~41 MB"
+                }
+
+                app.podiumpodcasts.podium.ui.component.settings.SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.FileDownload,
+                            contentDescription = "Speech recognition model"
+                        )
+                    },
+                    label = "Speech recognition model",
+                    description = when {
+                        modelProgress != null -> "Downloading… ${(modelProgress!! * 100).toInt()}% · Runs 100% offline"
+                        modelInstalled -> "Installed · $modelSizeStr · Runs 100% on-device"
+                        else -> "Not installed ($modelSizeStr) · Private, offline & free"
+                    },
+                    trailingContent = {
+                        androidx.compose.material3.FilledTonalButton(
+                            enabled = modelProgress == null,
+                            onClick = {
+                                scope.launch {
+                                    if (modelInstalled) {
+                                        app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.deleteModel(context)
+                                    } else {
+                                        runCatching {
+                                            app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.ensureModelInstalled(context)
+                                        }
+                                    }
+                                }
+                            }
+                        ) {
+                            Text(
+                                when {
+                                    modelProgress != null -> "${(modelProgress!! * 100).toInt()}%"
+                                    modelInstalled -> "Delete"
+                                    else -> "Download"
+                                }
+                            )
+                        }
+                    },
+                    index = 0,
+                    count = 2,
+                    onClick = { }
+                )
+            }
+
+            item {
+                val storeVer by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
+                val stats = androidx.compose.runtime.remember(storeVer) {
+                    app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.getSavedTranscriptStats(context)
+                }
+                val sizeStr = androidx.compose.runtime.remember(stats) {
+                    android.text.format.Formatter.formatFileSize(context, stats.second)
+                }
+
+                app.podiumpodcasts.podium.ui.component.settings.SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.CleaningServices,
+                            contentDescription = "Local transcripts"
+                        )
+                    },
+                    label = "Local transcripts & auto-chapters",
+                    description = if (stats.first > 0) {
+                        "${stats.first} episode${if (stats.first == 1) "" else "s"} · $sizeStr (audio files preserved)"
+                    } else {
+                        "No local transcripts saved"
+                    },
+                    trailingContent = {
+                        androidx.compose.material3.FilledTonalButton(
+                            enabled = stats.first > 0,
+                            onClick = {
+                                app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.clearAllLocalTranscripts(context)
+                            }
+                        ) {
+                            Text("Clear")
+                        }
+                    },
+                    index = 1,
+                    count = 2,
+                    onClick = { }
                 )
             }
         }

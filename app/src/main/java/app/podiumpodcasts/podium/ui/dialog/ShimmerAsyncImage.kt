@@ -14,6 +14,19 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter.Companion.DefaultTransform
 import coil3.compose.AsyncImagePainter.State
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
 @Composable
 fun ShimmerAsyncImage(
     model: Any?,
@@ -26,31 +39,38 @@ fun ShimmerAsyncImage(
     alpha: Float = DefaultAlpha,
     colorFilter: ColorFilter? = null,
     filterQuality: FilterQuality = DefaultFilterQuality,
-    clipToBounds: Boolean = true
+    clipToBounds: Boolean = true,
+    placeholderColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh
 ) {
-    AsyncImage(
-        model = model,
-        contentDescription = contentDescription,
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface),
-        transform = transform,
-        onState = onState,
-        alignment = alignment,
-        contentScale = contentScale,
-        alpha = alpha,
-        colorFilter,
-        filterQuality = filterQuality,
-        clipToBounds = clipToBounds
-    ) /*{
-        val state by painter.state.collectAsState()
-        if (state is State.Success) {
-            SubcomposeAsyncImageContent()
-        } else {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+    var loaded by remember(model) { mutableStateOf(false) }
+
+    Box(
+        modifier = modifier.background(placeholderColor),
+        contentAlignment = Alignment.Center
+    ) {
+        if (!loaded) {
+            Icon(
+                imageVector = Icons.Rounded.Podcasts,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f)
             )
         }
-    }*/
+        AsyncImage(
+            model = model,
+            contentDescription = contentDescription,
+            modifier = Modifier.fillMaxSize(),
+            transform = transform,
+            onState = { state ->
+                loaded = state is State.Success
+                onState?.invoke(state)
+            },
+            alignment = alignment,
+            contentScale = contentScale,
+            alpha = alpha,
+            colorFilter = colorFilter,
+            filterQuality = filterQuality,
+            clipToBounds = clipToBounds
+        )
+    }
 }

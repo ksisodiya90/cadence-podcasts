@@ -74,7 +74,11 @@ import coil3.compose.AsyncImagePainter
 import com.materialkolor.DynamicMaterialExpressiveTheme
 import dev.chrisbanes.haze.hazeEffect
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class
+)
 @Composable
 fun PodcastPreviewView(
     podcast: PodcastPreviewModel,
@@ -234,8 +238,37 @@ fun PodcastPreviewView(
 
                                                         Text(
                                                             text = podcast.author,
-                                                            style = Typography.labelLarge
+                                                            style = Typography.labelLarge,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
+
+                                                        val hasBadges = podcast.hasChaptersBadge ||
+                                                            podcast.hasTranscriptsBadge ||
+                                                            podcast.hasFundingBadge ||
+                                                            !podcast.sourceLabel.isNullOrBlank()
+                                                        if (hasBadges) {
+                                                            Spacer(Modifier.height(10.dp))
+                                                            androidx.compose.foundation.layout.FlowRow(
+                                                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+                                                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+                                                            ) {
+                                                                if (podcast.hasChaptersBadge) {
+                                                                    PreviewCapabilityPill(label = "Chapters")
+                                                                }
+                                                                if (podcast.hasTranscriptsBadge) {
+                                                                    PreviewCapabilityPill(label = "Transcripts")
+                                                                }
+                                                                if (podcast.hasFundingBadge) {
+                                                                    PreviewCapabilityPill(label = "Listener Supported")
+                                                                }
+                                                                podcast.sourceLabel?.takeIf { it.isNotBlank() }?.let { src ->
+                                                                    PreviewCapabilityPill(
+                                                                        label = src,
+                                                                        subtle = true
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
 
@@ -248,6 +281,13 @@ fun PodcastPreviewView(
                                         key = "INFO"
                                     ) {
                                         val uriHandler = LocalUriHandler.current
+                                        val parsedPreviewDescription = remember(podcast.description) {
+                                            runCatching {
+                                                AnnotatedString.fromHtml(
+                                                    htmlString = podcast.description.replace("\n", "<br>")
+                                                )
+                                            }.getOrElse { AnnotatedString(podcast.description) }
+                                        }
 
                                         Surface(
                                             modifier = Modifier
@@ -268,10 +308,7 @@ fun PodcastPreviewView(
                                                         Text(
                                                             modifier = Modifier
                                                                 .padding(16.dp),
-                                                            text = AnnotatedString.fromHtml(
-                                                                htmlString = podcast.description
-                                                                    .replace("\n", "<br>")
-                                                            )
+                                                            text = parsedPreviewDescription
                                                         )
                                                     }
                                                 }
@@ -279,25 +316,29 @@ fun PodcastPreviewView(
                                                 Spacer(Modifier.height(16.dp))
 
                                                 DetailsList(
-                                                    items = listOf(
-                                                        DetailsListItemModel(
-                                                            icon = Icons.Rounded.Link,
-                                                            label = R.string.common_source,
-                                                            value = podcast.link,
-                                                            onClick = {
-                                                                uriHandler.openUri(podcast.link)
-                                                            }
-                                                        ),
+                                                    items = listOfNotNull(
+                                                        podcast.link.takeIf { it.isNotBlank() }?.let { link ->
+                                                            DetailsListItemModel(
+                                                                icon = Icons.Rounded.Link,
+                                                                label = R.string.common_source,
+                                                                value = link,
+                                                                onClick = {
+                                                                    runCatching { uriHandler.openUri(link) }
+                                                                }
+                                                            )
+                                                        },
                                                         DetailsListItemModel(
                                                             icon = Icons.Rounded.RssFeed,
                                                             label = R.string.common_rss_feed,
                                                             value = podcast.fetchUrl
                                                         ),
-                                                        DetailsListItemModel(
-                                                            icon = Icons.Rounded.Language,
-                                                            label = R.string.common_language_code,
-                                                            value = podcast.languageCode
-                                                        )
+                                                        podcast.languageCode.takeIf { it.isNotBlank() }?.let { lang ->
+                                                            DetailsListItemModel(
+                                                                icon = Icons.Rounded.Language,
+                                                                label = R.string.common_language_code,
+                                                                value = lang
+                                                            )
+                                                        }
                                                     )
                                                 )
                                             }
@@ -374,4 +415,30 @@ fun PodcastPreviewView(
             }
         }
     )
+}
+
+@Composable
+private fun PreviewCapabilityPill(
+    label: String,
+    subtle: Boolean = false
+) {
+    Surface(
+        shape = androidx.compose.foundation.shape.CircleShape,
+        color = if (subtle) {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        },
+        contentColor = if (subtle) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        }
+    ) {
+        Text(
+            text = label,
+            style = Typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
 }

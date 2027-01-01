@@ -1,18 +1,24 @@
 package app.podiumpodcasts.podium.ui.vm.discover
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.api.apple.ApplePodcastClient
 import app.podiumpodcasts.podium.api.apple.model.Genre
+import app.podiumpodcasts.podium.api.directory.DiscoverSource
+import app.podiumpodcasts.podium.api.directory.MultiSourceDirectoryRepository
+import app.podiumpodcasts.podium.api.directory.P20SubFilter
 import app.podiumpodcasts.podium.api.model.PodcastPreviewModel
 import app.podiumpodcasts.podium.ui.dialog.bottomsheet.PodcastPreviewBottomSheetState
 import kotlinx.coroutines.launch
 
 enum class Topics(
-    @StringRes val label: Int,
+    @param:StringRes val label: Int,
     val genre: Genre?
 ) {
     ALL(R.string.topic_all, null),
@@ -45,7 +51,7 @@ enum class Topics(
 }
 
 interface State {
-    class Loading() : State
+    class Loading : State
     data class Done(
         val result: List<PodcastPreviewModel>,
         val countryCode: String
@@ -57,23 +63,34 @@ interface State {
 class DiscoverViewModel : ViewModel() {
 
     val applePodcastClient = ApplePodcastClient()
-
     val previewBottomSheetState = PodcastPreviewBottomSheetState()
 
-    val states = mutableStateMapOf<Int, State>()
+    var selectedSource by mutableStateOf(DiscoverSource.APPLE_CHARTS)
+    var selectedTopic by mutableStateOf(Topics.ALL)
+    var selectedP20SubFilter by mutableStateOf(P20SubFilter.ALL)
 
-    fun clickPodcastPreview(
-        preview: PodcastPreviewModel
-    ) {
-        if(preview.fetchUrl.startsWith("itunes-lookup:")) {
+    val states = mutableStateMapOf<String, State>()
+
+    fun stateKey(
+        source: DiscoverSource = selectedSource,
+        topic: Topics = selectedTopic,
+        subFilter: P20SubFilter = selectedP20SubFilter,
+        countryCode: String
+    ): String = when (source) {
+        DiscoverSource.CHAPTERS_AND_CC -> "${source.name}:${subFilter.name}"
+        DiscoverSource.APPLE_CHARTS -> "${source.name}:$countryCode:${topic.name}"
+        DiscoverSource.PODVERSE_TOP, DiscoverSource.FYYD -> "${source.name}:${topic.name}"
+    }
+
+    fun clickPodcastPreview(preview: PodcastPreviewModel) {
+        if (preview.fetchUrl.startsWith("itunes-lookup:")) {
             viewModelScope.launch {
                 try {
                     preview.fetchUrl = applePodcastClient.lookup.getRssFeedUrl(
                         id = preview.fetchUrl.replaceFirst("itunes-lookup:", "")
                     )
-
                     previewBottomSheetState.show(preview)
-                } catch(e: Exception) {
+                } catch (e: Exception) {
                     e.printStackTrace()
                 }
             }
@@ -82,43 +99,44 @@ class DiscoverViewModel : ViewModel() {
         }
     }
 
-    fun updateCountryCode(
+    fun loadCurrent(
         countryCode: String,
-        currentPage: Int
+        forceRefresh: Boolean = false
     ) {
-        resetStates()
-        updatePage(countryCode, currentPage)
-    }
+        val source = selectedSource
+        val topic = selectedTopic
+        val subFilter = selectedP20SubFilter
+        val key = stateKey(source, topic, subFilter, countryCode)
 
-    fun resetStates() {
-        Topics.entries.forEachIndexed { index, _ ->
-            states[index] = State.Loading()
-        }
-    }
+        if (!forceRefresh && states[key] is State.Done) return
 
-    fun updatePage(
-        countryCode: String,
-        index: Int
-    ) {
-        val state = states[index]
-        if(state is State.Done) return
-
+        states[key] = State.Loading()
         viewModelScope.launch {
-            val topic = Topics.entries[index]
+            states[key] = try {
+                val items = when (source) {
+                    DiscoverSource.CHAPTERS_AND_CC ->
+                        MultiSourceDirectoryRepository.loadChaptersAndCcSpotlight(subFilter)
 
-            states[index] = try {
-                val elements = applePodcastClient.topPodcasts.load(
-                    countryCode = countryCode,
-                    genre = topic.genre
-                )
+                    DiscoverSource.APPLE_CHARTS ->
+                        applePodcastClient.topPodcasts.load(
+                            countryCode = countryCode,
+                            genre = topic.genre
+                        ).map { it.copy(sourceLabel = "Apple") }
+
+                    DiscoverSource.PODVERSE_TOP ->
+                        MultiSourceDirectoryRepository.loadPodverseCharts(topic)
+
+                    DiscoverSource.FYYD ->
+                        MultiSourceDirectoryRepository.loadFyydCharts(topic)
+                }
 
                 State.Done(
-                    result = elements,
+                    result = items,
                     countryCode = countryCode
                 )
-            } catch(e: Exception) {
+            } catch (e: Exception) {
                 e.printStackTrace()
-                State.Error(e.toString())
+                State.Error(e.message ?: "Unable to load podcasts")
             }
         }
     }

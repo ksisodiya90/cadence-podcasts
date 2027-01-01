@@ -25,10 +25,13 @@ import androidx.media3.session.SessionResult
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.MediaMetadataExtra
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeBundle
+import app.podiumpodcasts.podium.background.COMMAND_GET_SKIP_SILENCE
 import app.podiumpodcasts.podium.background.COMMAND_SET_SEEK_BACK_INCREMENT
 import app.podiumpodcasts.podium.background.COMMAND_SET_SEEK_FORWARD_INCREMENT
+import app.podiumpodcasts.podium.background.COMMAND_SET_SKIP_SILENCE
 import app.podiumpodcasts.podium.background.COMMAND_SLEEP_TIMER_GET
 import app.podiumpodcasts.podium.background.COMMAND_SLEEP_TIMER_SET
+import app.podiumpodcasts.podium.utils.getAudioUrl
 import app.podiumpodcasts.podium.utils.getEpisodeId
 import app.podiumpodcasts.podium.utils.getImageSeedColor
 import app.podiumpodcasts.podium.utils.getOrigin
@@ -55,10 +58,11 @@ class MediaPlayerViewModel : ViewModel() {
     var isLoading by mutableStateOf(false)
     var playbackState by mutableIntStateOf(1)
 
-    var seekBackIncrement by mutableLongStateOf(10000)
-    var seekForwardIncrement by mutableLongStateOf(10000)
+    var seekBackIncrement by mutableLongStateOf(30000)
+    var seekForwardIncrement by mutableLongStateOf(30000)
 
     var speed by mutableFloatStateOf(1f)
+    var skipSilenceEnabled by mutableStateOf(false)
 
     var lastProgressUpdate by mutableLongStateOf(0L)
     var currentDuration by mutableLongStateOf(1L)
@@ -69,6 +73,7 @@ class MediaPlayerViewModel : ViewModel() {
 
     var metadataOrigin by mutableStateOf<String?>(null)
     var metadataEpisodeId by mutableStateOf<String?>(null)
+    var metadataAudioUrl by mutableStateOf<String?>(null)
     var metadataImageSeedColor by mutableStateOf<Int?>(null)
 
     var mediaMetadata by mutableStateOf<MediaMetadata?>(null)
@@ -155,6 +160,28 @@ class MediaPlayerViewModel : ViewModel() {
 
     fun setPlaybackSpeed(speed: Float) {
         mediaController?.setPlaybackSpeed(speed)
+    }
+
+    fun setSkipSilence(enabled: Boolean) {
+        skipSilenceEnabled = enabled
+        mediaController?.sendCustomCommand(
+            SessionCommand(COMMAND_SET_SKIP_SILENCE, Bundle().apply {
+                putBoolean("enabled", enabled)
+            }),
+            Bundle()
+        )
+    }
+
+    fun updateSkipSilence() {
+        runCatching {
+            val result = mediaController?.sendCustomCommand(
+                SessionCommand(COMMAND_GET_SKIP_SILENCE, Bundle()),
+                Bundle()
+            )?.get()
+            if (result?.resultCode == SessionResult.RESULT_SUCCESS) {
+                skipSilenceEnabled = result.extras.getBoolean("enabled", false)
+            }
+        }
     }
 
     fun setSleepTimer(sleepTimer: Long?): Boolean {
@@ -310,6 +337,7 @@ class MediaPlayerViewModel : ViewModel() {
             this@MediaPlayerViewModel.mediaMetadata = mediaMetadata
             this@MediaPlayerViewModel.metadataOrigin = mediaMetadata.getOrigin()
             this@MediaPlayerViewModel.metadataEpisodeId = mediaMetadata.getEpisodeId()
+            this@MediaPlayerViewModel.metadataAudioUrl = mediaMetadata.getAudioUrl()
             this@MediaPlayerViewModel.metadataImageSeedColor = mediaMetadata.getImageSeedColor()
 
             this@MediaPlayerViewModel.mediaSourceType = when(mediaMetadata.isDownload()) {
@@ -350,6 +378,7 @@ class MediaPlayerViewModel : ViewModel() {
         mediaController.currentMediaItem?.let { mediaItem ->
             this@MediaPlayerViewModel.metadataOrigin = mediaItem.getOrigin()
             this@MediaPlayerViewModel.metadataEpisodeId = mediaItem.getEpisodeId()
+            this@MediaPlayerViewModel.metadataAudioUrl = mediaItem.getAudioUrl()
             this@MediaPlayerViewModel.metadataImageSeedColor = mediaItem.getImageSeedColor()
 
             this@MediaPlayerViewModel.mediaSourceType = when(mediaItem.isDownload()) {
@@ -362,6 +391,7 @@ class MediaPlayerViewModel : ViewModel() {
         this@MediaPlayerViewModel.isPlayerVisible =
             mediaController.playbackState != Player.STATE_IDLE
 
+        updateSkipSilence()
         syncQueue()
 
         mediaController.addListener(listener)

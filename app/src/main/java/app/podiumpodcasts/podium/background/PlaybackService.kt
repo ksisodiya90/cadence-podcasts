@@ -44,6 +44,10 @@ const val COMMAND_SET_SEEK_BACK_INCREMENT =
     "app.podiumpodcasts.podium.COMMAND_SET_SEEK_BACK_INCREMENT"
 const val COMMAND_SET_SEEK_FORWARD_INCREMENT =
     "app.podiumpodcasts.podium.COMMAND_SET_SEEK_FORWARD_INCREMENT"
+const val COMMAND_SET_SKIP_SILENCE =
+    "app.podiumpodcasts.podium.COMMAND_SET_SKIP_SILENCE"
+const val COMMAND_GET_SKIP_SILENCE =
+    "app.podiumpodcasts.podium.COMMAND_GET_SKIP_SILENCE"
 
 class PlaybackService : MediaLibraryService() {
 
@@ -51,7 +55,7 @@ class PlaybackService : MediaLibraryService() {
         DatabaseManager.build(this)
     }
 
-    private val settingsRepository = SettingsRepository(this)
+    val settingsRepository = SettingsRepository(this)
 
     private val job = SupervisorJob()
     private val scope = CoroutineScope(job)
@@ -106,6 +110,10 @@ class PlaybackService : MediaLibraryService() {
             settingsRepository.behavior.playerPlaybackSpeed.first()
         }
 
+        val skipSilence = runBlocking {
+            settingsRepository.behavior.playerSkipSilence.first()
+        }
+
         val player = ExoPlayer.Builder(this)
             .setSeekBackIncrementMs(seekBackIncrement)
             .setSeekForwardIncrementMs(seekForwardIncrement)
@@ -120,6 +128,7 @@ class PlaybackService : MediaLibraryService() {
             .build()
 
         player.setPlaybackSpeed(playbackSpeed)
+        player.skipSilenceEnabled = skipSilence
 
         mediaSession = MediaLibrarySession.Builder(this, player, MediaLibrarySessionCallback(this))
             .setMediaButtonPreferences(buildMediaButtons(player))
@@ -261,6 +270,18 @@ class PlaybackService : MediaLibraryService() {
 
     private fun registerPlayStateListener() {
         mediaSession?.player?.addListener(object : Player.Listener {
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                val episodeId = getEpisodeId()
+                if (!episodeId.isNullOrBlank()) {
+                    val chapters = app.podiumpodcasts.podium.api.rss.Id3ChapterExtractor.extractFromTracks(tracks)
+                    if (chapters.isNotEmpty()) {
+                        app.podiumpodcasts.podium.api.rss.EpisodeExtrasRepository
+                            .registerPlayerId3Chapters(episodeId, chapters)
+                    }
+                }
+                super.onTracksChanged(tracks)
+            }
+
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 mediaItem?.getResumeAt()?.let { resumeAt ->
                     mediaSession?.player?.seekTo(resumeAt)
