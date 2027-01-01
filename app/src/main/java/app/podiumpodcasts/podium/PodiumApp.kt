@@ -7,9 +7,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.podiumpodcasts.podium.ui.DeepLink
 import app.podiumpodcasts.podium.ui.Main
+import app.podiumpodcasts.podium.ui.component.CadenceSplashOverlay
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
 import app.podiumpodcasts.podium.ui.theme.PodiumTheme
 
@@ -22,6 +26,8 @@ fun PodiumApp(
     val amoledBlack by settingsRepository.appearance.amoledBlack.collectAsState(false)
     val accentPalette by settingsRepository.appearance.accentPalette.collectAsState(AppAccentPalette.CORAL)
 
+    var showSplash by rememberSaveable { mutableStateOf(true) }
+
     PodiumTheme(
         themeMode = themeMode,
         amoledBlack = amoledBlack,
@@ -33,6 +39,14 @@ fun PodiumApp(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Main(deepLink)
+
+            if (showSplash) {
+                CadenceSplashOverlay(
+                    themeMode = themeMode,
+                    amoledBlack = amoledBlack,
+                    onFinished = { showSplash = false }
+                )
+            }
         }
     }
 }
