@@ -1,44 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Warm cream scalloped badge -->
+
+    <!-- Expressive geometric "C" acoustic arc centered at (54, 54), r = 20.5 -->
     <path
-        android:fillColor="#FFF4EE"
-        android:pathData="M54,24
-            C57.5,24 60.5,27 64,27.8
-            C67.5,28.6 71.5,27.2 74.2,29.8
-            C77,32.5 76.2,36.8 77.8,40
-            C79.4,43.2 83.2,45.2 83.8,48.8
-            C84.4,52.4 81.8,55.8 81.8,59.4
-            C81.8,63 84.4,66.4 83.2,69.8
-            C82,73.2 78,74.8 75.6,77.6
-            C73.2,80.4 72.4,84.4 68.8,85.6
-            C65.2,86.8 61.8,84.4 58.2,84.4
-            C54.6,84.4 51.4,86.8 47.8,85.6
-            C44.2,84.4 43.4,80.4 41,77.6
-            C38.6,74.8 34.6,73.2 33.4,69.8
-            C32.2,66.4 34.8,63 34.8,59.4
-            C34.8,55.8 32.2,52.4 32.8,48.8
-            C33.4,45.2 37.2,43.2 38.8,40
-            C40.4,36.8 39.6,32.5 42.4,29.8
-            C45.1,27.2 49.1,28.6 52.6,27.8
-            C53.2,27.6 53.6,24 54,24 Z" />
-    <!-- Centered expressive waveform bars in rich deep crimson -->
+        android:fillColor="#00000000"
+        android:pathData="M68.5,39.5 A20.5,20.5 0 1,0 68.5,68.5"
+        android:strokeColor="#FFF5F0"
+        android:strokeLineCap="round"
+        android:strokeWidth="9.5" />
+
+    <!-- Cadence Bar 1 (Left beat) -->
     <path
-        android:fillColor="#B33220"
-        android:pathData="M41.5,51 C41.5,49.3 42.8,48 44.5,48 C46.2,48 47.5,49.3 47.5,51 L47.5,61 C47.5,62.7 46.2,64 44.5,64 C42.8,64 41.5,62.7 41.5,61 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M46.5,50 L46.5,58"
+        android:strokeColor="#FFF5F0"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.5" />
+
+    <!-- Cadence Bar 2 (Center peak) -->
     <path
-        android:fillColor="#B33220"
-        android:pathData="M50.5,41 C50.5,39.1 52.1,37.5 54,37.5 C55.9,37.5 57.5,39.1 57.5,41 L57.5,71 C57.5,72.9 55.9,74.5 54,74.5 C52.1,74.5 50.5,72.9 50.5,71 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M55.5,45.5 L55.5,62.5"
+        android:strokeColor="#FFF5F0"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.5" />
+
+    <!-- Cadence Bar 3 (Leading active word-sync / chapter cursor) -->
     <path
-        android:fillColor="#B33220"
-        android:pathData="M60.5,47 C60.5,45.3 61.8,44 63.5,44 C65.2,44 66.5,45.3 66.5,47 L66.5,65 C66.5,66.7 65.2,68 63.5,68 C61.8,68 60.5,66.7 60.5,65 Z" />
-    <path
-        android:fillColor="#D9533E"
-        android:pathData="M69.5,53 C69.5,51.6 70.6,50.5 72,50.5 C73.4,50.5 74.5,51.6 74.5,53 L74.5,59 C74.5,60.4 73.4,61.5 72,61.5 C70.6,61.5 69.5,60.4 69.5,59 Z" />
-    <path
-        android:fillColor="#D9533E"
-        android:pathData="M33.5,53 C33.5,51.6 34.6,50.5 36,50.5 C37.4,50.5 38.5,51.6 38.5,53 L38.5,59 C38.5,60.4 37.4,61.5 36,61.5 C34.6,61.5 33.5,60.4 33.5,59 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M64.5,50 L64.5,58"
+        android:strokeColor="#FFD6C4"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.5" />
+
 </vector>

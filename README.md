@@ -1,8 +1,14 @@
-# Cadence
+<p align="center">
+  <img src="docs/cadence_logo.jpg" alt="Cadence Logo" width="128" style="border-radius: 28px;" />
+</p>
 
-![License](https://img.shields.io/github/license/ksisodiya90/cadence-podcasts?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Android-8.0%20--%2016-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![Version](https://img.shields.io/badge/Version-2.6.0-C83E2B?style=for-the-badge)
+<h1 align="center">Cadence</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/github/license/ksisodiya90/cadence-podcasts?style=for-the-badge" alt="License" />
+  <img src="https://img.shields.io/badge/Android-8.0%20--%2016-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
+  <img src="https://img.shields.io/badge/Version-2.6.1-C83E2B?style=for-the-badge" alt="Version" />
+</p>
 
 **Cadence** is a modern, open-source **Material 3 Expressive** podcast player for **Android**, built with Kotlin and Jetpack Compose. It pairs fluid spring-driven gestures and adaptive artwork theming with **100% on-device offline transcription**, **word-by-word synced transcripts**, and **5-tier podcast chapters**.
 
@@ -22,7 +28,7 @@
 
 ## Download
 
-- **Latest Signed APK (v2.6.0)**: [Download Cadence-v2.6.0.apk](https://cadence-android-824792569744.asia-southeast1.run.app)
+- **Latest Signed APK (v2.6.1)**: [Download Cadence-v2.6.1.apk](https://cadence-android-824792569744.asia-southeast1.run.app)
 - **Package ID**: `com.cadence.podcasts` (Android 8.0 / API 26+)
 
 ---
