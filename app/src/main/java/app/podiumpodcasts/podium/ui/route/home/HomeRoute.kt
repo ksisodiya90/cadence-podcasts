@@ -339,7 +339,7 @@ fun HomeRoute(
                             val item = continuePlayingPager[i] ?: continue
                             if (heroLeadId != null && item.episode.id == heroLeadId) continue
                             add(item)
-                            if (size >= 3) break
+                            if (size >= 8) break
                         }
                     }
 
@@ -358,19 +358,88 @@ fun HomeRoute(
                             } else null,
                             onClickExpand = onClickContinuePlaying
                         ) {
-                            val count = inlineContinuePlaying.size
-
-                            Column(
-                                Modifier.padding(horizontal = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            androidx.compose.foundation.lazy.LazyRow(
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                inlineContinuePlaying.forEachIndexed { idx, item ->
-                                    PodcastEpisodeListItem(
-                                        bundle = item.toPodcastEpisodeBundle(),
-                                        index = idx,
-                                        count = count,
-                                        onClick = { onClickEpisode(item.episode) }
-                                    )
+                                items(
+                                    count = inlineContinuePlaying.size,
+                                    key = { idx -> "CP_${inlineContinuePlaying[idx].episode.id}" }
+                                ) { idx ->
+                                    val item = inlineContinuePlaying[idx]
+                                    Box(modifier = Modifier.width(308.dp)) {
+                                        PodcastEpisodeListItem(
+                                            bundle = item.toPodcastEpisodeBundle(),
+                                            index = 0,
+                                            count = 1,
+                                            onClick = { onClickEpisode(item.episode) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    item(key = "TRENDING_ON_HOME") {
+                        val homeContext = LocalContext.current
+                        val disableApple by settingsRepository.privacy.disableApplePodcastsApi.collectAsState(false)
+                        val defaultCc = remember { app.podiumpodcasts.podium.utils.getCountryCode(homeContext) }
+                        val countryCode by settingsRepository.behavior.getDiscoverCountryCode(defaultCc).collectAsState(defaultCc)
+                        val trendingShows = remember {
+                            mutableStateOf<List<app.podiumpodcasts.podium.api.model.PodcastPreviewModel>>(emptyList())
+                        }
+
+                        LaunchedEffect(countryCode, disableApple) {
+                            val loaded: List<app.podiumpodcasts.podium.api.model.PodcastPreviewModel> =
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    if (!disableApple) {
+                                        runCatching {
+                                            app.podiumpodcasts.podium.api.apple.ApplePodcastClient()
+                                                .topPodcasts.load(
+                                                    countryCode = countryCode,
+                                                    genre = app.podiumpodcasts.podium.ui.vm.discover.Topics.ALL.genre
+                                                )
+                                                .take(12)
+                                        }.getOrDefault(emptyList())
+                                    } else {
+                                        emptyList()
+                                    }
+                                }
+                            trendingShows.value = if (loaded.isNotEmpty()) {
+                                loaded
+                            } else {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    runCatching {
+                                        app.podiumpodcasts.podium.api.directory.MultiSourceDirectoryRepository
+                                            .loadChaptersAndCcSpotlight(app.podiumpodcasts.podium.api.directory.P20SubFilter.ALL)
+                                            .take(12)
+                                    }.getOrDefault(emptyList())
+                                }
+                            }
+                        }
+
+                        if (trendingShows.value.isNotEmpty()) {
+                            Section(
+                                modifier = Modifier.animateItem(),
+                                title = "Trending podcasts",
+                                onClickExpand = onClickDiscover
+                            ) {
+                                androidx.compose.foundation.lazy.LazyRow(
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(
+                                        count = trendingShows.value.size,
+                                        key = { idx -> "TREND_${trendingShows.value[idx].fetchUrl.ifBlank { idx.toString() }}" }
+                                    ) { idx ->
+                                        val show = trendingShows.value[idx]
+                                        Box(modifier = Modifier.width(126.dp)) {
+                                            app.podiumpodcasts.podium.ui.component.model.PodcastPreviewCard(
+                                                podcast = show,
+                                                onClick = { onClickPodcast(show.fetchUrl) }
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

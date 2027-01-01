@@ -43,6 +43,8 @@ open class PodiumNavKey(
 @Serializable
 data object Home : PodiumNavKey()
 @Serializable
+data object Search : PodiumNavKey()
+@Serializable
 data object Discover : PodiumNavKey()
 @Serializable
 data object Library : PodiumNavKey()
@@ -89,6 +91,7 @@ fun Navigation(
 
     discoverInitialSource: DiscoverSource? = null,
     discoverInitialSubFilter: P20SubFilter? = null,
+    searchFocusTrigger: Int = 0,
 
     onClickPodcast: (origin: String) -> Unit,
     onClickEpisode: (episode: PodcastEpisodeModel) -> Unit
@@ -125,6 +128,13 @@ fun Navigation(
 
                         onClickPodcast = onClickPodcast,
                         onClickEpisode = onClickEpisode
+                    )
+                }
+
+                is Search -> NavEntry(key) {
+                    app.podiumpodcasts.podium.ui.route.search.SearchRoute(
+                        focusTrigger = searchFocusTrigger,
+                        onClickPodcast = { podcast -> onClickPodcast(podcast) }
                     )
                 }
 

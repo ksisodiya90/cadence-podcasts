@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/github/license/ksisodiya90/cadence-podcasts?style=for-the-badge" alt="License" />
   <img src="https://img.shields.io/badge/Android-8.0%20--%2016-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
-  <img src="https://img.shields.io/badge/Version-2.7.3-C83E2B?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-2.8.0-C83E2B?style=for-the-badge" alt="Version" />
 </p>
 
 **Cadence** is a modern, open-source **Material 3 Expressive** podcast player for **Android**, built with Kotlin and Jetpack Compose. It pairs fluid spring-driven gestures and adaptive artwork theming with **100% on-device offline transcription**, **word-by-word synced transcripts**, and **5-tier podcast chapters**.

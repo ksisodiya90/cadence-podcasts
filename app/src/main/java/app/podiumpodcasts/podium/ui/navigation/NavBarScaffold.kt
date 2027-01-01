@@ -113,7 +113,7 @@ fun FloatingPillNavBar(
             visibleItems.forEach { item ->
                 val selected = currentNavKey == item.navKey
                 val pillWidth by animateDpAsState(
-                    targetValue = if (selected) 88.dp else 64.dp,
+                    targetValue = if (selected) 78.dp else 58.dp,
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioMediumBouncy,
                         stiffness = Spring.StiffnessMediumLow

@@ -158,9 +158,13 @@ fun Main(
         }
     }
 
+    var searchFocusTrigger by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+
     fun selectTopLevelTab(item: NavBarItems) {
         val current = backStack.lastOrNull()
-        if (current != item.navKey) {
+        if (current == item.navKey && item == NavBarItems.SEARCH) {
+            searchFocusTrigger++
+        } else if (current != item.navKey) {
             val existingIdx = backStack.indexOfLast { it == item.navKey }
             if (existingIdx >= 0) {
                 while (backStack.size > existingIdx + 1) {
@@ -347,6 +351,7 @@ fun Main(
 
                                     discoverInitialSource = pendingDiscoverSource,
                                     discoverInitialSubFilter = pendingDiscoverSubFilter,
+                                    searchFocusTrigger = searchFocusTrigger,
 
                                     onClickPodcast = { origin ->
                                         scope.launch {
