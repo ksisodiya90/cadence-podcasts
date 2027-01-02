@@ -129,6 +129,19 @@ interface PodcastEpisodeDao {
     )
     fun search(query: String): PagingSource<Int, PodcastEpisodeBundle>
 
+    /** Newest episode of a podcast matching [query], else the newest episode whose own title matches. */
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM podcastEpisode
+        WHERE podcastTitle LIKE '%' || :query || '%'
+           OR title LIKE '%' || :query || '%'
+        ORDER BY podcastTitle LIKE '%' || :query || '%' DESC, pubDate DESC
+        LIMIT 1
+    """
+    )
+    suspend fun findForVoiceSearch(query: String): PodcastEpisodeBundle?
+
     @Transaction
     suspend fun newAndUpdateNewEpisodesCount(
         origin: String, episodeId: String
