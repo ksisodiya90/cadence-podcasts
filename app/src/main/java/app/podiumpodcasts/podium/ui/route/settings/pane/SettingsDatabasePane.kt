@@ -108,8 +108,12 @@ fun SettingsDatabasePane(
                             stringResource(R.string.route_settings_database_export)
                         )
                     },
-                    label = stringResource(R.string.route_settings_database_export),
+                    label = stringResource(
+                        if (state is ExportDatabaseState.Failed) R.string.database_export_retry
+                        else R.string.route_settings_database_export
+                    ),
                     description = when(state) {
+                        is ExportDatabaseState.Failed -> stringResource(R.string.database_export_failed)
                         is ExportDatabaseState.Writing -> "${state.fileName} ..."
                         else -> stringResource(R.string.route_settings_database_export_description)
                     },
