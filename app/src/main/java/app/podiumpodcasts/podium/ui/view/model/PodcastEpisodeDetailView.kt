@@ -4,11 +4,13 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkOut
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -51,6 +53,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +99,74 @@ fun PodcastEpisodeDetailView(
     showParentLink: Boolean = false,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     onShowParent: () -> Unit = { },
+    onBack: () -> Unit
+) {
+    val episode = bundle.episode
+
+    val episodeContext = LocalContext.current
+    var episodeExtras by remember(episode.id) {
+        mutableStateOf(app.podiumpodcasts.podium.api.rss.EpisodeExtras())
+    }
+    val localStates by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.states.collectAsState()
+    val localStoreVersion by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
+    val localState = localStates[episode.id]
+        ?: app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Idle
+
+    androidx.compose.runtime.LaunchedEffect(episode.id, episode.origin, localStoreVersion) {
+        if (episode.origin.isNotBlank()) {
+            val localFile = java.io.File(
+                java.io.File(java.io.File(episodeContext.noBackupFilesDir, "downloads"), episode.origin.sha256()),
+                episode.audioUrl.sha256()
+            )
+            episodeExtras = app.podiumpodcasts.podium.api.rss.EpisodeExtrasRepository.loadEpisodeExtras(
+                episodeId = episode.id,
+                originUrl = episode.origin,
+                audioUrl = episode.audioUrl,
+                episodeTitle = episode.title,
+                description = episode.description,
+                localAudioFile = localFile,
+                appContext = episodeContext.applicationContext
+            )
+        }
+    }
+
+    var readTranscript by rememberSaveable(episode.id) { mutableStateOf(false) }
+    val pageScroll = rememberScrollState()
+
+    AnimatedContent(readTranscript && episodeExtras.transcriptCues.isNotEmpty()) { reading ->
+        if (reading) TranscriptReader(
+            bundle = bundle,
+            imageUrl = episode.imageUrl ?: parent?.imageUrl,
+            extras = episodeExtras,
+            backgroundColor = backgroundColor,
+            onBack = { readTranscript = false }
+        ) else EpisodePage(
+            bundle = bundle,
+            parent = parent,
+            showParentLink = showParentLink,
+            backgroundColor = backgroundColor,
+            scrollState = pageScroll,
+            episodeExtras = episodeExtras,
+            localState = localState,
+            onReadTranscript = { readTranscript = true },
+            onShowParent = onShowParent,
+            onBack = onBack
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun EpisodePage(
+    bundle: PodcastEpisodeBundle,
+    parent: PodcastModel?,
+    showParentLink: Boolean,
+    backgroundColor: Color,
+    scrollState: ScrollState,
+    episodeExtras: app.podiumpodcasts.podium.api.rss.EpisodeExtras,
+    localState: app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState,
+    onReadTranscript: () -> Unit,
+    onShowParent: () -> Unit,
     onBack: () -> Unit
 ) {
     val uriHandler = LocalUriHandler.current
@@ -157,7 +228,7 @@ fun PodcastEpisodeDetailView(
 
             Box(
                 Modifier.verticalScroll(
-                    state = rememberScrollState()
+                    state = scrollState
                 )
             ) {
                 Box(
@@ -329,39 +400,17 @@ fun PodcastEpisodeDetailView(
                             Modifier.padding(16.dp)
                         ) {
                             val episodeContext = LocalContext.current
-                            var episodeExtras by remember(episode.id) {
-                                mutableStateOf(app.podiumpodcasts.podium.api.rss.EpisodeExtras())
-                            }
-                            val localStates by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.states.collectAsState()
-                            val localStoreVersion by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
-                            val localState = localStates[episode.id]
-                                ?: app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Idle
 
-                            androidx.compose.runtime.LaunchedEffect(episode.id, episode.origin, localStoreVersion) {
-                                if (episode.origin.isNotBlank()) {
-                                    val localFile = java.io.File(
-                                        java.io.File(java.io.File(episodeContext.noBackupFilesDir, "downloads"), episode.origin.sha256()),
-                                        episode.audioUrl.sha256()
-                                    )
-                                    episodeExtras = app.podiumpodcasts.podium.api.rss.EpisodeExtrasRepository.loadEpisodeExtras(
-                                        episodeId = episode.id,
-                                        originUrl = episode.origin,
-                                        audioUrl = episode.audioUrl,
-                                        episodeTitle = episode.title,
-                                        description = episode.description,
-                                        localAudioFile = localFile,
-                                        appContext = episodeContext.applicationContext
-                                    )
-                                }
-                            }
+                            val hasTranscript = episodeExtras.transcriptCues.isNotEmpty()
 
                             // Compact On-Device Transcription & Logical Chapters Card
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(24.dp))
-                                    .clickable(enabled = !localState.isActive && !episodeExtras.isLocalTranscript) {
-                                        app.podiumpodcasts.podium.api.transcription.LocalTranscriptionWorker.enqueue(
+                                    .clickable(enabled = hasTranscript || !localState.isActive) {
+                                        if (hasTranscript) onReadTranscript()
+                                        else app.podiumpodcasts.podium.api.transcription.LocalTranscriptionWorker.enqueue(
                                             context = episodeContext.applicationContext,
                                             episodeId = episode.id,
                                             episodeTitle = episode.title
@@ -405,10 +454,8 @@ fun PodcastEpisodeDetailView(
                                                         "Transcribing locally · ${(localState.progress * 100).toInt()}%"
                                                     localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.GeneratingChapters ->
                                                         "Building logical chapters…"
-                                                    episodeExtras.isLocalTranscript ->
-                                                        "Local transcript ready" + if (episodeExtras.chapters.isNotEmpty()) " · ${episodeExtras.chapters.size} chapters" else ""
-                                                    episodeExtras.transcriptCues.isNotEmpty() ->
-                                                        "Synced transcript available"
+                                                    hasTranscript ->
+                                                        "Read transcript" + if (episodeExtras.chapters.isNotEmpty()) " · ${episodeExtras.chapters.size} chapters" else ""
                                                     bundle.download != null ->
                                                         "Transcribe Locally (On-Device)"
                                                     else ->
@@ -420,10 +467,10 @@ fun PodcastEpisodeDetailView(
                                             Text(
                                                 text = when {
                                                     localState is app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState.Error ->
-                                                        "${localState.stage}: ${localState.message} (Tap to retry)"
+                                                        "${localState.stage}: ${localState.message}" + if (hasTranscript) "" else " (Tap to retry)"
                                                     episodeExtras.isLocalTranscript ->
-                                                        "Word-by-word sync & auto-chapters saved offline"
-                                                    episodeExtras.transcriptCues.isNotEmpty() ->
+                                                        "Made on this phone · word-by-word sync"
+                                                    hasTranscript ->
                                                         "Provided by podcast feed"
                                                     else ->
                                                         "100% private · Word-by-word sync + logical chapters"
@@ -451,7 +498,7 @@ fun PodcastEpisodeDetailView(
                                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                                 )
                                             }
-                                        } else if (!episodeExtras.isLocalTranscript) {
+                                        } else {
                                             androidx.compose.material3.Icon(
                                                 imageVector = androidx.compose.material.icons.Icons.Rounded.ChevronRight,
                                                 contentDescription = null,

@@ -304,4 +304,16 @@
     <string name="playback_error_episode">Couldn’t play this episode. It may no longer be available.</string>
     <string name="route_import_some_failed">Some podcasts couldn’t be added</string>
     <string name="route_import_some_failed_text">Everything else was imported. These feeds didn’t load:</string>
+    <string name="route_moments">Moments</string>
+    <string name="route_moments_empty_title">No moments yet</string>
+    <string name="route_moments_empty_text">Tap the bookmark next to a line in a transcript, or the one in the player, to keep it here.</string>
+    <string name="moment_save">Save moment</string>
+    <string name="moment_remove">Remove moment</string>
+    <string name="moment_saved">Saved to Moments in your Library</string>
+    <string name="moment_removed">Moment removed</string>
+    <string name="moment_already_saved">Already in your Moments</string>
+    <string name="moment_has_note">This moment has a note. Delete it in Moments.</string>
+    <string name="moment_episode_missing">This episode is no longer in your library.</string>
+    <string name="moment_note">Note</string>
+    <string name="common_action_share">Share</string>
 </resources>

@@ -25,7 +25,11 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.MediaMetadataExtra
+import app.podiumpodcasts.podium.api.db.model.MomentModel
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeBundle
+import app.podiumpodcasts.podium.api.rss.TranscriptCue
+import app.podiumpodcasts.podium.ui.component.media.heardLine
+import app.podiumpodcasts.podium.ui.component.media.momentText
 import app.podiumpodcasts.podium.background.COMMAND_GET_SKIP_SILENCE
 import app.podiumpodcasts.podium.background.COMMAND_SET_SEEK_BACK_INCREMENT
 import app.podiumpodcasts.podium.background.COMMAND_SET_SEEK_FORWARD_INCREMENT
@@ -93,7 +97,8 @@ class MediaPlayerViewModel : ViewModel() {
 
     fun play(
         context: Context,
-        bundle: PodcastEpisodeBundle
+        bundle: PodcastEpisodeBundle,
+        positionMs: Long = (bundle.playState?.state ?: 0) * 1000L
     ) {
         if(bundle.episode.new) viewModelScope.launch {
             db.podcastEpisodes().unnewAndUpdateNewEpisodesCount(
@@ -105,7 +110,7 @@ class MediaPlayerViewModel : ViewModel() {
         val mediaItem = bundle.episode
             .createMediaItem(context)
 
-        mediaController?.setMediaItem(mediaItem, (bundle.playState?.state ?: 0) * 1000L)
+        mediaController?.setMediaItem(mediaItem, positionMs)
         mediaController?.play()
     }
 
@@ -141,6 +146,44 @@ class MediaPlayerViewModel : ViewModel() {
 
     fun seek(position: Long) {
         mediaController?.seekTo(position)
+    }
+
+    /** Plays an episode from [positionMs], or jumps there if it is already in the player. */
+    fun playFrom(
+        context: Context,
+        bundle: PodcastEpisodeBundle,
+        positionMs: Long
+    ) {
+        if(isPlayerVisible && metadataEpisodeId == bundle.episode.id) {
+            seek(positionMs)
+            play()
+        } else {
+            play(context, bundle, positionMs)
+        }
+    }
+
+    fun positionNow(): Long {
+        if(!isPlaying) return currentPosition
+        return currentPosition + ((System.currentTimeMillis() - lastProgressUpdate) * speed).toLong()
+    }
+
+    /** A moment in the episode that is playing. */
+    fun createMoment(startMs: Long, text: String): MomentModel? = metadataEpisodeId?.let { episodeId ->
+        MomentModel(
+            episodeId = episodeId,
+            episodeTitle = mediaMetadata?.title?.toString().orEmpty(),
+            podcastTitle = mediaMetadata?.subtitle?.toString().orEmpty(),
+            imageUrl = mediaMetadata?.artworkUri?.toString()?.ifBlank { null },
+            startMs = startMs,
+            text = text
+        )
+    }
+
+    /** A moment for what was just heard, or only the time if there is no line for it. */
+    fun createMoment(cues: List<TranscriptCue>, positionMs: Long): MomentModel? {
+        val index = heardLine(cues, positionMs)
+            ?: return createMoment((positionMs - 10_000L).coerceAtLeast(0L), "")
+        return createMoment(cues[index].startMs, momentText(cues, index))
     }
 
     fun seekBack() {
@@ -227,14 +270,7 @@ class MediaPlayerViewModel : ViewModel() {
 
         LaunchedEffect(lastProgressUpdate) {
             while(true) {
-                val difference = System.currentTimeMillis() - lastProgressUpdate
-                val realCurrentPosition = if(isPlaying) {
-                    currentPosition + (difference * speed)
-                } else {
-                    currentPosition
-                }
-
-                progressState.value = realCurrentPosition.toFloat() / currentDuration
+                progressState.value = positionNow().toFloat() / currentDuration
 
                 delay(100)
             }

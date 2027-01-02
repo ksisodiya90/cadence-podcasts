@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider
 import androidx.room.Room
 import app.podiumpodcasts.podium.api.db.ALL_MIGRATIONS
 import app.podiumpodcasts.podium.api.db.AppDatabase
+import app.podiumpodcasts.podium.api.db.DATABASE_VERSION
 import java.io.File
 import java.util.Date
 import java.io.IOException
@@ -126,7 +127,7 @@ class DatabaseManager {
                         throw IOException("Backup database failed integrity check")
                     }
                 }
-                if (db.version !in 1..15) throw IOException("Unsupported backup database version")
+                if (db.version !in 1..DATABASE_VERSION) throw IOException("Unsupported backup database version")
                 db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='podcast'", null).use { cursor ->
                     if (!cursor.moveToFirst()) throw IOException("Backup is not a Cadence database")
                 }

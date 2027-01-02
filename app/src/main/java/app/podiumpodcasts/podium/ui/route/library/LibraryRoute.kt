@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PlayCircleOutline
@@ -51,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -102,6 +104,7 @@ import coil3.compose.AsyncImage
 fun LibraryRoute(
     onClickDownloads: () -> Unit,
     onClickHistory: () -> Unit,
+    onClickMoments: () -> Unit,
     onClickContinuePlaying: () -> Unit,
     onClickNewEpisodes: () -> Unit,
 
@@ -121,6 +124,7 @@ fun LibraryRoute(
 
     val downloadsVm = viewModel { DownloadsViewModel(db) }
     val historyVm = viewModel { HistoryViewModel(db) }
+    val momentCount by remember { db.moments().count() }.collectAsState(0)
     val continuePlayingVm = viewModel { ContinuePlayingViewModel(db) }
     val newEpisodesVm = viewModel { NewEpisodesViewModel(db) }
 
@@ -293,6 +297,12 @@ fun LibraryRoute(
                         label = stringResource(R.string.route_history),
                         count = historyPager.itemCount,
                         onClick = onClickHistory
+                    )
+                    LibraryQuickChip(
+                        icon = Icons.Rounded.BookmarkBorder,
+                        label = stringResource(R.string.route_moments),
+                        count = momentCount,
+                        onClick = onClickMoments
                     )
                 }
             }

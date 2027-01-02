@@ -304,4 +304,16 @@
     <string name="playback_error_episode">Folge konnte nicht abgespielt werden. Sie ist vielleicht nicht mehr verfügbar.</string>
     <string name="route_import_some_failed">Einige Podcasts konnten nicht hinzugefügt werden</string>
     <string name="route_import_some_failed_text">Alles andere wurde importiert. Diese Feeds ließen sich nicht laden:</string>
+    <string name="route_moments">Momente</string>
+    <string name="route_moments_empty_title">Noch keine Momente</string>
+    <string name="route_moments_empty_text">Tippe auf das Lesezeichen neben einer Zeile im Transkript oder im Player, um sie hier zu behalten.</string>
+    <string name="moment_save">Moment speichern</string>
+    <string name="moment_remove">Moment entfernen</string>
+    <string name="moment_saved">In „Momente“ in deiner Bibliothek gespeichert</string>
+    <string name="moment_removed">Moment entfernt</string>
+    <string name="moment_already_saved">Bereits in deinen Momenten</string>
+    <string name="moment_has_note">Dieser Moment hat eine Notiz. Lösche ihn in „Momente“.</string>
+    <string name="moment_episode_missing">Diese Folge ist nicht mehr in deiner Bibliothek.</string>
+    <string name="moment_note">Notiz</string>
+    <string name="common_action_share">Teilen</string>
 </resources>

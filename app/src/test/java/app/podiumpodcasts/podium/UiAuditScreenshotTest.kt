@@ -414,6 +414,7 @@ class UiAuditScreenshotTest {
                         LibraryRoute(
                             onClickDownloads = {},
                             onClickHistory = {},
+                            onClickMoments = {},
                             onClickContinuePlaying = {},
                             onClickNewEpisodes = {},
                             onClickPodcast = {},
@@ -440,6 +441,7 @@ class UiAuditScreenshotTest {
                         LibraryRoute(
                             onClickDownloads = {},
                             onClickHistory = {},
+                            onClickMoments = {},
                             onClickContinuePlaying = {},
                             onClickNewEpisodes = {},
                             onClickPodcast = {},

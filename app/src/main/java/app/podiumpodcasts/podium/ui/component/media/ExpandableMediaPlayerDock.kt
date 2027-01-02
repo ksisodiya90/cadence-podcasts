@@ -47,6 +47,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Favorite
@@ -1163,6 +1164,20 @@ private fun ExpandedNowPlayingContent(
                         }
                     } else {
                         Spacer(Modifier.weight(1f))
+                    }
+
+                    if (PlayerButton.MOMENT !in hiddenButtons) {
+                        val saveMoment = rememberMomentSaver(removeIfSaved = false)
+                        PlayerOverlayIconPill(
+                            icon = Icons.Rounded.BookmarkAdd,
+                            contentDescription = stringResource(R.string.moment_save),
+                            containerColor = palette.pillContainer.copy(alpha = 0.92f),
+                            contentColor = palette.pillContent,
+                            onClick = {
+                                val cues = if (extras.isTranscriptSynced) extras.transcriptCues else emptyList()
+                                vm.createMoment(cues, vm.positionNow())?.let(saveMoment)
+                            }
+                        )
                     }
 
                     if (PlayerButton.INFO !in hiddenButtons) {

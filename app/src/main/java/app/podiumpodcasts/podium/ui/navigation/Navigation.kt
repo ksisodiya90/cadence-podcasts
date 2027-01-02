@@ -29,6 +29,7 @@ import app.podiumpodcasts.podium.ui.route.importing.OpmlImportingRoute
 import app.podiumpodcasts.podium.ui.route.library.LibraryRoute
 import app.podiumpodcasts.podium.ui.route.licenses.LicensesRoute
 import app.podiumpodcasts.podium.ui.route.list.ListRoute
+import app.podiumpodcasts.podium.ui.route.moments.MomentsRoute
 import app.podiumpodcasts.podium.ui.route.restore.RestoreRoute
 import app.podiumpodcasts.podium.ui.route.settings.SettingsRoute
 import kotlinx.serialization.Serializable
@@ -52,6 +53,8 @@ data object Library : PodiumNavKey()
 
 @Serializable
 data object History : PodiumNavKey(showNavBar = false)
+@Serializable
+data object Moments : PodiumNavKey(showNavBar = false)
 @Serializable
 data object Downloads : PodiumNavKey(showNavBar = false)
 @Serializable
@@ -143,6 +146,7 @@ fun Navigation(
                     LibraryRoute(
                         onClickDownloads = { backStack.add(Downloads) },
                         onClickHistory = { backStack.add(History) },
+                        onClickMoments = { backStack.add(Moments) },
                         onClickContinuePlaying = { backStack.add(ContinuePlaying) },
                         onClickNewEpisodes = { backStack.add(NewEpisodes) },
 
@@ -159,6 +163,12 @@ fun Navigation(
                     HistoryRoute(
                         onClickEpisode = onClickEpisode
                     ) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                is Moments -> NavEntry(key) {
+                    MomentsRoute {
                         backStack.removeLastOrNull()
                     }
                 }

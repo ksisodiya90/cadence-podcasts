@@ -289,4 +289,16 @@
     <string name="playback_error_episode">Bu bölüm oynatılamadı. Artık mevcut olmayabilir.</string>
     <string name="route_import_some_failed">Bazı podcast’ler eklenemedi</string>
     <string name="route_import_some_failed_text">Diğerleri içe aktarıldı. Bu akışlar yüklenemedi:</string>
+    <string name="route_moments">Anlar</string>
+    <string name="route_moments_empty_title">Henüz an yok</string>
+    <string name="route_moments_empty_text">Bir satırı burada saklamak için transkriptte yanındaki ya da oynatıcıdaki yer imine dokun.</string>
+    <string name="moment_save">Anı kaydet</string>
+    <string name="moment_remove">Anı kaldır</string>
+    <string name="moment_saved">Kitaplığındaki Anlar’a kaydedildi</string>
+    <string name="moment_removed">An kaldırıldı</string>
+    <string name="moment_already_saved">Zaten Anlar’ında</string>
+    <string name="moment_has_note">Bu anın bir notu var. Anlar sayfasından sil.</string>
+    <string name="moment_episode_missing">Bu bölüm artık kitaplığında değil.</string>
+    <string name="moment_note">Not</string>
+    <string name="common_action_share">Paylaş</string>
 </resources>

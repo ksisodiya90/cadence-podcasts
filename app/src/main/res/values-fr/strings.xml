@@ -290,4 +290,16 @@
     <string name="playback_error_episode">Impossible de lire cet épisode. Il n’est peut-être plus disponible.</string>
     <string name="route_import_some_failed">Certains podcasts n’ont pas pu être ajoutés</string>
     <string name="route_import_some_failed_text">Le reste a été importé. Ces flux n’ont pas pu être chargés :</string>
+    <string name="route_moments">Moments</string>
+    <string name="route_moments_empty_title">Aucun moment</string>
+    <string name="route_moments_empty_text">Touchez le signet à côté d’une ligne de la transcription, ou celui du lecteur, pour la garder ici.</string>
+    <string name="moment_save">Enregistrer le moment</string>
+    <string name="moment_remove">Retirer le moment</string>
+    <string name="moment_saved">Enregistré dans Moments, dans votre bibliothèque</string>
+    <string name="moment_removed">Moment retiré</string>
+    <string name="moment_already_saved">Déjà dans vos moments</string>
+    <string name="moment_has_note">Ce moment a une note. Supprimez-le dans Moments.</string>
+    <string name="moment_episode_missing">Cet épisode n’est plus dans votre bibliothèque.</string>
+    <string name="moment_note">Note</string>
+    <string name="common_action_share">Partager</string>
 </resources>
