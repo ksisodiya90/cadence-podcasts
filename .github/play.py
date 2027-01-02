@@ -44,6 +44,9 @@ pkg='com.cadence.podcasts.debug'
 def launch():
     sh('am','start','-W','-n',pkg+'/app.podiumpodcasts.podium.AppActivity')
     time.sleep(6)
+    if any(n['text']=='Wait' for n in nodes()):
+        tap('Wait')
+        time.sleep(3)
 launch()
 snap(os.environ['PASS']+'Empty')
 sh('am','force-stop',pkg)
@@ -103,4 +106,5 @@ if tap('Play|Resume.*|.*left|3m|3:00|Play episode|.*min'):
     time.sleep(3)
     sh('input','keyevent',127)
     capture('Player')
+else: raise RuntimeError('Missing playback action')
 server.shutdown()
