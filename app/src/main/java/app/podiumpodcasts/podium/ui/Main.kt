@@ -72,6 +72,7 @@ import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
 import app.podiumpodcasts.podium.ui.navigation.FloatingNavPillHeight
 import app.podiumpodcasts.podium.ui.navigation.FloatingPillNavBar
+import app.podiumpodcasts.podium.ui.component.media.PlaybackErrorSnackbar
 import app.podiumpodcasts.podium.ui.navigation.Home
 import app.podiumpodcasts.podium.ui.navigation.NavBarItems
 import app.podiumpodcasts.podium.ui.navigation.NavBarScaffold
@@ -401,6 +402,12 @@ fun Main(
                         }
                     )
                 }
+
+                PlaybackErrorSnackbar(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = contentBottomClearance.coerceAtLeast(0.dp))
+                )
 
                 // Floating Bouncy Capsule Nav Pill floating directly over the scrolling page
                 Box(

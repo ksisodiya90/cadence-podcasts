@@ -299,4 +299,9 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="common_action_try_again">Try again</string>
+    <string name="playback_error_connection">Couldn’t play this episode. Check your connection.</string>
+    <string name="playback_error_episode">Couldn’t play this episode. It may no longer be available.</string>
+    <string name="route_import_some_failed">Some podcasts couldn’t be added</string>
+    <string name="route_import_some_failed_text">Everything else was imported. These feeds didn’t load:</string>
 </resources>

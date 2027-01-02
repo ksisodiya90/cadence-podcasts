@@ -20,6 +20,9 @@ data class OpmlFile(
         }
     }
 
+    /** Every podcast in the file, including those other apps put inside folders. */
+    fun podcasts(): List<OpmlOutline> = body.outlines.flatMap { it.podcasts() }.distinctBy { it.xmlUrl }
+
     override fun toString(): String {
         return xml.encodeToString(this)
     }
@@ -46,5 +49,10 @@ data class OpmlOutline(
     val title: String? = null,
     val type: String? = null,
     val xmlUrl: String? = null,
-    val htmlUrl: String? = null
-)
+    val htmlUrl: String? = null,
+    @XmlSerialName("outline")
+    val outlines: List<OpmlOutline> = emptyList()
+) {
+    fun podcasts(): List<OpmlOutline> =
+        listOf(this).filter { !it.xmlUrl.isNullOrBlank() } + outlines.flatMap { it.podcasts() }
+}

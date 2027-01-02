@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.opml.model.OpmlFile
+import app.podiumpodcasts.podium.api.opml.model.OpmlOutline
 import app.podiumpodcasts.podium.manager.PodcastManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,9 +17,9 @@ import kotlinx.coroutines.withContext
 interface State {
     object SelectFile : State
     data class InvalidFile(val reason: String) : State
-    data class SelectOutlines(val file: OpmlFile) : State
+    data class SelectOutlines(val title: String, val dateCreated: String?, val podcasts: List<OpmlOutline>) : State
     object Unpacking : State
-    object Done : State
+    data class Done(val failed: List<String>) : State
 }
 
 class OpmlImportingViewModel : ViewModel() {
@@ -34,7 +35,7 @@ class OpmlImportingViewModel : ViewModel() {
 
     fun selectFile(context: Context, db: AppDatabase, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
-            val podcastOrigins = db.podcasts().allOrigins()
+            val subscribedOrigins = db.podcastSubscriptions().allOrigins().toSet()
 
             try {
                 val xml = context.contentResolver.openInputStream(uri)?.use { inputStream ->
@@ -44,14 +45,12 @@ class OpmlImportingViewModel : ViewModel() {
                 val file = OpmlFile.parse(xml!!)
 
                 existingOrigins.clear()
-                file.body.outlines.forEach { outline ->
-                    if(podcastOrigins.contains(outline.xmlUrl))
-                        existingOrigins.add(outline.xmlUrl!!)
-                }
+                val podcasts = file.podcasts()
+                existingOrigins.addAll(podcasts.mapNotNull { it.xmlUrl }.filter { it in subscribedOrigins })
 
                 withContext(Dispatchers.Main) {
                     selectedOrigins.clear()
-                    state.value = State.SelectOutlines(file)
+                    state.value = State.SelectOutlines(file.head.title, file.head.dateCreated, podcasts)
                 }
             } catch(e: Exception) {
                 e.printStackTrace()
@@ -64,21 +63,21 @@ class OpmlImportingViewModel : ViewModel() {
     }
 
     fun add(
-        context: Context,
         podcastManager: PodcastManager
     ) {
+        val podcasts = (state.value as? State.SelectOutlines)?.podcasts ?: return
+        val selected = podcasts.filter { it.xmlUrl in selectedOrigins }
         state.value = State.Unpacking
 
         viewModelScope.launch(Dispatchers.IO) {
-            for(origin in selectedOrigins) {
-                podcastManager.addPodcast(
-                    origin = origin,
-                    seedColor = null
-                )
+            val failed = selected.filter { podcast ->
+                val origin = podcastManager.addAndSubscribe(podcast.xmlUrl!!)
+                if(origin != null) podcastManager.db.syncActions().addSubscribe(origin)
+                origin == null
             }
 
             withContext(Dispatchers.Main) {
-                state.value = State.Done
+                state.value = State.Done(failed.map { it.text })
             }
         }
     }

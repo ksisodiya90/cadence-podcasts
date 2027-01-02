@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -57,6 +58,7 @@ class MediaPlayerViewModel : ViewModel() {
     var isPlaying by mutableStateOf(false)
     var isLoading by mutableStateOf(false)
     var playbackState by mutableIntStateOf(1)
+    var playbackError by mutableStateOf<PlaybackException?>(null)
 
     var seekBackIncrement by mutableLongStateOf(30000)
     var seekForwardIncrement by mutableLongStateOf(30000)
@@ -341,6 +343,11 @@ class MediaPlayerViewModel : ViewModel() {
             super.onMediaMetadataChanged(mediaMetadata)
         }
 
+        override fun onPlayerErrorChanged(error: PlaybackException?) {
+            this@MediaPlayerViewModel.playbackError = error
+            super.onPlayerErrorChanged(error)
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             this@MediaPlayerViewModel.playbackState = playbackState
             this@MediaPlayerViewModel.isPlayerVisible = playbackState != Player.STATE_IDLE
@@ -378,6 +385,7 @@ class MediaPlayerViewModel : ViewModel() {
             }
         }
 
+        this@MediaPlayerViewModel.playbackError = mediaController.playerError
         this@MediaPlayerViewModel.playbackState = mediaController.playbackState
         this@MediaPlayerViewModel.isPlayerVisible =
             mediaController.playbackState != Player.STATE_IDLE

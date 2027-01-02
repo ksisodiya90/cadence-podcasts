@@ -135,7 +135,7 @@ fun OpmlImportingRoute(
                             containerColor = BottomAppBarDefaults.bottomAppBarFabColor,
                             elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
                             onClick = {
-                                vm.add(context, PodcastManager(db))
+                                vm.add(PodcastManager(db))
                             }
                         ) {
                             Icon(Icons.Rounded.Add, stringResource(R.string.common_action_add))
@@ -205,7 +205,7 @@ fun OpmlImportingRoute(
                     }
 
                     is State.SelectOutlines -> {
-                        val count = state.file.body.outlines.size
+                        val count = state.podcasts.size
 
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -216,19 +216,19 @@ fun OpmlImportingRoute(
                                 Column {
                                     Text(
                                         modifier = Modifier.fillMaxWidth(),
-                                        text = state.file.head.title,
+                                        text = state.title,
                                         maxLines = 1,
                                         style = Typography.headlineMediumEmphasized,
                                         overflow = TextOverflow.Ellipsis,
                                         textAlign = TextAlign.Center
                                     )
 
-                                    state.file.head.dateCreated?.let {
+                                    state.dateCreated?.let {
                                         Spacer(Modifier.height(8.dp))
 
                                         Text(
                                             modifier = Modifier.fillMaxWidth(),
-                                            text = state.file.head.dateCreated,
+                                            text = it,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             textAlign = TextAlign.Center
@@ -240,9 +240,9 @@ fun OpmlImportingRoute(
                             }
 
                             items(
-                                count = state.file.body.outlines.size
+                                count = count
                             ) { index ->
-                                val outline = state.file.body.outlines[index]
+                                val outline = state.podcasts[index]
 
                                 val checked = vm.selectedOrigins.contains(outline.xmlUrl)
                                 val alreadyImported = vm.existingOrigins.contains(outline.xmlUrl)
@@ -312,7 +312,34 @@ fun OpmlImportingRoute(
                         )
                     }
 
-                    is State.Done -> {
+                    is State.Done -> if(state.failed.isNotEmpty()) {
+                        ErrorLayout(
+                            title = { stringResource(R.string.route_import_some_failed) }
+                        ) {
+                            Text(
+                                text = stringResource(R.string.route_import_some_failed_text),
+                                textAlign = TextAlign.Center
+                            )
+
+                            LazyColumn(
+                                Modifier
+                                    .padding(vertical = 24.dp)
+                                    .heightIn(max = 300.dp)
+                            ) {
+                                items(state.failed.size) { index ->
+                                    Text(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        text = state.failed[index],
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+
+                            Button(onClick = onBack) {
+                                Text(stringResource(R.string.common_done))
+                            }
+                        }
+                    } else {
                         StateIconLayout(
                             icon = Icons.Rounded.Check,
                             contentDescription = stringResource(R.string.common_done)

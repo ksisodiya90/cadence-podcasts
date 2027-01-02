@@ -15,7 +15,6 @@ import app.podiumpodcasts.podium.SettingsRepository
 import app.podiumpodcasts.podium.api.db.model.SyncActionType
 import app.podiumpodcasts.podium.api.sync.model.episodeactions.EpisodeAction
 import app.podiumpodcasts.podium.api.sync.model.result.SyncResult
-import app.podiumpodcasts.podium.manager.AddPodcastResult
 import app.podiumpodcasts.podium.manager.DatabaseManager
 import app.podiumpodcasts.podium.manager.PodcastManager
 import app.podiumpodcasts.podium.manager.SyncManager
@@ -125,29 +124,9 @@ class PartialSynchronizationWorker(
                 .map { it.normalizeOrigin() }
                 .toSet()
 
-            subscriptionsResult.result.add
+            val failedOrigins = subscriptionsResult.result.add
                 .filterNot { it.normalizeOrigin() in localSubscriptionOrigins }
-                .forEach { origin ->
-                    // The podcast may already exist locally under a cosmetically
-                    // different origin (e.g. gpodder appending a trailing slash) -
-                    // always subscribe using the origin actually stored for it,
-                    // never the raw remote string, to avoid orphaning the FK.
-                    val result = podcastManager.addPodcast(origin, null)
-                    val resolvedOrigin = when(result) {
-                        is AddPodcastResult.Created -> result.podcast.origin
-                        is AddPodcastResult.Duplicate -> result.duplicate.origin
-                        else -> origin
-                    }
-
-                    if(db.podcastSubscriptions().getSync(resolvedOrigin) == null) {
-                        db.podcastSubscriptions().subscribe(resolvedOrigin)
-
-                        Log.d(
-                            "PartialSynchronizationWorker",
-                            "Subscribed $resolvedOrigin due to remote change."
-                        )
-                    }
-                }
+                .filter { podcastManager.addAndSubscribe(it) == null }
 
             subscriptionsResult.result.remove.forEach { origin ->
                 db.podcastSubscriptions()
@@ -190,7 +169,9 @@ class PartialSynchronizationWorker(
                 }
             }
 
-            settingsRepository.sync.setTimestampSubscriptions(subscriptionsResult.result.timestamp)
+            // Keep the old timestamp if a feed failed, so the next sync tries it again.
+            if(failedOrigins.isEmpty())
+                settingsRepository.sync.setTimestampSubscriptions(subscriptionsResult.result.timestamp)
             settingsRepository.sync.setTimestampEpisodeActions(episodeActionsResult.result.timestamp)
 
             Log.d("PartialSynchronizationWorker", "Finished partial sync.")

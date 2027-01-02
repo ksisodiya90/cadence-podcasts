@@ -11,7 +11,6 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.podiumpodcasts.podium.SettingsRepository
 import app.podiumpodcasts.podium.api.sync.model.result.SyncResult
-import app.podiumpodcasts.podium.manager.AddPodcastResult
 import app.podiumpodcasts.podium.manager.DatabaseManager
 import app.podiumpodcasts.podium.manager.PodcastManager
 import app.podiumpodcasts.podium.manager.SyncManager
@@ -49,26 +48,7 @@ class FullSynchronizationWorker(
                 .toSet()
 
             val newOrigins = remoteOrigins.filterNot { it.normalizeOrigin() in localOrigins }
-            newOrigins.forEach { origin ->
-                // The podcast may already exist locally under a cosmetically
-                // different origin (e.g. gpodder appending a trailing slash) -
-                // always subscribe using the origin actually stored for it,
-                // never the raw remote string, to avoid orphaning the FK.
-                val result = podcastManager.addPodcast(origin, null)
-                val resolvedOrigin = when(result) {
-                    is AddPodcastResult.Created -> result.podcast.origin
-                    is AddPodcastResult.Duplicate -> result.duplicate.origin
-                    else -> origin
-                }
-
-                if(db.podcastSubscriptions().getSync(resolvedOrigin) == null) {
-                    db.podcastSubscriptions().subscribe(resolvedOrigin)
-                    Log.d(
-                        "FullSynchronizationWorker",
-                        "Subscribed $resolvedOrigin due to remote change."
-                    )
-                }
-            }
+            val failedOrigins = newOrigins.filter { podcastManager.addAndSubscribe(it) == null }
 
             val episodeActionsResult = client.episodeActions.get(0L, true)
             episodeActionsResult.result.actions.forEach { action ->
@@ -105,10 +85,15 @@ class FullSynchronizationWorker(
                 }
             }
 
-            settingsRepository.sync.setTimestampSubscriptions(subscriptionsResult.result.timestamp)
+            // Start from 0 again if a feed failed, so the next sync tries it again.
+            settingsRepository.sync.setTimestampSubscriptions(
+                if(failedOrigins.isEmpty()) subscriptionsResult.result.timestamp else 0L
+            )
             settingsRepository.sync.setTimestampEpisodeActions(episodeActionsResult.result.timestamp)
 
-            client.subscriptions.upload(db.podcastSubscriptions().allOrigins())
+            // gpodder replaces its whole list with this one: leaving out a feed that failed
+            // to load would unsubscribe it on the server.
+            client.subscriptions.upload(db.podcastSubscriptions().allOrigins() + failedOrigins)
             client.episodeActions.upload(
                 db.podcastEpisodePlayStates().allSync().map {
                     it.toEpisodeAction(

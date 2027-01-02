@@ -31,8 +31,12 @@ interface PodcastEpisodeDownloadDao {
     @Query("SELECT * FROM podcastEpisodeDownload WHERE episodeId=:episodeId")
     suspend fun getSync(episodeId: String): PodcastEpisodeDownloadModel?
 
-    @Query("SELECT * FROM podcastEpisodeDownload WHERE timestamp<:timestamp")
-    suspend fun getOlderThanSync(timestamp: Long): List<PodcastEpisodeDownloadBundle>
+    // Waiting downloads have timestamp 0, so they must not count as old.
+    @Query("SELECT * FROM podcastEpisodeDownload WHERE state=:downloadedStateValue AND timestamp<:timestamp")
+    suspend fun getOlderThanSync(
+        timestamp: Long,
+        downloadedStateValue: Int = PodcastEpisodeDownloadState.DOWNLOADED.value
+    ): List<PodcastEpisodeDownloadBundle>
 
     @Query("SELECT SUM(size) FROM podcastEpisodeDownload")
     fun totalSize(): Flow<Long>
