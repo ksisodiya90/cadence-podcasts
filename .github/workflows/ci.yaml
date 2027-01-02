@@ -21,7 +21,12 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           sudo chmod 666 /dev/kvm
           sdkmanager 'platforms;android-36' 'emulator' 'system-images;android-34;google_apis;x86_64'
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          adb start-server
           echo no | avdmanager create avd -n audit -k 'system-images;android-34;google_apis;x86_64' --device 'pixel_6' --force
+          if [ ! -f "$ANDROID_AVD_HOME/audit.ini" ]; then export ANDROID_AVD_HOME="$(dirname "$(find "$HOME" /usr/local/lib/android -name audit.ini | head -1)")"; fi
+          emulator -list-avds | grep audit
           emulator @audit -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > /tmp/emu.log 2>&1 &
           python3 -m pip install Pillow
           sed -i '/maven { url = uri/d' settings.gradle.kts
@@ -30,6 +35,8 @@ jobs:
           timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
           adb install -g "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)"
+          python3 -u .github/audit.py || true
+          adb shell am force-stop com.cadence.podcasts.debug
           python3 -u .github/play.py
       - if: failure()
         run: tail -30 /tmp/emu.log || true
