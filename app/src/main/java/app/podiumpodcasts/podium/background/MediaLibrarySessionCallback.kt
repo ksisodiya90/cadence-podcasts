@@ -315,6 +315,23 @@ class MediaLibrarySessionCallback(
         }
     }
 
+    override fun onPlaybackResumption(
+        mediaSession: MediaSession,
+        controller: MediaSession.ControllerInfo
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future(Dispatchers.IO) {
+        val saved = service.checkpoints.read() ?: throw UnsupportedOperationException()
+        val episodes = saved.ids.distinct().chunked(500).flatMap {
+            service.db.podcastEpisodes().getQueueEpisodes(it)
+        }.associateBy { it.episode.id }
+        val (queue, position) = saved.resolve(episodes)
+        if (queue.isEmpty()) throw UnsupportedOperationException()
+        val items = queue.mapIndexed { index, bundle ->
+            // The saved millisecond position takes precedence over Room's rounded offset.
+            if (index == 0) bundle.episode.createMediaItem(service) else bundle.createMediaItem(service)
+        }
+        MediaSession.MediaItemsWithStartPosition(items, 0, position)
+    }
+
     override fun onAddMediaItems(
         mediaSession: MediaSession,
         controller: MediaSession.ControllerInfo,

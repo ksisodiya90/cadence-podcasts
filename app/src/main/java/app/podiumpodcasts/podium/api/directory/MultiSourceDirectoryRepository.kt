@@ -9,6 +9,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
@@ -349,23 +350,23 @@ object MultiSourceDirectoryRepository {
         val appleDeferred = if (includeApple) {
             async {
                 withTimeoutOrNull(7_000L) {
-                    runCatching {
+                    directoryResult {
                         appleClient.search.search(query = trimmed, countryCode = countryCode)
                             .map { it.copy(sourceLabel = "Apple") }
-                    }.getOrDefault(emptyList())
+                    }
                 }.orEmpty()
             }
         } else null
 
         val podverseDeferred = async {
             withTimeoutOrNull(7_000L) {
-                runCatching { searchPodverse(trimmed) }.getOrDefault(emptyList())
+                directoryResult { searchPodverse(trimmed) }
             }.orEmpty()
         }
 
         val fyydDeferred = async {
             withTimeoutOrNull(7_000L) {
-                runCatching { searchFyyd(trimmed) }.getOrDefault(emptyList())
+                directoryResult { searchFyyd(trimmed) }
             }.orEmpty()
         }
 
@@ -380,6 +381,15 @@ object MultiSourceDirectoryRepository {
 
         deduplicatePreviews(spotlightMatches + podverseResults + appleResults + fyydResults)
     }
+
+    private suspend fun directoryResult(request: suspend () -> List<PodcastPreviewModel>): List<PodcastPreviewModel> =
+        try {
+            request()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
 
     /**
      * Podverse API v1 returns a 2-element JSON array tuple: `[ [ {podcast}, ... ], totalCount ]`.

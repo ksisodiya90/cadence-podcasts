@@ -28,7 +28,9 @@
 
 ## Download
 
-- **Latest Signed APK (v2.6.1)**: [Download Cadence-v2.6.1.apk](https://cadence-android-824792569744.asia-southeast1.run.app)
+- **Released APKs**: [GitHub Releases](https://github.com/ksisodiya90/cadence-podcasts/releases) (check the available release version; it may differ from `main`).
+- **Hosted APK**: [Cadence download page](https://cadence-android-824792569744.asia-southeast1.run.app) (verify the version offered before installing).
+- **Release architecture**: ARM64 (`arm64-v8a`); debug builds also support `x86_64` emulators.
 - **Package ID**: `com.cadence.podcasts` (Android 8.0 / API 26+)
 
 ---
@@ -58,7 +60,7 @@ cd cadence-podcasts
 ./gradlew assembleDebug
 ```
 
-To build a release APK, provide your signing keystore environment variables (`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`) and run:
+To build a release APK, provide your signing keystore environment variables (`SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`) and run:
 
 ```bash
 ./gradlew assembleRelease

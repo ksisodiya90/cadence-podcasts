@@ -288,4 +288,6 @@
     <string name="view_podcast_settings_subscription_enable_automatic_downloads_description">New episodes will be downloaded automatically</string>
     <string name="view_podcast_settings_subscription_enable_notifications">Enable notifications</string>
     <string name="view_podcast_settings_subscription_enable_notifications_description">Receive notifications when new episodes get released</string>
+    <string name="database_export_retry">Retry backup</string>
+    <string name="database_export_failed">Couldn’t create or share the backup. Tap to try again.</string>
 </resources>

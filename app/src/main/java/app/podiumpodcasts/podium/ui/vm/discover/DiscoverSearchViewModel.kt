@@ -9,6 +9,9 @@ import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.directory.MultiSourceDirectoryRepository
 import app.podiumpodcasts.podium.api.model.PodcastPreviewModel
 import app.podiumpodcasts.podium.ui.dialog.bottomsheet.PodcastPreviewBottomSheetState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 interface DiscoverSearchState {
@@ -28,6 +31,8 @@ class DiscoverSearchViewModel(
 ) : ViewModel() {
 
     private val applePodcastClient = ApplePodcastClient()
+    private var searchJob: Job? = null
+    private var searchGeneration = 0L
 
     val state = mutableStateOf<DiscoverSearchState>(DiscoverSearchState.Idle())
     val selectedSourceFilter = mutableStateOf<String?>(null)
@@ -35,15 +40,17 @@ class DiscoverSearchViewModel(
     val podcastPreviewBottomSheetState = PodcastPreviewBottomSheetState()
 
     fun search(query: String, includeApple: Boolean = true) {
+        val generation = ++searchGeneration
+        searchJob?.cancel()
+        selectedSourceFilter.value = null
         if (query.isBlank()) {
             state.value = DiscoverSearchState.Idle()
             return
         }
 
-        selectedSourceFilter.value = null
-        viewModelScope.launch {
-            state.value = DiscoverSearchState.Loading()
-            state.value = try {
+        state.value = DiscoverSearchState.Loading()
+        searchJob = viewModelScope.launch {
+            val nextState = try {
                 val result = MultiSourceDirectoryRepository.searchAllSources(
                     query = query,
                     countryCode = countryCode,
@@ -56,10 +63,14 @@ class DiscoverSearchViewModel(
                 } else {
                     DiscoverSearchState.Done(result)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 DiscoverSearchState.Error(e.message ?: "Search failed")
             }
+            ensureActive()
+            if (generation == searchGeneration) state.value = nextState
         }
     }
 }

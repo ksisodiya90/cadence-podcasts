@@ -60,6 +60,30 @@ class PlaybackService : MediaLibraryService() {
     private val job = SupervisorJob()
     private val scope = CoroutineScope(job)
 
+    internal val checkpoints by lazy {
+        PlaybackCheckpointStore(noBackupFilesDir.resolve("playback-queue-v1"))
+    }
+
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun checkpoint(player: Player) {
+        if (writer.isShutdown) return
+        val ids = (player.currentMediaItemIndex until player.mediaItemCount).map { index ->
+            val id = player.getMediaItemAt(index).mediaId
+            if (!id.startsWith("episode:")) return
+            id.removePrefix("episode:")
+        }
+        val snapshot = if (player.playbackState == Player.STATE_ENDED) null
+            else PlaybackCheckpoint(ids, player.currentPosition)
+        writer.execute {
+            try {
+                checkpoints.save(snapshot)
+            } catch (error: java.io.IOException) {
+                android.util.Log.w("PlaybackService", "Could not save playback queue", error)
+            }
+        }
+    }
+
     private var mediaSession: MediaLibrarySession? = null
 
     private var currentSkipEndingValue: Int = 0
@@ -68,6 +92,7 @@ class PlaybackService : MediaLibraryService() {
     private var updatePlayStateRunnable = Runnable {
         if(mediaSession?.player?.isPlaying != true) return@Runnable
         enqueueUpdatePlayState()
+        mediaSession?.player?.let(::checkpoint)
         updatePlayState()
     }
 
@@ -200,6 +225,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {
+        if (controllerInfo.uid != android.os.Process.myUid() && !controllerInfo.isTrusted) return null
         return mediaSession
     }
 
@@ -280,6 +306,13 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
                 super.onTracksChanged(tracks)
+            }
+
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.containsAny(
+                        Player.EVENT_TIMELINE_CHANGED, Player.EVENT_POSITION_DISCONTINUITY,
+                        Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED
+                    )) checkpoint(player)
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -433,6 +466,8 @@ class PlaybackService : MediaLibraryService() {
 
         stopSleepTimer()
 
+        mediaSession?.player?.takeIf { it.mediaItemCount > 0 }?.let(::checkpoint)
+        writer.shutdown()
         mediaSession?.run {
             player.release()
             release()

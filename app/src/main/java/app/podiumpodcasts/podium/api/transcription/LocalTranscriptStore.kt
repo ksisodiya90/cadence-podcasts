@@ -15,9 +15,13 @@ import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -25,6 +29,9 @@ import kotlinx.serialization.json.Json
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.zip.ZipInputStream
 
 @Serializable
@@ -78,22 +85,6 @@ data class StoredLocalTranscript(
     }
 }
 
-sealed interface LocalTranscriptionState {
-    data object Idle : LocalTranscriptionState
-    data class DownloadingModel(val progress: Float, val downloadedMb: Float, val totalMb: Float) : LocalTranscriptionState
-    data class DownloadingAudio(val progress: Float) : LocalTranscriptionState
-    data class Transcribing(val progress: Float, val wordCount: Int) : LocalTranscriptionState
-    data object GeneratingChapters : LocalTranscriptionState
-    data class Completed(val cueCount: Int, val chapterCount: Int) : LocalTranscriptionState
-    data class Error(val stage: String, val message: String) : LocalTranscriptionState
-
-    val isActive: Boolean
-        get() = this is DownloadingModel ||
-            this is DownloadingAudio ||
-            this is Transcribing ||
-            this is GeneratingChapters
-}
-
 /**
  * Manages:
  * 1. Atomic local persistence of word-synced transcripts & logical chapters in `noBackupFilesDir/transcripts/`.
@@ -106,6 +97,9 @@ object LocalTranscriptStore {
     const val MODEL_URL = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
     const val MODEL_APPROX_MB = 41f
 
+    internal val transcriptionMutex = Mutex()
+    private val modelMutex = Mutex()
+
     private val json by lazy {
         Json {
             ignoreUnknownKeys = true
@@ -113,8 +107,8 @@ object LocalTranscriptStore {
         }
     }
 
-    private val _states = MutableStateFlow<Map<String, LocalTranscriptionState>>(emptyMap())
-    val states: StateFlow<Map<String, LocalTranscriptionState>> = _states.asStateFlow()
+    private val statuses = TranscriptionStatusRegistry()
+    val states: StateFlow<Map<String, LocalTranscriptionState>> = statuses.states
 
     private val _modelDownloadProgress = MutableStateFlow<Float?>(null)
     val modelDownloadProgress: StateFlow<Float?> = _modelDownloadProgress.asStateFlow()
@@ -123,11 +117,11 @@ object LocalTranscriptStore {
     val storeVersion: StateFlow<Int> = _storeVersion.asStateFlow()
 
     fun updateState(episodeId: String, state: LocalTranscriptionState) {
-        _states.value = _states.value + (episodeId to state)
+        statuses.updateState(episodeId, state)
     }
 
     fun clearState(episodeId: String) {
-        _states.value = _states.value - episodeId
+        statuses.clearState(episodeId)
     }
 
     fun getTranscriptsDir(context: Context): File =
@@ -138,7 +132,7 @@ object LocalTranscriptStore {
 
     fun isModelInstalled(context: Context): Boolean {
         val dir = getModelDir(context)
-        return File(dir, ".ready").exists() && dir.isDirectory
+        return File(dir, ".ready").isFile && File(dir, "am/final.mdl").isFile && File(dir, "conf/model.conf").isFile
     }
 
     fun getModelSizeBytes(context: Context): Long {
@@ -147,11 +141,16 @@ object LocalTranscriptStore {
         return dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
     }
 
-    fun deleteModel(context: Context): Boolean {
-        val dir = getModelDir(context)
-        val ok = if (dir.exists()) dir.deleteRecursively() else true
-        _storeVersion.value++
-        return ok
+    suspend fun deleteModel(context: Context): Boolean = withContext(Dispatchers.IO) {
+        // Recognition must be finished before removing files that Vosk may still use.
+        transcriptionMutex.withLock {
+            modelMutex.withLock {
+                val dir = getModelDir(context)
+                val ok = if (dir.exists()) dir.deleteRecursively() else true
+                _storeVersion.update { it + 1 }
+                ok
+            }
+        }
     }
 
     fun transcriptFile(context: Context, episodeId: String): File =
@@ -170,15 +169,15 @@ object LocalTranscriptStore {
 
     fun saveLocalTranscript(context: Context, transcript: StoredLocalTranscript) {
         val target = transcriptFile(context, transcript.episodeId)
-        val tmp = File(target.parentFile, "${target.name}.tmp")
-        tmp.writeText(json.encodeToString(transcript))
-        if (target.exists()) target.delete()
-        if (!tmp.renameTo(target)) {
-            target.writeText(tmp.readText())
+        val tmp = File.createTempFile(".transcript-", ".tmp", target.parentFile)
+        try {
+            tmp.writeText(json.encodeToString(transcript))
+            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
             tmp.delete()
         }
         EpisodeExtrasRepository.invalidateEpisodeCache(transcript.episodeId)
-        _storeVersion.value++
+        _storeVersion.update { it + 1 }
     }
 
     fun deleteLocalTranscript(context: Context, episodeId: String): Boolean {
@@ -186,7 +185,7 @@ object LocalTranscriptStore {
         val deleted = if (file.exists()) file.delete() else true
         clearState(episodeId)
         EpisodeExtrasRepository.invalidateEpisodeCache(episodeId)
-        _storeVersion.value++
+        _storeVersion.update { it + 1 }
         return deleted
     }
 
@@ -199,9 +198,9 @@ object LocalTranscriptStore {
     fun clearAllLocalTranscripts(context: Context) {
         val dir = getTranscriptsDir(context)
         dir.listFiles()?.forEach { if (it.isFile) it.delete() }
-        _states.value = emptyMap()
+        statuses.clearAll()
         EpisodeExtrasRepository.clearCache()
-        _storeVersion.value++
+        _storeVersion.update { it + 1 }
     }
 
     fun isOnMeteredNetwork(context: Context): Boolean {
@@ -221,8 +220,17 @@ object LocalTranscriptStore {
         context: Context,
         onProgress: (progress: Float, downloadedMb: Float, totalMb: Float) -> Unit = { _, _, _ -> }
     ): File = withContext(Dispatchers.IO) {
+        modelMutex.withLock {
+            installModel(context, onProgress)
+        }
+    }
+
+    private suspend fun installModel(
+        context: Context,
+        onProgress: (Float, Float, Float) -> Unit
+    ): File {
         val targetDir = getModelDir(context)
-        if (isModelInstalled(context)) return@withContext targetDir
+        if (isModelInstalled(context)) return targetDir
 
         val modelsRoot = targetDir.parentFile ?: File(context.noBackupFilesDir, "asr_models")
         modelsRoot.mkdirs()
@@ -237,27 +245,36 @@ object LocalTranscriptStore {
             _modelDownloadProgress.value = 0f
 
             EpisodeExtrasRepository.sharedHttpClient.prepareGet(MODEL_URL).execute { response ->
-                if (response.status.value !in 200..299) {
+                if (response.status.value != 200) {
                     throw IllegalStateException("Model download failed (HTTP ${response.status.value})")
                 }
-                val totalBytes = response.contentLength() ?: (MODEL_APPROX_MB * 1024f * 1024f).toLong()
+                val contentLength = response.contentLength()
+                val totalBytes = contentLength ?: (MODEL_APPROX_MB * 1024f * 1024f).toLong()
                 val totalMb = totalBytes / (1024f * 1024f)
                 val channel = response.bodyAsChannel()
                 val buffer = ByteArray(32 * 1024)
                 var downloaded = 0L
 
                 BufferedOutputStream(FileOutputStream(zipFile)).use { out ->
-                    while (!channel.isClosedForRead) {
+                    while (true) {
                         currentCoroutineContext().ensureActive()
                         val read = channel.readAvailable(buffer, 0, buffer.size)
-                        if (read <= 0) break
+                        if (read == -1) break
+                        if (read == 0) {
+                            yield()
+                            continue
+                        }
                         out.write(buffer, 0, read)
                         downloaded += read
+                        if (downloaded > 256L * 1024L * 1024L) throw IOException("Speech model download is too large")
                         val frac = (downloaded.toFloat() / totalBytes.coerceAtLeast(1L).toFloat())
                             .coerceIn(0f, 0.92f)
                         _modelDownloadProgress.value = frac
                         onProgress(frac, downloaded / (1024f * 1024f), totalMb)
                     }
+                }
+                if (downloaded == 0L || (contentLength != null && contentLength != downloaded)) {
+                    throw IOException("Incomplete speech model download")
                 }
             }
 
@@ -266,6 +283,8 @@ object LocalTranscriptStore {
             onProgress(0.94f, MODEL_APPROX_MB, MODEL_APPROX_MB)
 
             val canonicalStaging = stagingDir.canonicalPath + File.separator
+            var extractedBytes = 0L
+            val extractionBuffer = ByteArray(32 * 1024)
             ZipInputStream(zipFile.inputStream().buffered()).use { zis ->
                 var entry = zis.nextEntry
                 while (entry != null) {
@@ -283,7 +302,14 @@ object LocalTranscriptStore {
                         } else {
                             outFile.parentFile?.mkdirs()
                             BufferedOutputStream(FileOutputStream(outFile)).use { out ->
-                                zis.copyTo(out)
+                                while (true) {
+                                    currentCoroutineContext().ensureActive()
+                                    val read = zis.read(extractionBuffer)
+                                    if (read == -1) break
+                                    extractedBytes += read
+                                    if (extractedBytes > 512L * 1024L * 1024L) throw IOException("Speech model archive is too large")
+                                    out.write(extractionBuffer, 0, read)
+                                }
                             }
                         }
                     }
@@ -292,6 +318,9 @@ object LocalTranscriptStore {
                 }
             }
 
+            if (!File(stagingDir, "am/final.mdl").isFile || !File(stagingDir, "conf/model.conf").isFile) {
+                throw IOException("Incomplete speech model archive")
+            }
             File(stagingDir, ".ready").writeText("ok")
             if (targetDir.exists()) targetDir.deleteRecursively()
             if (!stagingDir.renameTo(targetDir)) {
@@ -299,8 +328,8 @@ object LocalTranscriptStore {
             }
 
             _modelDownloadProgress.value = null
-            _storeVersion.value++
-            targetDir
+            _storeVersion.update { it + 1 }
+            return targetDir
         } catch (e: Throwable) {
             _modelDownloadProgress.value = null
             runCatching { stagingDir.deleteRecursively() }

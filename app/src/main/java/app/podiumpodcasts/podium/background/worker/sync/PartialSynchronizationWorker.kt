@@ -202,16 +202,20 @@ class PartialSynchronizationWorker(
                 val response = client.auth.relogin()
                 if(response is SyncResult.Success) {
                     settingsRepository.sync.setAuth(response.result.cookie)
-                    Result.retry()
+                    if (runAttemptCount < 3) Result.retry() else Result.failure()
                 } else {
                     Result.failure()
                 }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
             } catch(e: Exception) {
                 Log.e("PartialSynchronizationWorker", "Error while trying to reauthenticate:")
 
                 e.printStackTrace()
                 Result.failure()
             }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch(e: Exception) {
             Log.e("PartialSynchronizationWorker", "Error while trying to run partial sync:")
 

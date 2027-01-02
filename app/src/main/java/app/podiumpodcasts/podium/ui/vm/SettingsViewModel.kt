@@ -16,7 +16,8 @@ import app.podiumpodcasts.podium.manager.DownloadManager
 import app.podiumpodcasts.podium.manager.ExportManager
 import app.podiumpodcasts.podium.utils.shareFile
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -60,6 +61,7 @@ enum class DeleteDownloadsAfterValues(
 
 interface ExportDatabaseState {
     object Idle : ExportDatabaseState
+    object Failed : ExportDatabaseState
     data class Writing(val fileName: String) : ExportDatabaseState
 }
 
@@ -107,15 +109,21 @@ class SettingsViewModel(
         context: Context,
         title: String
     ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val file = DatabaseManager.getBackupFile(context)
-            exportDatabaseState.value = ExportDatabaseState.Writing(file.name)
-
-            DatabaseManager.writeBackupFile(context, file)
-            delay(500)
-            DatabaseManager.shareBackupFile(context, file, title)
-
-            exportDatabaseState.value = ExportDatabaseState.Idle
+        if (exportDatabaseState.value is ExportDatabaseState.Writing) return
+        viewModelScope.launch {
+            exportDatabaseState.value = ExportDatabaseState.Writing("")
+            try {
+                val file = withContext(Dispatchers.IO) { DatabaseManager.getBackupFile(context) }
+                exportDatabaseState.value = ExportDatabaseState.Writing(file.name)
+                withContext(Dispatchers.IO) { DatabaseManager.writeBackupFile(context, file) }
+                DatabaseManager.shareBackupFile(context, file, title)
+                exportDatabaseState.value = ExportDatabaseState.Idle
+            } catch (cancelled: CancellationException) {
+                exportDatabaseState.value = ExportDatabaseState.Idle
+                throw cancelled
+            } catch (error: Exception) {
+                exportDatabaseState.value = ExportDatabaseState.Failed
+            }
         }
     }
 

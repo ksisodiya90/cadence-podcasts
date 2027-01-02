@@ -261,6 +261,8 @@ fun SettingsDownloadsAndStoragePane(
             item {
                 val storeVer by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
                 val modelProgress by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.modelDownloadProgress.collectAsState()
+                val transcriptionStates by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.states.collectAsState()
+                val transcriptionActive = transcriptionStates.values.any { it.isActive }
                 val modelInstalled = androidx.compose.runtime.remember(storeVer) {
                     app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.isModelInstalled(context)
                 }
@@ -288,7 +290,7 @@ fun SettingsDownloadsAndStoragePane(
                     },
                     trailingContent = {
                         androidx.compose.material3.FilledTonalButton(
-                            enabled = modelProgress == null,
+                            enabled = modelProgress == null && !transcriptionActive,
                             onClick = {
                                 scope.launch {
                                     if (modelInstalled) {
@@ -318,6 +320,7 @@ fun SettingsDownloadsAndStoragePane(
 
             item {
                 val storeVer by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.storeVersion.collectAsState()
+                val transcriptionStates by app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.states.collectAsState()
                 val stats = androidx.compose.runtime.remember(storeVer) {
                     app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.getSavedTranscriptStats(context)
                 }
@@ -340,7 +343,7 @@ fun SettingsDownloadsAndStoragePane(
                     },
                     trailingContent = {
                         androidx.compose.material3.FilledTonalButton(
-                            enabled = stats.first > 0,
+                            enabled = stats.first > 0 && transcriptionStates.values.none { it.isActive },
                             onClick = {
                                 app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore.clearAllLocalTranscripts(context)
                             }
