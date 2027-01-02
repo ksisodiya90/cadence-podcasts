@@ -415,6 +415,9 @@ class UiAuditScreenshotTest {
                             onClickDownloads = {},
                             onClickHistory = {},
                             onClickMoments = {},
+                            onClickTranscripts = {},
+                            onClickListening = {},
+                            onClickProblems = {},
                             onClickContinuePlaying = {},
                             onClickNewEpisodes = {},
                             onClickPodcast = {},
@@ -442,6 +445,9 @@ class UiAuditScreenshotTest {
                             onClickDownloads = {},
                             onClickHistory = {},
                             onClickMoments = {},
+                            onClickTranscripts = {},
+                            onClickListening = {},
+                            onClickProblems = {},
                             onClickContinuePlaying = {},
                             onClickNewEpisodes = {},
                             onClickPodcast = {},
@@ -677,7 +683,7 @@ class UiAuditScreenshotTest {
                 LocalSettingsRepository provides settingsRepository
             ) {
                 PodiumTheme(themeMode = AppThemeMode.DARK, amoledBlack = true) {
-                    SettingsRoute(onLicenses = {}, onPane = {}, onBack = {})
+                    SettingsRoute(onLicenses = {}, onProblems = {}, onPane = {}, onBack = {})
                 }
             }
         }
@@ -693,7 +699,7 @@ class UiAuditScreenshotTest {
                 LocalSettingsRepository provides settingsRepository
             ) {
                 PodiumTheme(themeMode = AppThemeMode.LIGHT, amoledBlack = false) {
-                    SettingsRoute(onLicenses = {}, onPane = {}, onBack = {})
+                    SettingsRoute(onLicenses = {}, onProblems = {}, onPane = {}, onBack = {})
                 }
             }
         }

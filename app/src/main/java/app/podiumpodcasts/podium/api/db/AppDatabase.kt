@@ -6,6 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.podiumpodcasts.podium.api.db.dao.ListDao
 import app.podiumpodcasts.podium.api.db.dao.ListItemDao
+import app.podiumpodcasts.podium.api.db.dao.ListeningDao
 import app.podiumpodcasts.podium.api.db.dao.MomentDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodeDao
@@ -13,10 +14,12 @@ import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodeDownloadDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodePlayStateDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastHistoryDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastSubscriptionDao
+import app.podiumpodcasts.podium.api.db.dao.ProblemDao
 import app.podiumpodcasts.podium.api.db.dao.SyncActionDao
 import app.podiumpodcasts.podium.api.db.dao.statistics.UpdatePodcastRunDao
 import app.podiumpodcasts.podium.api.db.model.ListItemModel
 import app.podiumpodcasts.podium.api.db.model.ListModel
+import app.podiumpodcasts.podium.api.db.model.ListeningModel
 import app.podiumpodcasts.podium.api.db.model.MomentModel
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeDownloadModel
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
@@ -24,10 +27,11 @@ import app.podiumpodcasts.podium.api.db.model.PodcastEpisodePlayStateModel
 import app.podiumpodcasts.podium.api.db.model.PodcastHistoryModel
 import app.podiumpodcasts.podium.api.db.model.PodcastModel
 import app.podiumpodcasts.podium.api.db.model.PodcastSubscriptionModel
+import app.podiumpodcasts.podium.api.db.model.ProblemModel
 import app.podiumpodcasts.podium.api.db.model.SyncActionModel
 import app.podiumpodcasts.podium.api.db.model.statistics.UpdatePodcastRunModel
 
-const val DATABASE_VERSION = 16
+const val DATABASE_VERSION = 17
 
 @Database(
     entities = [
@@ -45,7 +49,10 @@ const val DATABASE_VERSION = 16
 
         SyncActionModel::class,
 
-        MomentModel::class
+        MomentModel::class,
+
+        ListeningModel::class,
+        ProblemModel::class
     ], version = DATABASE_VERSION
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -64,6 +71,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncActions(): SyncActionDao
 
     abstract fun moments(): MomentDao
+
+    abstract fun listening(): ListeningDao
+    abstract fun problems(): ProblemDao
 }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -283,6 +293,35 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
     }
 }
 
+val MIGRATION_16_17 = object : Migration(16, 17) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `listening` (
+                `day` INTEGER NOT NULL,
+                `origin` TEXT NOT NULL,
+                `podcastTitle` TEXT NOT NULL,
+                `imageUrl` TEXT,
+                `ms` INTEGER NOT NULL,
+                PRIMARY KEY(`day`, `origin`)
+            )
+        """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `problem` (
+                `kind` TEXT NOT NULL,
+                `subject` TEXT NOT NULL,
+                `title` TEXT NOT NULL,
+                `message` TEXT NOT NULL,
+                `timestamp` INTEGER NOT NULL,
+                PRIMARY KEY(`kind`, `subject`)
+            )
+        """.trimIndent()
+        )
+    }
+}
+
 val ALL_MIGRATIONS = arrayOf(
     MIGRATION_1_2,
     MIGRATION_2_3,
@@ -298,5 +337,6 @@ val ALL_MIGRATIONS = arrayOf(
     MIGRATION_12_13,
     MIGRATION_13_14,
     MIGRATION_14_15,
-    MIGRATION_15_16
+    MIGRATION_15_16,
+    MIGRATION_16_17
 )

@@ -302,6 +302,9 @@
     <string name="playback_error_episode">No se pudo reproducir el episodio. Puede que ya no esté disponible.</string>
     <string name="route_import_some_failed">No se pudieron añadir algunos podcasts</string>
     <string name="route_import_some_failed_text">El resto se ha importado. Estos feeds no se cargaron:</string>
+    <string name="route_transcripts">Transcripciones</string>
+    <string name="route_listening">Tu tiempo de escucha</string>
+    <string name="route_problems">Problemas</string>
     <string name="route_moments">Momentos</string>
     <string name="route_moments_empty_title">Aún no hay momentos</string>
     <string name="route_moments_empty_text">Toca el marcador junto a una línea de la transcripción, o el del reproductor, para guardarla aquí.</string>

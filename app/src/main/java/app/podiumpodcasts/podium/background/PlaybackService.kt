@@ -84,6 +84,15 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    private val listeningClock = ListeningClock()
+
+    /** Saves the stretch that just ended and goes on counting if something is playing. */
+    private fun countListening(stop: Boolean = false) {
+        val player = mediaSession?.player?.takeIf { it.isPlaying && !stop }
+        val rows = listeningClock.next(player?.currentMediaItem?.toListeningShow())
+        if (rows.isNotEmpty()) scope.launch { db.saveListening(rows) }
+    }
+
     private var mediaSession: MediaLibrarySession? = null
 
     private var currentSkipEndingValue: Int = 0
@@ -93,6 +102,7 @@ class PlaybackService : MediaLibraryService() {
         if(mediaSession?.player?.isPlaying != true) return@Runnable
         enqueueUpdatePlayState()
         mediaSession?.player?.let(::checkpoint)
+        countListening()
         updatePlayState()
     }
 
@@ -314,6 +324,7 @@ class PlaybackService : MediaLibraryService() {
                         Player.EVENT_TIMELINE_CHANGED, Player.EVENT_POSITION_DISCONTINUITY,
                         Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED
                     )) checkpoint(player)
+                if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED)) countListening()
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -469,6 +480,7 @@ class PlaybackService : MediaLibraryService() {
 
         mediaSession?.player?.takeIf { it.mediaItemCount > 0 }?.let(::checkpoint)
         writer.shutdown()
+        countListening(stop = true) // scope is never cancelled, so this last write still finishes
         mediaSession?.run {
             player.release()
             release()

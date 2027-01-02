@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="problems_empty_title">Keine Probleme</string>
+    <string name="problems_empty_text">Deine Podcasts, Downloads und die Synchronisation funktionieren. Wenn etwas fehlschlägt, siehst du es hier.</string>
+    <string name="problems_heading_feeds">Podcasts ohne Aktualisierung</string>
+    <string name="problems_heading_downloads">Fehlgeschlagene Downloads</string>
+    <string name="problems_sync_title">Synchronisation nicht abgeschlossen</string>
+    <string name="problems_retry_all">Alle erneut versuchen</string>
+    <string name="problems_retrying">Neuer Versuch…</string>
+    <string name="problems_dismiss">Ausblenden</string>
+    <string name="problems_still_failing">Funktioniert noch nicht</string>
+    <string name="problems_offline">Keine Internetverbindung</string>
+    <string name="problems_reason_not_found_feed">Dieser Podcast ist unter seiner Adresse nicht mehr zu finden. Vielleicht ist er umgezogen oder wurde beendet.</string>
+    <string name="problems_reason_not_found_download">Die Audiodatei ist nicht mehr da. Der Anbieter hat sie vielleicht verschoben oder entfernt.</string>
+    <string name="problems_reason_not_found_sync">Der Synchronisationsdienst wurde nicht gefunden. Prüfe seine Adresse in den Einstellungen.</string>
+    <string name="problems_reason_refused">Der Server hat den Zugriff verweigert. Vielleicht brauchst du ein Abo oder einen neuen Link vom Anbieter.</string>
+    <string name="problems_reason_sign_in">Deine Anmeldung wurde abgelehnt. Melde dich in den Einstellungen unter Synchronisation erneut an.</string>
+    <string name="problems_reason_timeout">Der Server hat zu lange nicht geantwortet.</string>
+    <string name="problems_reason_server">Der Server hat ein Problem oder ist überlastet. Später klappt es oft wieder.</string>
+    <string name="problems_reason_space">Auf deinem Handy ist nicht genug Speicherplatz. Gib etwas Platz frei und versuche es erneut.</string>
+    <string name="problems_reason_not_audio">Der Link führt nicht zu einer Audiodatei.</string>
+    <string name="problems_reason_not_a_feed">Der Feed ist beschädigt oder kein Podcast-Feed.</string>
+    <string name="problems_reason_unreachable">Der Server war nicht erreichbar oder die Verbindung ist abgebrochen.</string>
+    <string name="problems_reason_unknown">Etwas ist schiefgelaufen. Versuche es später noch einmal.</string>
+    <string name="problems_refresh_failed">Dieser Podcast konnte nicht aktualisiert werden</string>
+</resources>

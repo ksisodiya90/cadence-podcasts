@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="listening_empty_title">Henüz sayılan bir şey yok</string>
+    <string name="listening_empty_text">Sayım şimdi başlıyor. Bir bölüm oynat, dinleme süren burada görünsün.</string>
+    <string name="listening_private">Yalnızca bu telefonda ve yedeklerinde saklanır.</string>
+    <string name="listening_previous_week">Önceki hafta</string>
+    <string name="listening_next_week">Sonraki hafta</string>
+    <string name="listening_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="listening_minutes">%1$d dk</string>
+    <string name="listening_week_before">Önceki hafta: %1$s</string>
+    <string name="listening_more">Önceki haftadan %1$s fazla</string>
+    <string name="listening_less">Önceki haftadan %1$s az</string>
+    <string name="listening_top_shows">En çok dinlenen podcast’ler</string>
+    <string name="listening_chart">Günlük dinleme süresi. %1$s</string>
+</resources>

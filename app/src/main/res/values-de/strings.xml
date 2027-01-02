@@ -304,6 +304,9 @@
     <string name="playback_error_episode">Folge konnte nicht abgespielt werden. Sie ist vielleicht nicht mehr verfügbar.</string>
     <string name="route_import_some_failed">Einige Podcasts konnten nicht hinzugefügt werden</string>
     <string name="route_import_some_failed_text">Alles andere wurde importiert. Diese Feeds ließen sich nicht laden:</string>
+    <string name="route_transcripts">Transkripte</string>
+    <string name="route_listening">Deine Hörzeit</string>
+    <string name="route_problems">Probleme</string>
     <string name="route_moments">Momente</string>
     <string name="route_moments_empty_title">Noch keine Momente</string>
     <string name="route_moments_empty_text">Tippe auf das Lesezeichen neben einer Zeile im Transkript oder im Player, um sie hier zu behalten.</string>

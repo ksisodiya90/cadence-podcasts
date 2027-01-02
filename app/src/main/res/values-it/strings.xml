@@ -305,6 +305,9 @@
     <string name="playback_error_episode">Impossibile riprodurre l’episodio. Potrebbe non essere più disponibile.</string>
     <string name="route_import_some_failed">Impossibile aggiungere alcuni podcast</string>
     <string name="route_import_some_failed_text">Tutto il resto è stato importato. Questi feed non sono stati caricati:</string>
+    <string name="route_transcripts">Trascrizioni</string>
+    <string name="route_listening">I tuoi ascolti</string>
+    <string name="route_problems">Problemi</string>
     <string name="route_moments">Momenti</string>
     <string name="route_moments_empty_title">Ancora nessun momento</string>
     <string name="route_moments_empty_text">Tocca il segnalibro accanto a una riga della trascrizione, o quello nel player, per conservarla qui.</string>

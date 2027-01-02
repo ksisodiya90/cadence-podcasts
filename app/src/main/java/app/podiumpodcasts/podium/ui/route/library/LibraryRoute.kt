@@ -32,11 +32,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PlayCircleOutline
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -105,6 +108,9 @@ fun LibraryRoute(
     onClickDownloads: () -> Unit,
     onClickHistory: () -> Unit,
     onClickMoments: () -> Unit,
+    onClickTranscripts: () -> Unit,
+    onClickListening: () -> Unit,
+    onClickProblems: () -> Unit,
     onClickContinuePlaying: () -> Unit,
     onClickNewEpisodes: () -> Unit,
 
@@ -125,6 +131,7 @@ fun LibraryRoute(
     val downloadsVm = viewModel { DownloadsViewModel(db) }
     val historyVm = viewModel { HistoryViewModel(db) }
     val momentCount by remember { db.moments().count() }.collectAsState(0)
+    val problemCount by remember { db.problems().count() }.collectAsState(0)
     val continuePlayingVm = viewModel { ContinuePlayingViewModel(db) }
     val newEpisodesVm = viewModel { NewEpisodesViewModel(db) }
 
@@ -274,6 +281,12 @@ fun LibraryRoute(
                         .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (problemCount > 0) LibraryQuickChip(
+                        icon = Icons.Rounded.ErrorOutline,
+                        label = stringResource(R.string.route_problems),
+                        count = problemCount,
+                        onClick = onClickProblems
+                    )
                     LibraryQuickChip(
                         icon = Icons.Rounded.PlayCircleOutline,
                         label = stringResource(R.string.route_continue_playing),
@@ -303,6 +316,18 @@ fun LibraryRoute(
                         label = stringResource(R.string.route_moments),
                         count = momentCount,
                         onClick = onClickMoments
+                    )
+                    LibraryQuickChip(
+                        icon = Icons.Rounded.Subtitles,
+                        label = stringResource(R.string.route_transcripts),
+                        count = 0,
+                        onClick = onClickTranscripts
+                    )
+                    LibraryQuickChip(
+                        icon = Icons.Rounded.BarChart,
+                        label = stringResource(R.string.route_listening),
+                        count = 0,
+                        onClick = onClickListening
                     )
                 }
             }

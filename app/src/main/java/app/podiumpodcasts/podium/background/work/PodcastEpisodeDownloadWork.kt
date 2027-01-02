@@ -3,8 +3,10 @@ package app.podiumpodcasts.podium.background.work
 import android.content.Context
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeDownloadState
+import app.podiumpodcasts.podium.api.db.model.ProblemKind
 import app.podiumpodcasts.podium.api.download.HttpDownloadClient
 import app.podiumpodcasts.podium.api.download.HttpDownloadClientResult
+import app.podiumpodcasts.podium.background.problemSolved
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
@@ -48,6 +50,7 @@ class PodcastEpisodeDownloadWork(
                             db.podcastEpisodeDownloads().setProgress(episodeId, file.length(), file.length())
                         }
                         db.podcastEpisodeDownloads().registerDownload(episodeId, file.absolutePath)
+                        db.problemSolved(ProblemKind.DOWNLOAD, episodeId)
                         true
                     }
                     is HttpDownloadClientResult.Failure -> throw result.e

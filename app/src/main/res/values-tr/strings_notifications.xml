@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_title">Bildirimler</string>
+    <string name="notifications_all_shows">Tüm podcast\'ler</string>
+    <string name="notifications_all_shows_description">Tüm podcast\'lerin yeni bölümleri için bildirim al</string>
+    <string name="notifications_app_blocked_title">Bildirimler engellendi</string>
+    <string name="notifications_app_blocked_text">Android, Cadence\'in bildirim göndermesine izin vermiyor. Bu yüzden yeni bölüm bildirimleri sana ulaşamaz.</string>
+    <string name="notifications_channel_blocked_title">Yeni bölüm bildirimleri engellendi</string>
+    <string name="notifications_channel_blocked_text">Bu bildirim türü Android ayarlarında kapalı. Bu yüzden yeni bölüm bildirimleri sana ulaşamaz.</string>
+    <string name="notifications_open_settings">Ayarları aç</string>
+    <string name="notifications_empty_title">Henüz podcast yok</string>
+    <string name="notifications_empty_text">Bir podcast\'e abone ol, ardından yeni bölümleri için bildirim isteyip istemediğini buradan seç.</string>
+</resources>

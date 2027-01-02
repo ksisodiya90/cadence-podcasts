@@ -43,7 +43,7 @@ import app.podiumpodcasts.podium.ui.dialog.bottomsheet.media.TranscriptWordSynce
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
 
-/** A whole transcript as a page. Nothing plays until the user taps a line. */
+/** A whole transcript as a page, opened at the line [startAtCue] if given. Nothing plays until the user taps a line. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TranscriptReader(
@@ -51,6 +51,7 @@ fun TranscriptReader(
     imageUrl: String?,
     extras: EpisodeExtras,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
+    startAtCue: Int? = null,
     onBack: () -> Unit
 ) {
     val episode = bundle.episode
@@ -61,10 +62,11 @@ fun TranscriptReader(
     val isCurrentEpisode = vm.isPlayerVisible && vm.metadataEpisodeId == episode.id
     val progressState = vm.getProgressState()
 
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(startAtCue ?: 0)
     val toggleMoment = rememberMomentSaver(removeIfSaved = true)
     var query by rememberSaveable { mutableStateOf("") }
-    var autoFollow by rememberSaveable { mutableStateOf(true) }
+    // Following the audio would scroll away from the line that was asked for
+    var autoFollow by rememberSaveable { mutableStateOf(startAtCue == null) }
     var showMenu by remember { mutableStateOf(false) }
 
     BackHandler(onBack = onBack)

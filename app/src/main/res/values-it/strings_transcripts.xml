@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcripts_empty_title">Ancora nessuna trascrizione</string>
+    <string name="transcripts_empty_text">Apri un episodio e tocca “Transcribe Locally” per trasformarlo in testo su questo telefono. Poi comparirà qui.</string>
+    <string name="transcripts_search_hint">Cerca nelle trascrizioni</string>
+    <string name="transcripts_search_clear">Cancella ricerca</string>
+    <string name="transcripts_none_title">Nessun risultato</string>
+    <string name="transcripts_none_text">“%1$s” non compare in nessuna delle tue trascrizioni. Prova con meno parole o con parole diverse.</string>
+    <string name="transcripts_capped">Ci sono più risultati di quanti ne entrino qui. Aggiungi un’altra parola per restringere la ricerca.</string>
+    <string name="transcripts_delete_name">Trascrizione: %1$s</string>
+    <string name="transcripts_delete_text">L’episodio resta. Puoi rifare la trascrizione, ma ci vuole un po’ di tempo.</string>
+    <plurals name="transcripts_more">
+        <item quantity="one">%1$d altro risultato in questo episodio</item>
+        <item quantity="other">%1$d altri risultati in questo episodio</item>
+    </plurals>
+</resources>

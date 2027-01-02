@@ -1300,7 +1300,7 @@ private fun TranscriptDockedMiniTransport(
     }
 }
 
-private fun buildHighlightedText(
+internal fun buildHighlightedText(
     text: String,
     query: String,
     highlightBg: Color,

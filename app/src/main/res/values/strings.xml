@@ -304,6 +304,9 @@
     <string name="playback_error_episode">Couldn’t play this episode. It may no longer be available.</string>
     <string name="route_import_some_failed">Some podcasts couldn’t be added</string>
     <string name="route_import_some_failed_text">Everything else was imported. These feeds didn’t load:</string>
+    <string name="route_transcripts">Transcripts</string>
+    <string name="route_listening">Your listening</string>
+    <string name="route_problems">Problems</string>
     <string name="route_moments">Moments</string>
     <string name="route_moments_empty_title">No moments yet</string>
     <string name="route_moments_empty_text">Tap the bookmark next to a line in a transcript, or the one in the player, to keep it here.</string>

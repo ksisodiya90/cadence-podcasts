@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.podiumpodcasts.podium.R
+import app.podiumpodcasts.podium.api.db.model.ProblemKind
+import app.podiumpodcasts.podium.background.problemSolved
 import app.podiumpodcasts.podium.background.worker.sync.FullSynchronizationWorker
 import app.podiumpodcasts.podium.background.worker.sync.PartialSynchronizationWorker
 import app.podiumpodcasts.podium.manager.SyncManager
@@ -158,6 +160,7 @@ fun SettingsSynchronizationPane(
                         onCheckedChange = { enable ->
                             scope.launch {
                                 vm.repository.sync.setEnable(enable)
+                                if(!enable) db.problemSolved(ProblemKind.SYNC, "")
 
                                 if(deviceId.value.isEmpty()) {
                                     val deviceCaption = SyncManager.generateDeviceCaption(context)

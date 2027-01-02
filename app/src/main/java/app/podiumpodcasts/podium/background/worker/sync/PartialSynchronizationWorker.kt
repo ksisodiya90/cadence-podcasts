@@ -12,9 +12,11 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.podiumpodcasts.podium.SettingsRepository
+import app.podiumpodcasts.podium.api.db.model.ProblemKind
 import app.podiumpodcasts.podium.api.db.model.SyncActionType
 import app.podiumpodcasts.podium.api.sync.model.episodeactions.EpisodeAction
 import app.podiumpodcasts.podium.api.sync.model.result.SyncResult
+import app.podiumpodcasts.podium.background.problemSolved
 import app.podiumpodcasts.podium.manager.DatabaseManager
 import app.podiumpodcasts.podium.manager.PodcastManager
 import app.podiumpodcasts.podium.manager.SyncManager
@@ -37,6 +39,7 @@ class PartialSynchronizationWorker(
         val isEnabled = settingsRepository.sync.enable.first()
         if(!isEnabled) {
             Log.d("PartialSynchronizationWorker", "Sync is disabled. Returning.")
+            db.problemSolved(ProblemKind.SYNC, "")
             return Result.success()
         }
 
@@ -131,6 +134,7 @@ class PartialSynchronizationWorker(
             subscriptionsResult.result.remove.forEach { origin ->
                 db.podcastSubscriptions()
                     .unsubscribe(origin)
+                db.problemSolved(ProblemKind.FEED, origin)
 
                 Log.d("PartialSynchronizationWorker", "Unsubscribed $origin due to remote change.")
             }
@@ -175,6 +179,7 @@ class PartialSynchronizationWorker(
             settingsRepository.sync.setTimestampEpisodeActions(episodeActionsResult.result.timestamp)
 
             Log.d("PartialSynchronizationWorker", "Finished partial sync.")
+            db.problemSolved(ProblemKind.SYNC, "")
             Result.success()
         } catch(e: SyncResult.Unauthenticated) {
             e.printStackTrace()
@@ -183,9 +188,9 @@ class PartialSynchronizationWorker(
                 val response = client.auth.relogin()
                 if(response is SyncResult.Success) {
                     settingsRepository.sync.setAuth(response.result.cookie)
-                    if (runAttemptCount < 3) Result.retry() else Result.failure()
+                    if (runAttemptCount < 3) Result.retry() else failedSync(applicationContext, db, e)
                 } else {
-                    Result.failure()
+                    failedSync(applicationContext, db, e)
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -193,7 +198,7 @@ class PartialSynchronizationWorker(
                 Log.e("PartialSynchronizationWorker", "Error while trying to reauthenticate:")
 
                 e.printStackTrace()
-                Result.failure()
+                failedSync(applicationContext, db, e)
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
@@ -201,18 +206,20 @@ class PartialSynchronizationWorker(
             Log.e("PartialSynchronizationWorker", "Error while trying to run partial sync:")
 
             e.printStackTrace()
-            Result.failure()
+            failedSync(applicationContext, db, e)
         }
     }
 
     companion object {
+        const val UNIQUE_WORK_NAME = "PartialSynchronizationWorker"
+
         fun enqueue(
             context: Context,
             debounceSeconds: Long = 0L
         ) {
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    uniqueWorkName = "PartialSynchronizationWorker",
+                    uniqueWorkName = UNIQUE_WORK_NAME,
                     existingWorkPolicy = when(debounceSeconds) {
                         0L -> ExistingWorkPolicy.KEEP
                         else -> ExistingWorkPolicy.REPLACE

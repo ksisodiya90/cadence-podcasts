@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcripts_empty_title">Henüz transkript yok</string>
+    <string name="transcripts_empty_text">Bir bölümü aç ve bu telefonda metne dönüştürmek için “Transcribe Locally” seçeneğine dokun. Ardından burada görünür.</string>
+    <string name="transcripts_search_hint">Tüm transkriptlerde ara</string>
+    <string name="transcripts_search_clear">Aramayı temizle</string>
+    <string name="transcripts_none_title">Hiçbir şey bulunamadı</string>
+    <string name="transcripts_none_text">“%1$s” hiçbir transkriptinde geçmiyor. Daha az ya da farklı kelimeler dene.</string>
+    <string name="transcripts_capped">Buraya sığandan daha fazla eşleşme var. Aramayı daraltmak için bir kelime daha ekle.</string>
+    <string name="transcripts_delete_name">Transkript: %1$s</string>
+    <string name="transcripts_delete_text">Bölümün kendisi kalır. Transkripti yeniden oluşturabilirsin, ama bu biraz sürer.</string>
+    <plurals name="transcripts_more">
+        <item quantity="one">Bu bölümde %1$d eşleşme daha</item>
+        <item quantity="other">Bu bölümde %1$d eşleşme daha</item>
+    </plurals>
+</resources>

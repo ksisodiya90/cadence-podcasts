@@ -29,9 +29,12 @@ import app.podiumpodcasts.podium.ui.route.importing.OpmlImportingRoute
 import app.podiumpodcasts.podium.ui.route.library.LibraryRoute
 import app.podiumpodcasts.podium.ui.route.licenses.LicensesRoute
 import app.podiumpodcasts.podium.ui.route.list.ListRoute
+import app.podiumpodcasts.podium.ui.route.listening.ListeningRoute
 import app.podiumpodcasts.podium.ui.route.moments.MomentsRoute
+import app.podiumpodcasts.podium.ui.route.problems.ProblemsRoute
 import app.podiumpodcasts.podium.ui.route.restore.RestoreRoute
 import app.podiumpodcasts.podium.ui.route.settings.SettingsRoute
+import app.podiumpodcasts.podium.ui.route.transcripts.TranscriptsRoute
 import kotlinx.serialization.Serializable
 
 // Routes
@@ -55,6 +58,12 @@ data object Library : PodiumNavKey()
 data object History : PodiumNavKey(showNavBar = false)
 @Serializable
 data object Moments : PodiumNavKey(showNavBar = false)
+@Serializable
+data object Transcripts : PodiumNavKey(showNavBar = false)
+@Serializable
+data object Listening : PodiumNavKey(showNavBar = false)
+@Serializable
+data object Problems : PodiumNavKey(showNavBar = false)
 @Serializable
 data object Downloads : PodiumNavKey(showNavBar = false)
 @Serializable
@@ -147,6 +156,9 @@ fun Navigation(
                         onClickDownloads = { backStack.add(Downloads) },
                         onClickHistory = { backStack.add(History) },
                         onClickMoments = { backStack.add(Moments) },
+                        onClickTranscripts = { backStack.add(Transcripts) },
+                        onClickListening = { backStack.add(Listening) },
+                        onClickProblems = { backStack.add(Problems) },
                         onClickContinuePlaying = { backStack.add(ContinuePlaying) },
                         onClickNewEpisodes = { backStack.add(NewEpisodes) },
 
@@ -169,6 +181,29 @@ fun Navigation(
 
                 is Moments -> NavEntry(key) {
                     MomentsRoute {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                is Transcripts -> NavEntry(key) {
+                    TranscriptsRoute {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                is Listening -> NavEntry(key) {
+                    ListeningRoute(
+                        onClickPodcast = onClickPodcast
+                    ) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                is Problems -> NavEntry(key) {
+                    ProblemsRoute(
+                        onClickPodcast = onClickPodcast,
+                        onClickEpisode = onClickEpisode
+                    ) {
                         backStack.removeLastOrNull()
                     }
                 }
@@ -237,6 +272,10 @@ fun Navigation(
                     SettingsRoute(
                         onLicenses = {
                             backStack.add(Licenses)
+                        },
+                        onProblems = {
+                            onClosePane()
+                            backStack.add(Problems)
                         },
                         onPane = {
                             onOpenPane(

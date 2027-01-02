@@ -4,6 +4,8 @@ import android.content.Context
 import app.podiumpodcasts.podium.SettingsRepository
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
+import app.podiumpodcasts.podium.api.db.model.ProblemKind
+import app.podiumpodcasts.podium.background.problemSolved
 import app.podiumpodcasts.podium.background.worker.PodcastEpisodeDownloadWorker
 import java.io.File
 import androidx.work.WorkManager
@@ -78,6 +80,8 @@ class DownloadManager {
 
             db.podcastEpisodeDownloads()
                 .delete(episode.id)
+
+            db.problemSolved(ProblemKind.DOWNLOAD, episode.id)
         }
 
         fun getDownloadsDirectory(context: Context): File {

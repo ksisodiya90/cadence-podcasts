@@ -19,6 +19,8 @@ import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDebugKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDebugPane
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDownloadsAndStorageKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDownloadsAndStoragePane
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsNotificationsKey
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsNotificationsPane
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackPane
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlayerKey
@@ -89,6 +91,14 @@ fun SettingsPane(
 
         is SettingsPlaybackKey -> {
             SettingsPlaybackPane(
+                navigationIcon = {
+                    NavigationIcon()
+                }
+            )
+        }
+
+        is SettingsNotificationsKey -> {
+            SettingsNotificationsPane(
                 navigationIcon = {
                     NavigationIcon()
                 }
