@@ -42,6 +42,7 @@ open class PodiumNavKey(
 
 @Serializable
 data object Home : PodiumNavKey()
+// Kept so navigation state saved by versions with a Search tab still restores; opens Discover.
 @Serializable
 data object Search : PodiumNavKey()
 @Serializable
@@ -91,7 +92,6 @@ fun Navigation(
 
     discoverInitialSource: DiscoverSource? = null,
     discoverInitialSubFilter: P20SubFilter? = null,
-    searchFocusTrigger: Int = 0,
 
     onClickPodcast: (origin: String) -> Unit,
     onClickEpisode: (episode: PodcastEpisodeModel) -> Unit
@@ -131,14 +131,7 @@ fun Navigation(
                     )
                 }
 
-                is Search -> NavEntry(key) {
-                    app.podiumpodcasts.podium.ui.route.search.SearchRoute(
-                        focusTrigger = searchFocusTrigger,
-                        onClickPodcast = { podcast -> onClickPodcast(podcast) }
-                    )
-                }
-
-                is Discover -> NavEntry(key) {
+                is Search, is Discover -> NavEntry(key) {
                     DiscoverRoute(
                         initialSource = discoverInitialSource,
                         initialSubFilter = discoverInitialSubFilter,
