@@ -94,17 +94,20 @@ import kotlinx.serialization.Serializable
 @Parcelize
 open class DetailPaneKey : Parcelable {
     @Serializable
+    @Parcelize
     open class PodcastKey(
         val origin: String
     ) : DetailPaneKey()
 
     @Serializable
+    @Parcelize
     class PodcastEpisodeKey(
         val episodeOrigin: String,
         val episodeId: String
     ) : PodcastKey(episodeOrigin)
 
     @Serializable
+    @Parcelize
     class EpisodeKey(
         val episodeOrigin: String,
         val episodeId: String
