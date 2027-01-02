@@ -225,6 +225,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {
+        if (controllerInfo.uid != android.os.Process.myUid() && !controllerInfo.isTrusted) return null
         return mediaSession
     }
 

@@ -25,7 +25,8 @@ class NextcloudGpodderClient(
 ) : SyncClient {
 
     val httpClient = HttpClient {
-        followRedirects = true
+        // Never forward sync credentials to a redirected endpoint.
+        followRedirects = false
 
         install(DefaultRequest) {
             val appVersion = BuildConfig.VERSION_CODE

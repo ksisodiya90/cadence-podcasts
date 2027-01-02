@@ -5,7 +5,6 @@ import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeDownloadState
 import app.podiumpodcasts.podium.api.download.HttpDownloadClient
 import app.podiumpodcasts.podium.api.download.HttpDownloadClientResult
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
@@ -51,15 +50,11 @@ class PodcastEpisodeDownloadWork(
                         db.podcastEpisodeDownloads().registerDownload(episodeId, file.absolutePath)
                         true
                     }
-                    is HttpDownloadClientResult.Failure -> {
-                        db.podcastEpisodeDownloads().setState(episodeId, PodcastEpisodeDownloadState.NOT_DOWNLOADED.value)
-                        false
-                    }
+                    is HttpDownloadClientResult.Failure -> throw result.e
                 }
-            } catch (e: CancellationException) {
-                withContext(NonCancellable) {
-                    // Preserve cancellation semantics while allowing a future retry.
-                    db.podcastEpisodeDownloads().setState(episodeId, PodcastEpisodeDownloadState.NOT_DOWNLOADED.value)
+            } catch (e: Exception) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    db.podcastEpisodeDownloads().resetInterrupted(episodeId)
                 }
                 throw e
             }

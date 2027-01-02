@@ -43,7 +43,7 @@ class HttpDownloadClient(
                 header(HttpHeaders.AcceptEncoding, "identity")
             }.execute { response ->
                 if (response.status != HttpStatusCode.OK) {
-                    throw IOException("Download failed (HTTP ${response.status.value})")
+                    throw DownloadStatusException(response.status.value)
                 }
                 val type = response.headers[HttpHeaders.ContentType].orEmpty().substringBefore(';').trim().lowercase()
                 if (type == "text/html" || type == "application/json") {
@@ -73,7 +73,7 @@ class HttpDownloadClient(
                     }
                 }
                 if (received == 0L || (expectedSize != null && received != expectedSize)) {
-                    throw IOException("Empty or incomplete audio download")
+                    throw java.io.EOFException("Empty or incomplete audio download")
                 }
             }
             currentCoroutineContext().ensureActive()

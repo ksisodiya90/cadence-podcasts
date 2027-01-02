@@ -40,6 +40,9 @@ interface PodcastEpisodeDownloadDao {
     @Query("INSERT OR IGNORE INTO podcastEpisodeDownload (episodeId,state,progress,size,timestamp) VALUES (:episodeId,0,0,0,0)")
     suspend fun add(episodeId: String)
 
+    @Query("UPDATE podcastEpisodeDownload SET state=0, progress=0, size=0 WHERE episodeId=:episodeId AND state=1")
+    suspend fun resetInterrupted(episodeId: String): Int
+
     @Query("UPDATE podcastEpisodeDownload SET state=:stateValue WHERE episodeId=:episodeId")
     suspend fun setState(episodeId: String, stateValue: Int)
 

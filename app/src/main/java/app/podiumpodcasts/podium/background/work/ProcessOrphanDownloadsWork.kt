@@ -38,6 +38,12 @@ class ProcessOrphanDownloadsWork(
         }
 
         val downloadsDir = DownloadManager.getDownloadsDirectory(context)
+        // A killed process cannot run the HTTP client's finally block.
+        val staleBefore = System.currentTimeMillis() - java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+        downloadsDir.walkTopDown()
+            .filter { it.isFile && it.name.startsWith(".download-") && it.name.endsWith(".part") }
+            .filter { it.lastModified() in 1L until staleBefore }
+            .forEach { it.delete() }
         downloadsDir.walkTopDown()
             .filter { it.isFile && !it.name.startsWith(".") }
             .filter { it.canonicalPath !in existingFilePaths }

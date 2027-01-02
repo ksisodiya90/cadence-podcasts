@@ -6,20 +6,17 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.OutOfQuotaPolicy
-import androidx.work.WorkInfo
+import androidx.work.BackoffPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.impl.WorkManagerImpl
+import java.util.concurrent.TimeUnit
 import androidx.work.workDataOf
 import app.podiumpodcasts.podium.SettingsRepository
 import app.podiumpodcasts.podium.background.work.PodcastEpisodeDownloadWork
 import app.podiumpodcasts.podium.manager.DatabaseManager
-import app.podiumpodcasts.podium.ui.route.settings.SettingsRoute
+import app.podiumpodcasts.podium.api.download.shouldRetryDownload
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 
 const val KEY_EPISODE_ID = "KEY_EPISODE_ID"
 
@@ -36,7 +33,7 @@ class PodcastEpisodeDownloadWorker(
     override suspend fun doWork(): Result {
         return try {
             val episodeId = inputData.getString(KEY_EPISODE_ID)
-                ?: throw NullPointerException()
+                ?: return Result.failure()
 
             val worker = PodcastEpisodeDownloadWork(applicationContext, db)
             val result = worker.doWork(episodeId)
@@ -49,8 +46,7 @@ class PodcastEpisodeDownloadWorker(
         } catch (e: CancellationException) {
             throw e
         } catch(e: Exception) {
-            e.printStackTrace()
-            Result.failure()
+            if (e.shouldRetryDownload(runAttemptCount)) Result.retry() else Result.failure()
         }
     }
 
@@ -63,7 +59,8 @@ class PodcastEpisodeDownloadWorker(
             context: Context,
             episodeId: String,
             settingsRepository: SettingsRepository = SettingsRepository(context),
-            auto: Boolean = false
+            auto: Boolean = false,
+            replace: Boolean = false
         ) {
             val downloadMetered = settingsRepository.behavior.downloadMetered.first()
             val downloadInRoaming = settingsRepository.behavior.downloadInRoaming.first()
@@ -84,7 +81,12 @@ class PodcastEpisodeDownloadWorker(
 
             val downloadRequest = OneTimeWorkRequestBuilder<PodcastEpisodeDownloadWorker>()
                 .setInputData(podcastData)
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .apply {
+                    if (android.os.Build.VERSION.SDK_INT >= 31) {
+                        setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                    }
+                }
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(
@@ -100,7 +102,7 @@ class PodcastEpisodeDownloadWorker(
                 .getInstance(context)
                 .enqueueUniqueWork(
                     generateUniqueWorkName(episodeId),
-                    ExistingWorkPolicy.REPLACE,
+                    if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
                     downloadRequest
                 )
         }

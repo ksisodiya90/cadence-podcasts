@@ -52,6 +52,8 @@ class NightlyWorker(
             }
 
             Result.success()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch(e: Exception) {
             e.printStackTrace()
             Result.failure()

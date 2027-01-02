@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
+import app.podiumpodcasts.podium.api.download.shouldRetryDownload
 import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -242,7 +243,11 @@ class LocalTranscriptionWorker(
         } catch (ce: CancellationException) {
             LocalTranscriptStore.clearState(episodeId)
             throw ce
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
+            if (currentStage == "Downloading episode audio" && e.shouldRetryDownload(runAttemptCount)) {
+                LocalTranscriptStore.updateState(episodeId, LocalTranscriptionState.Queued)
+                return Result.retry()
+            }
             LocalTranscriptStore.updateState(
                 episodeId,
                 LocalTranscriptionState.Error(

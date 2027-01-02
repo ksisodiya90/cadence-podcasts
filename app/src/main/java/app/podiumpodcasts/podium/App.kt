@@ -10,6 +10,10 @@ import coil3.SingletonImageLoader
 import coil3.request.crossfade
 import coil3.util.DebugLogger
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import app.podiumpodcasts.podium.manager.DownloadManager
+import app.podiumpodcasts.podium.manager.DatabaseManager
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -19,7 +23,17 @@ class App : Application(), SingletonImageLoader.Factory {
 
         val settingsRepository = SettingsRepository(this)
 
-        MainScope().launch {
+        val scope = MainScope()
+        scope.launch(Dispatchers.IO) {
+            try {
+                DownloadManager.recoverInterrupted(this@App, DatabaseManager.build(this@App))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                android.util.Log.w("App", "Download recovery failed", error)
+            }
+        }
+        scope.launch {
             if(settingsRepository.sync.enable.first()) {
                 PartialSynchronizationWorker.schedule(
                     context = this@App
