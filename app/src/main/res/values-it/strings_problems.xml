@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="problems_empty_title">Nessun problema</string>
+    <string name="problems_empty_text">I tuoi podcast, i download e la sincronizzazione funzionano. Se qualcosa non va, lo vedrai qui.</string>
+    <string name="problems_heading_feeds">Podcast che non si aggiornano</string>
+    <string name="problems_heading_downloads">Download non riusciti</string>
+    <string name="problems_sync_title">Sincronizzazione non completata</string>
+    <string name="problems_retry_all">Riprova tutto</string>
+    <string name="problems_retrying">Nuovo tentativo…</string>
+    <string name="problems_dismiss">Ignora</string>
+    <string name="problems_still_failing">Ancora non funziona</string>
+    <string name="problems_offline">Nessuna connessione a internet</string>
+    <string name="problems_reason_not_found_feed">Questo podcast non è più al suo indirizzo. Potrebbe essersi spostato o essere terminato.</string>
+    <string name="problems_reason_not_found_download">Il file audio non c\'è più. L\'editore potrebbe averlo spostato o rimosso.</string>
+    <string name="problems_reason_not_found_sync">Il servizio di sincronizzazione non è stato trovato. Controlla l\'indirizzo nelle impostazioni.</string>
+    <string name="problems_reason_refused">Il server ha negato l\'accesso. Potrebbe servire un abbonamento o un nuovo link dell\'editore.</string>
+    <string name="problems_reason_sign_in">Il tuo accesso è stato rifiutato. Accedi di nuovo nelle impostazioni, in Sincronizzazione.</string>
+    <string name="problems_reason_timeout">Il server ha impiegato troppo tempo a rispondere.</string>
+    <string name="problems_reason_server">Il server ha un problema o è sovraccarico. Spesso più tardi torna a funzionare.</string>
+    <string name="problems_reason_space">Non c\'è abbastanza spazio sul telefono. Libera un po\' di spazio e riprova.</string>
+    <string name="problems_reason_not_audio">Il link non porta a un file audio.</string>
+    <string name="problems_reason_not_a_feed">Il feed è danneggiato o non è un feed di podcast.</string>
+    <string name="problems_reason_unreachable">Il server non è raggiungibile o la connessione si è interrotta.</string>
+    <string name="problems_reason_unknown">Qualcosa è andato storto. Riprova più tardi.</string>
+    <string name="problems_refresh_failed">Impossibile aggiornare questo podcast</string>
+</resources>

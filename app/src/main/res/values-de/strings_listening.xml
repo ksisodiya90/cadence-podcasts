@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="listening_empty_title">Noch nichts gezählt</string>
+    <string name="listening_empty_text">Ab jetzt wird gezählt. Spiel eine Folge ab, dann erscheint deine Hörzeit hier.</string>
+    <string name="listening_private">Nur auf diesem Handy und in seinen Backups gespeichert.</string>
+    <string name="listening_previous_week">Vorherige Woche</string>
+    <string name="listening_next_week">Nächste Woche</string>
+    <string name="listening_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="listening_minutes">%1$d Min.</string>
+    <string name="listening_week_before">In der Woche davor: %1$s</string>
+    <string name="listening_more">%1$s mehr als in der Woche davor</string>
+    <string name="listening_less">%1$s weniger als in der Woche davor</string>
+    <string name="listening_top_shows">Meistgehörte Podcasts</string>
+    <string name="listening_chart">Hörzeit pro Tag. %1$s</string>
+</resources>

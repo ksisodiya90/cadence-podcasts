@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_all_shows">All shows</string>
+    <string name="notifications_all_shows_description">Get an alert for new episodes of every show</string>
+    <string name="notifications_app_blocked_title">Notifications are blocked</string>
+    <string name="notifications_app_blocked_text">Android is not letting Cadence send notifications, so new episode alerts can\'t reach you.</string>
+    <string name="notifications_channel_blocked_title">New episode alerts are blocked</string>
+    <string name="notifications_channel_blocked_text">This type of notification is turned off in Android settings, so new episode alerts can\'t reach you.</string>
+    <string name="notifications_open_settings">Open settings</string>
+    <string name="notifications_empty_title">No shows yet</string>
+    <string name="notifications_empty_text">Subscribe to a show, then choose here whether you want alerts for its new episodes.</string>
+</resources>

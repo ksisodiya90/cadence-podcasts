@@ -289,6 +289,9 @@
     <string name="playback_error_episode">Bu bölüm oynatılamadı. Artık mevcut olmayabilir.</string>
     <string name="route_import_some_failed">Bazı podcast’ler eklenemedi</string>
     <string name="route_import_some_failed_text">Diğerleri içe aktarıldı. Bu akışlar yüklenemedi:</string>
+    <string name="route_transcripts">Transkriptler</string>
+    <string name="route_listening">Dinleme süren</string>
+    <string name="route_problems">Sorunlar</string>
     <string name="route_moments">Anlar</string>
     <string name="route_moments_empty_title">Henüz an yok</string>
     <string name="route_moments_empty_text">Bir satırı burada saklamak için transkriptte yanındaki ya da oynatıcıdaki yer imine dokun.</string>

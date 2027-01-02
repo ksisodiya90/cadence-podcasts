@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcripts_empty_title">Aucune transcription</string>
+    <string name="transcripts_empty_text">Ouvrez un épisode et touchez « Transcribe Locally » pour le convertir en texte sur ce téléphone. Il apparaîtra ensuite ici.</string>
+    <string name="transcripts_search_hint">Chercher dans les transcriptions</string>
+    <string name="transcripts_search_clear">Effacer la recherche</string>
+    <string name="transcripts_none_title">Aucun résultat</string>
+    <string name="transcripts_none_text">« %1$s » n’apparaît dans aucune de vos transcriptions. Essayez avec moins de mots ou d’autres mots.</string>
+    <string name="transcripts_capped">Il y a plus de résultats que la page ne peut en afficher. Ajoutez un mot pour affiner la recherche.</string>
+    <string name="transcripts_delete_name">Transcription : %1$s</string>
+    <string name="transcripts_delete_text">L’épisode lui-même est conservé. Vous pourrez refaire la transcription, mais cela prend du temps.</string>
+    <plurals name="transcripts_more">
+        <item quantity="one">%1$d autre résultat dans cet épisode</item>
+        <item quantity="other">%1$d autres résultats dans cet épisode</item>
+    </plurals>
+</resources>

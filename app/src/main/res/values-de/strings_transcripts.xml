@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcripts_empty_title">Noch keine Transkripte</string>
+    <string name="transcripts_empty_text">Öffne eine Folge und tippe auf „Transcribe Locally“, um sie auf diesem Gerät in Text umzuwandeln. Danach erscheint sie hier.</string>
+    <string name="transcripts_search_hint">Alle Transkripte durchsuchen</string>
+    <string name="transcripts_search_clear">Suche löschen</string>
+    <string name="transcripts_none_title">Nichts gefunden</string>
+    <string name="transcripts_none_text">„%1$s“ kommt in keinem deiner Transkripte vor. Versuche es mit weniger oder anderen Wörtern.</string>
+    <string name="transcripts_capped">Es gibt mehr Treffer, als hier Platz haben. Füge ein weiteres Wort hinzu, um die Suche einzugrenzen.</string>
+    <string name="transcripts_delete_name">Transkript: %1$s</string>
+    <string name="transcripts_delete_text">Die Folge selbst bleibt erhalten. Du kannst das Transkript erneut erstellen, aber das dauert eine Weile.</string>
+    <plurals name="transcripts_more">
+        <item quantity="one">%1$d weiterer Treffer in dieser Folge</item>
+        <item quantity="other">%1$d weitere Treffer in dieser Folge</item>
+    </plurals>
+</resources>

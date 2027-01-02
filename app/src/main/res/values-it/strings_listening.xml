@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="listening_empty_title">Ancora niente da mostrare</string>
+    <string name="listening_empty_text">Il conteggio inizia ora. Riproduci un episodio e il tuo tempo di ascolto apparirà qui.</string>
+    <string name="listening_private">Salvato solo su questo telefono e nei suoi backup.</string>
+    <string name="listening_previous_week">Settimana precedente</string>
+    <string name="listening_next_week">Settimana successiva</string>
+    <string name="listening_hours_minutes">%1$d h %2$d min</string>
+    <string name="listening_minutes">%1$d min</string>
+    <string name="listening_week_before">La settimana precedente: %1$s</string>
+    <string name="listening_more">%1$s in più rispetto alla settimana precedente</string>
+    <string name="listening_less">%1$s in meno rispetto alla settimana precedente</string>
+    <string name="listening_top_shows">Podcast più ascoltati</string>
+    <string name="listening_chart">Tempo di ascolto al giorno. %1$s</string>
+</resources>

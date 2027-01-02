@@ -18,6 +18,8 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Subtitles
@@ -70,6 +72,7 @@ import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsBackgroundActivi
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDatabaseKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDebugKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDownloadsAndStorageKey
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsNotificationsKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlayerKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPrivacyKey
@@ -82,6 +85,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsRoute(
     onLicenses: () -> Unit,
+    onProblems: () -> Unit,
     onPane: (key: SettingsPaneKey) -> Unit,
     onBack: () -> Unit
 ) {
@@ -221,8 +225,22 @@ fun SettingsRoute(
                     description = "Auto-downloads, Wi-Fi rules & storage",
                     trailingContent = { TrailingChevron() },
                     index = 0,
-                    count = 4,
+                    count = 6,
                     onClick = { onPane(SettingsDownloadsAndStorageKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(Icons.Rounded.Notifications, contentDescription = null)
+                    },
+                    label = "Notifications",
+                    description = "New episode alerts for each show",
+                    trailingContent = { TrailingChevron() },
+                    index = 1,
+                    count = 6,
+                    onClick = { onPane(SettingsNotificationsKey()) }
                 )
             }
 
@@ -237,8 +255,8 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_background_activity),
                     description = "Background feed refresh schedule",
                     trailingContent = { TrailingChevron() },
-                    index = 1,
-                    count = 4,
+                    index = 2,
+                    count = 6,
                     onClick = { onPane(SettingsBackgroundActivityKey()) }
                 )
             }
@@ -254,8 +272,8 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_database_and_backup),
                     description = "OPML import/export & local backups",
                     trailingContent = { TrailingChevron() },
-                    index = 2,
-                    count = 4,
+                    index = 3,
+                    count = 6,
                     onClick = { onPane(SettingsDatabaseKey()) }
                 )
             }
@@ -277,9 +295,23 @@ fun SettingsRoute(
                             TrailingChevron()
                         }
                     },
-                    index = 3,
-                    count = 4,
+                    index = 4,
+                    count = 6,
                     onClick = { onPane(SettingsSynchronizationKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(Icons.Rounded.ErrorOutline, contentDescription = null)
+                    },
+                    label = stringResource(R.string.route_problems),
+                    description = "Feeds, downloads & sync that failed",
+                    trailingContent = { TrailingChevron() },
+                    index = 5,
+                    count = 6,
+                    onClick = { onProblems() }
                 )
             }
 

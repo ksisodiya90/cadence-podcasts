@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="problems_empty_title">Sorun yok</string>
+    <string name="problems_empty_text">Podcast\'lerin, indirmelerin ve senkronizasyon çalışıyor. Bir şey başarısız olursa burada göreceksin.</string>
+    <string name="problems_heading_feeds">Güncellenemeyen podcast\'ler</string>
+    <string name="problems_heading_downloads">Başarısız indirmeler</string>
+    <string name="problems_sync_title">Senkronizasyon tamamlanmadı</string>
+    <string name="problems_retry_all">Tümünü tekrar dene</string>
+    <string name="problems_retrying">Tekrar deneniyor…</string>
+    <string name="problems_dismiss">Kapat</string>
+    <string name="problems_still_failing">Hâlâ çalışmıyor</string>
+    <string name="problems_offline">İnternet bağlantısı yok</string>
+    <string name="problems_reason_not_found_feed">Bu podcast artık adresinde değil. Taşınmış veya sona ermiş olabilir.</string>
+    <string name="problems_reason_not_found_download">Ses dosyası artık yok. Yayıncı taşımış veya kaldırmış olabilir.</string>
+    <string name="problems_reason_not_found_sync">Senkronizasyon hizmeti bulunamadı. Adresini Ayarlar\'da kontrol et.</string>
+    <string name="problems_reason_refused">Sunucu erişimi reddetti. Abonelik veya yayıncıdan yeni bir bağlantı gerekebilir.</string>
+    <string name="problems_reason_sign_in">Girişin reddedildi. Ayarlar\'daki Senkronizasyon bölümünden tekrar giriş yap.</string>
+    <string name="problems_reason_timeout">Sunucunun yanıt vermesi çok uzun sürdü.</string>
+    <string name="problems_reason_server">Sunucuda bir sorun var veya sunucu çok yoğun. Genellikle daha sonra yeniden çalışır.</string>
+    <string name="problems_reason_space">Telefonunda yeterli alan yok. Biraz yer aç ve tekrar dene.</string>
+    <string name="problems_reason_not_audio">Bağlantı bir ses dosyasına gitmiyor.</string>
+    <string name="problems_reason_not_a_feed">Akış bozuk veya bir podcast akışı değil.</string>
+    <string name="problems_reason_unreachable">Sunucuya ulaşılamadı veya bağlantı koptu.</string>
+    <string name="problems_reason_unknown">Bir şeyler ters gitti. Daha sonra tekrar dene.</string>
+    <string name="problems_refresh_failed">Bu podcast yenilenemedi</string>
+</resources>

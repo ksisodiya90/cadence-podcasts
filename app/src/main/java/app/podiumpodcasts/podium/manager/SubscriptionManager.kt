@@ -1,6 +1,8 @@
 package app.podiumpodcasts.podium.manager
 
 import app.podiumpodcasts.podium.api.db.AppDatabase
+import app.podiumpodcasts.podium.api.db.model.ProblemKind
+import app.podiumpodcasts.podium.background.problemSolved
 
 class SubscriptionManager(
     val db: AppDatabase
@@ -20,6 +22,8 @@ class SubscriptionManager(
 
         db.syncActions()
             .addUnsubscribe(origin)
+
+        db.problemSolved(ProblemKind.FEED, origin)
     }
 
 }

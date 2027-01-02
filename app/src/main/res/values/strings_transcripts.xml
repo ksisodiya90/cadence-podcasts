@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcripts_empty_title">No transcripts yet</string>
+    <string name="transcripts_empty_text">Open an episode and tap “Transcribe Locally” to turn it into text on this phone. It will then show up here.</string>
+    <string name="transcripts_search_hint">Search all transcripts</string>
+    <string name="transcripts_search_clear">Clear search</string>
+    <string name="transcripts_none_title">Nothing found</string>
+    <string name="transcripts_none_text">“%1$s” isn’t in any of your transcripts. Try fewer or different words.</string>
+    <string name="transcripts_capped">There are more matches than fit here. Add another word to narrow the search.</string>
+    <string name="transcripts_delete_name">Transcript: %1$s</string>
+    <string name="transcripts_delete_text">The episode itself stays. You can make the transcript again, but that takes a while.</string>
+    <plurals name="transcripts_more">
+        <item quantity="one">%1$d more match in this episode</item>
+        <item quantity="other">%1$d more matches in this episode</item>
+    </plurals>
+</resources>

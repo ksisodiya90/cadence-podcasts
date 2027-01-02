@@ -12,6 +12,8 @@ import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 import androidx.work.workDataOf
 import app.podiumpodcasts.podium.SettingsRepository
+import app.podiumpodcasts.podium.api.db.model.ProblemKind
+import app.podiumpodcasts.podium.background.reportProblem
 import app.podiumpodcasts.podium.background.work.PodcastEpisodeDownloadWork
 import app.podiumpodcasts.podium.manager.DatabaseManager
 import app.podiumpodcasts.podium.api.download.shouldRetryDownload
@@ -31,10 +33,10 @@ class PodcastEpisodeDownloadWorker(
     }
 
     override suspend fun doWork(): Result {
-        return try {
-            val episodeId = inputData.getString(KEY_EPISODE_ID)
-                ?: return Result.failure()
+        val episodeId = inputData.getString(KEY_EPISODE_ID)
+            ?: return Result.failure()
 
+        return try {
             val worker = PodcastEpisodeDownloadWork(applicationContext, db)
             val result = worker.doWork(episodeId)
 
@@ -46,8 +48,22 @@ class PodcastEpisodeDownloadWorker(
         } catch (e: CancellationException) {
             throw e
         } catch(e: Exception) {
-            if (e.shouldRetryDownload(runAttemptCount)) Result.retry() else Result.failure()
+            if (e.shouldRetryDownload(runAttemptCount)) Result.retry() else {
+                reportFailure(episodeId, e)
+                Result.failure()
+            }
         }
+    }
+
+    private suspend fun reportFailure(episodeId: String, error: Exception) {
+        val episode = try {
+            db.podcastEpisodes().getQueueEpisodes(listOf(episodeId)).firstOrNull()?.episode
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            null
+        } ?: return
+        db.reportProblem(ProblemKind.DOWNLOAD, episodeId, episode.title, error)
     }
 
     companion object {

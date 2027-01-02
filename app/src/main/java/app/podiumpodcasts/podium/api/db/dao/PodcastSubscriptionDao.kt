@@ -3,12 +3,17 @@ package app.podiumpodcasts.podium.api.db.dao
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import app.podiumpodcasts.podium.api.db.model.PodcastSubscriptionBundle
 import app.podiumpodcasts.podium.api.db.model.PodcastSubscriptionModel
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PodcastSubscriptionDao {
+    @Transaction
+    @Query("SELECT * FROM podcastSubscription")
+    fun all(): Flow<List<PodcastSubscriptionBundle>>
+
     @Query("SELECT * FROM podcastSubscription ORDER BY newEpisodes DESC")
     fun allByNewEpisodes(): PagingSource<Int, PodcastSubscriptionBundle>
 
@@ -55,6 +60,9 @@ interface PodcastSubscriptionDao {
 
     @Query("UPDATE podcastSubscription SET enableNotifications = 0 WHERE origin=:origin")
     suspend fun disableNotifications(origin: String)
+
+    @Query("UPDATE podcastSubscription SET enableNotifications = :enable")
+    suspend fun setNotificationsForAll(enable: Boolean)
 
     @Query("UPDATE podcastSubscription SET enableAutoDownload = 1 WHERE origin=:origin")
     suspend fun enableAutoDownload(origin: String)

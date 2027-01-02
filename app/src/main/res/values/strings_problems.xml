@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="problems_empty_title">No problems</string>
+    <string name="problems_empty_text">Your shows, downloads and sync are working. If something fails, you will see it here.</string>
+    <string name="problems_heading_feeds">Shows that can\'t update</string>
+    <string name="problems_heading_downloads">Downloads that failed</string>
+    <string name="problems_sync_title">Sync did not finish</string>
+    <string name="problems_retry_all">Try all again</string>
+    <string name="problems_retrying">Trying again…</string>
+    <string name="problems_dismiss">Dismiss</string>
+    <string name="problems_still_failing">Still not working</string>
+    <string name="problems_offline">No internet connection</string>
+    <string name="problems_reason_not_found_feed">This show is no longer at its address. It may have moved or ended.</string>
+    <string name="problems_reason_not_found_download">The audio file is gone. The publisher may have moved or removed it.</string>
+    <string name="problems_reason_not_found_sync">The sync service was not found. Check its address in Settings.</string>
+    <string name="problems_reason_refused">The server refused access. This may need a subscription or a new link from the publisher.</string>
+    <string name="problems_reason_sign_in">Your sign-in was refused. Log in again in Settings, under Synchronization.</string>
+    <string name="problems_reason_timeout">The server took too long to answer.</string>
+    <string name="problems_reason_server">The server has a problem or is too busy. It often works again later.</string>
+    <string name="problems_reason_space">There is not enough space on your phone. Free up some space and try again.</string>
+    <string name="problems_reason_not_audio">The link does not lead to an audio file.</string>
+    <string name="problems_reason_not_a_feed">The show\'s feed is damaged or is not a podcast feed.</string>
+    <string name="problems_reason_unreachable">The server could not be reached, or the connection broke off.</string>
+    <string name="problems_reason_unknown">Something went wrong. Try again in a while.</string>
+    <string name="problems_refresh_failed">This show could not be refreshed</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_all_shows">Tous les podcasts</string>
+    <string name="notifications_all_shows_description">Recevoir une alerte pour les nouveaux épisodes de tous les podcasts</string>
+    <string name="notifications_app_blocked_title">Les notifications sont bloquées</string>
+    <string name="notifications_app_blocked_text">Android empêche Cadence d\'envoyer des notifications. Vous ne recevrez donc pas d\'alerte pour les nouveaux épisodes.</string>
+    <string name="notifications_channel_blocked_title">Les alertes de nouveaux épisodes sont bloquées</string>
+    <string name="notifications_channel_blocked_text">Ce type de notification est désactivé dans les paramètres Android. Vous ne recevrez donc pas d\'alerte pour les nouveaux épisodes.</string>
+    <string name="notifications_open_settings">Ouvrir les paramètres</string>
+    <string name="notifications_empty_title">Aucun podcast</string>
+    <string name="notifications_empty_text">Abonnez-vous à un podcast, puis choisissez ici si vous voulez être alerté de ses nouveaux épisodes.</string>
+</resources>

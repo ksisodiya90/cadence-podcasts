@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="listening_empty_title">Nothing counted yet</string>
+    <string name="listening_empty_text">Counting starts now. Play an episode and your listening time appears here.</string>
+    <string name="listening_private">Stored only on this phone and in its backups.</string>
+    <string name="listening_previous_week">Previous week</string>
+    <string name="listening_next_week">Next week</string>
+    <string name="listening_hours_minutes">%1$d h %2$d min</string>
+    <string name="listening_minutes">%1$d min</string>
+    <string name="listening_week_before">The week before: %1$s</string>
+    <string name="listening_more">%1$s more than the week before</string>
+    <string name="listening_less">%1$s less than the week before</string>
+    <string name="listening_top_shows">Top shows</string>
+    <string name="listening_chart">Listening time per day. %1$s</string>
+</resources>

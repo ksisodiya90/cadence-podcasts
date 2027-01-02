@@ -42,6 +42,10 @@ class FetchPodcastClient(
                 header(HttpHeaders.IfModifiedSince, lastModified)
             }
 
+            // Some servers reject HEAD; only a real GET tells whether the feed works.
+            if(headRequest.status != HttpStatusCode.OK && headRequest.status != HttpStatusCode.NotModified)
+                return get(origin = origin, lastModified = lastModified, eTag = eTag)
+
             val newContentLength = headRequest.headers[HttpHeaders.ContentLength]
             if(contentLength == newContentLength)
                 if(newContentLength.length > 2) return FetchPodcastClientResult.Unchanged("content-length equal, $newContentLength")

@@ -3,6 +3,7 @@ package app.podiumpodcasts.podium.api.transcription
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.util.JsonReader
 import app.podiumpodcasts.podium.api.rss.EpisodeExtrasRepository
 import app.podiumpodcasts.podium.api.rss.PodcastChapter
 import app.podiumpodcasts.podium.api.rss.TranscriptCue
@@ -84,6 +85,12 @@ data class StoredLocalTranscript(
         PodcastChapter(startMs = it.startMs, title = it.title)
     }
 }
+
+/** A transcript file on the phone, without its text. */
+data class SavedTranscript(
+    val episodeId: String,
+    val createdAtMs: Long
+)
 
 /**
  * Manages:
@@ -187,6 +194,28 @@ object LocalTranscriptStore {
         EpisodeExtrasRepository.invalidateEpisodeCache(episodeId)
         _storeVersion.update { it + 1 }
         return deleted
+    }
+
+    /** Every transcript on the phone, newest first. Reads only the start of each file, not the text. */
+    fun savedTranscripts(context: Context): List<SavedTranscript> =
+        getTranscriptsDir(context).listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".json") }
+            .orEmpty()
+            .mapNotNull { file -> runCatching { readHeader(file) }.getOrNull() }
+            .sortedByDescending { it.createdAtMs }
+
+    private fun readHeader(file: File): SavedTranscript? = JsonReader(file.bufferedReader()).use { reader ->
+        var episodeId: String? = null
+        var createdAtMs: Long? = null
+        reader.beginObject()
+        while ((episodeId == null || createdAtMs == null) && reader.hasNext()) {
+            when (reader.nextName()) {
+                "episodeId" -> episodeId = reader.nextString()
+                "createdAtMs" -> createdAtMs = reader.nextLong()
+                else -> reader.skipValue()
+            }
+        }
+        episodeId?.let { SavedTranscript(it, createdAtMs ?: 0L) }
     }
 
     fun getSavedTranscriptStats(context: Context): Pair<Int, Long> {
