@@ -1,0 +1,6 @@
+BUILD SUCCESSFUL in 1m 58s
+BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 44s
+tests run 1
+tests run 1
+tests run 1
