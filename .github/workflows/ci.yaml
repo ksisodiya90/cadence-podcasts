@@ -37,7 +37,7 @@ jobs:
           adb install -g "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)"
           PASS=Before python3 -u .github/play.py
           adb uninstall com.cadence.podcasts.debug
-          git fetch --depth=1 origin cdec14b54e56f250ca1ce0f857a07a7063b71b5a
+          git fetch --depth=1 origin ea3730399b6641aab4d64e2f7b4008be8ab3fd87
           git restore --source=FETCH_HEAD -- app/src
           rm -f /tmp/podiumDB*
           rm -rf /tmp/media
