@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -405,27 +402,7 @@ fun Main(
                     )
                 }
 
-                // Soft bottom fade scrim behind FloatingPillNavBar so scrolled cards never ghost through
-                if (showFloatingNavPill) {
-                    val scrimBg = MaterialTheme.colorScheme.background
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(if (isPlayerDockVisible.value) 92.dp else 92.dp + navBarInsetBottom)
-                            .background(
-                                Brush.verticalGradient(
-                                    colorStops = arrayOf(
-                                        0.0f to Color.Transparent,
-                                        0.55f to scrimBg.copy(alpha = 0.84f),
-                                        1.0f to scrimBg
-                                    )
-                                )
-                            )
-                    )
-                }
-
-                // Floating Bouncy Capsule Nav Pill perched cleanly above the bottom fade scrim
+                // Floating Bouncy Capsule Nav Pill floating directly over the scrolling page
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
