@@ -238,4 +238,9 @@
     <string name="view_podcast_settings_subscription_enable_automatic_downloads_description">Los episodios nuevos serán descargados automáticamente</string>
     <string name="view_podcast_settings_subscription_enable_notifications">Habilitar notificaciones</string>
     <string name="view_podcast_settings_subscription_enable_notifications_description">Recibir notificaciones cuando se lancen nuevos episodios</string>
+    <string name="home_continue_episode">Continuar</string>
+    <string name="discover_recent_terms">Búsquedas recientes</string>
+    <string name="discover_clear_terms">Borrar</string>
+    <string name="discover_try_topic">Explora un tema</string>
+    <string name="discover_search_hint">Busca por título, creador o URL del canal RSS.</string>
 </resources>
