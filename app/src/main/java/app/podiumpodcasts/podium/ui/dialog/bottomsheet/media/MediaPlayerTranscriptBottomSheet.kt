@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +31,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -52,6 +56,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -68,13 +73,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -86,10 +96,15 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.podiumpodcasts.podium.R
+import app.podiumpodcasts.podium.api.rss.PodcastChapter
 import app.podiumpodcasts.podium.api.rss.TranscriptCue
 import app.podiumpodcasts.podium.api.transcription.LocalTranscriptStore
 import app.podiumpodcasts.podium.api.transcription.LocalTranscriptionState
 import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
+import app.podiumpodcasts.podium.ui.component.media.momentText
+import app.podiumpodcasts.podium.ui.component.media.rememberMomentSaver
+import app.podiumpodcasts.podium.ui.component.media.savedMomentStarts
 import app.podiumpodcasts.podium.ui.formatPlayerTime
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.theme.googleSansCode
@@ -126,27 +141,11 @@ fun MediaPlayerTranscriptBottomSheet(
     val context = LocalContext.current
     val vm = viewModel<MediaPlayerViewModel>()
     val uriHandler = LocalUriHandler.current
-    val scope = rememberCoroutineScope()
 
     var searchQuery by remember { mutableStateOf("") }
     var autoFollow by remember { mutableStateOf(true) }
     var showModelConsent by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
-    var activeMatchCursor by remember { mutableIntStateOf(0) }
-
-    val matchingIndices = remember(cues, searchQuery) {
-        val q = searchQuery.trim()
-        if (q.isEmpty()) emptyList()
-        else cues.indices.filter { idx ->
-            val cue = cues[idx]
-            cue.text.contains(q, ignoreCase = true) ||
-                (cue.speaker?.contains(q, ignoreCase = true) == true)
-        }
-    }
-
-    LaunchedEffect(searchQuery) {
-        activeMatchCursor = 0
-    }
 
     val listState = rememberLazyListState()
     val modelInstalled = remember(transcriptionState) {
@@ -320,84 +319,12 @@ fun MediaPlayerTranscriptBottomSheet(
             // Search bar with live match stepper (< / >) when transcript is loaded
             if (cues.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search transcript…") },
-                    singleLine = true,
-                    shape = CircleShape,
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(19.dp)) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                modifier = Modifier.padding(end = 6.dp)
-                            ) {
-                                Text(
-                                    text = if (matchingIndices.isEmpty()) {
-                                        "0"
-                                    } else {
-                                        "${(activeMatchCursor % matchingIndices.size) + 1}/${matchingIndices.size}"
-                                    },
-                                    style = Typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                if (matchingIndices.size > 1) {
-                                    Surface(
-                                        modifier = Modifier
-                                            .size(26.dp)
-                                            .bouncyClickable {
-                                                autoFollow = false
-                                                val next = (activeMatchCursor - 1 + matchingIndices.size) % matchingIndices.size
-                                                activeMatchCursor = next
-                                                scope.launch { listState.animateScrollToItem(matchingIndices[next]) }
-                                            },
-                                        shape = CircleShape,
-                                        color = Color.Transparent
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Previous match", modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-                                    Surface(
-                                        modifier = Modifier
-                                            .size(26.dp)
-                                            .bouncyClickable {
-                                                autoFollow = false
-                                                val next = (activeMatchCursor + 1) % matchingIndices.size
-                                                activeMatchCursor = next
-                                                scope.launch { listState.animateScrollToItem(matchingIndices[next]) }
-                                            },
-                                        shape = CircleShape,
-                                        color = Color.Transparent
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Next match", modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier
-                                        .size(26.dp)
-                                        .bouncyClickable { searchQuery = "" },
-                                    shape = CircleShape,
-                                    color = Color.Transparent
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Clear", modifier = Modifier.size(16.dp))
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                        unfocusedBorderColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                    )
+                TranscriptSearchField(
+                    cues = cues,
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    listState = listState,
+                    onJump = { autoFollow = false }
                 )
             }
 
@@ -588,10 +515,22 @@ fun MediaPlayerTranscriptBottomSheet(
                             .fillMaxWidth()
                             .weight(1f, fill = false)
                     ) {
+                        val progressState = vm.getProgressState()
+                        val durationMs = vm.currentDuration.coerceAtLeast(1L)
+                        val toggleMoment = rememberMomentSaver(removeIfSaved = true)
                         TranscriptWordSyncedList(
-                            vm = vm,
                             cues = cues,
                             isSynced = isSynced,
+                            positionMs = { (progressState.value.coerceIn(0f, 1f) * durationMs).toLong() },
+                            durationMs = durationMs,
+                            savedStarts = savedMomentStarts(vm.metadataEpisodeId),
+                            onSeek = {
+                                vm.seek(it)
+                                if (!vm.isPlaying) vm.play()
+                            },
+                            onToggleMoment = { index ->
+                                vm.createMoment(cues[index].startMs, momentText(cues, index))?.let(toggleMoment)
+                            },
                             searchQuery = searchQuery,
                             autoFollow = autoFollow,
                             listState = listState,
@@ -864,29 +803,151 @@ private fun LocalTranscriptionErrorCard(
     }
 }
 
+/** Search box with a match counter and previous/next; typing jumps to the first match. */
 @Composable
-private fun TranscriptWordSyncedList(
-    vm: MediaPlayerViewModel,
+internal fun TranscriptSearchField(
+    cues: List<TranscriptCue>,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onJump: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scope = rememberCoroutineScope()
+    var activeMatchCursor by remember { mutableIntStateOf(0) }
+
+    val matchingIndices = remember(cues, query) {
+        val q = query.trim()
+        if (q.isEmpty()) emptyList()
+        else cues.indices.filter { idx ->
+            val cue = cues[idx]
+            cue.text.contains(q, ignoreCase = true) ||
+                (cue.speaker?.contains(q, ignoreCase = true) == true)
+        }
+    }
+
+    LaunchedEffect(matchingIndices) {
+        activeMatchCursor = 0
+        matchingIndices.firstOrNull()?.let {
+            onJump()
+            listState.scrollToItem(it)
+        }
+    }
+
+    OutlinedTextField(
+        modifier = modifier.fillMaxWidth(),
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text("Search transcript…") },
+        singleLine = true,
+        shape = CircleShape,
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(19.dp)) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.padding(end = 6.dp)
+                ) {
+                    Text(
+                        text = if (matchingIndices.isEmpty()) {
+                            "0"
+                        } else {
+                            "${(activeMatchCursor % matchingIndices.size) + 1}/${matchingIndices.size}"
+                        },
+                        style = Typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (matchingIndices.size > 1) {
+                        Surface(
+                            modifier = Modifier
+                                .size(26.dp)
+                                .bouncyClickable {
+                                    onJump()
+                                    val next = (activeMatchCursor - 1 + matchingIndices.size) % matchingIndices.size
+                                    activeMatchCursor = next
+                                    scope.launch { listState.animateScrollToItem(matchingIndices[next]) }
+                                },
+                            shape = CircleShape,
+                            color = Color.Transparent
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Previous match", modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier
+                                .size(26.dp)
+                                .bouncyClickable {
+                                    onJump()
+                                    val next = (activeMatchCursor + 1) % matchingIndices.size
+                                    activeMatchCursor = next
+                                    scope.launch { listState.animateScrollToItem(matchingIndices[next]) }
+                                },
+                            shape = CircleShape,
+                            color = Color.Transparent
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Next match", modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .bouncyClickable { onQueryChange("") },
+                        shape = CircleShape,
+                        color = Color.Transparent
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+            unfocusedBorderColor = Color.Transparent,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
+    )
+}
+
+/**
+ * The transcript as tappable lines. [positionMs] is where the audio is, or negative if this
+ * episode isn't the one in the player.
+ */
+@Composable
+internal fun TranscriptWordSyncedList(
     cues: List<TranscriptCue>,
     isSynced: Boolean,
+    positionMs: () -> Long,
+    durationMs: Long,
+    savedStarts: Set<Long>,
+    onSeek: (Long) -> Unit,
+    onToggleMoment: (index: Int) -> Unit,
     searchQuery: String,
     autoFollow: Boolean,
     listState: androidx.compose.foundation.lazy.LazyListState,
     onPauseAutoFollow: () -> Unit,
-    onResumeAutoFollow: () -> Unit
+    onResumeAutoFollow: () -> Unit,
+    chapters: List<PodcastChapter> = emptyList(),
+    contentPadding: PaddingValues = PaddingValues()
 ) {
-    val progressState = vm.getProgressState()
-    val durationMs = vm.currentDuration.coerceAtLeast(1L)
+    val latestPositionMs by rememberUpdatedState(positionMs)
+    val currentPosMs by remember { derivedStateOf { latestPositionMs() } }
 
-    val currentPosMs by remember(durationMs) {
-        derivedStateOf {
-            (progressState.value.coerceIn(0f, 1f) * durationMs).toLong()
-        }
+    // Chapter titles sit above the first line that is spoken in them
+    val chapterTitles = remember(cues, chapters, isSynced) {
+        if (!isSynced) emptyMap()
+        else chapters.associate { chapter -> cues.indexOfFirst { it.endMs > chapter.startMs } to chapter.title }
     }
 
     val activeCueIndex by remember(cues, isSynced) {
         derivedStateOf {
-            if (!isSynced) -1
+            if (!isSynced || currentPosMs < 0L) -1
             else cues.indexOfLast { it.startMs <= currentPosMs + 180L }
         }
     }
@@ -919,7 +980,12 @@ private fun TranscriptWordSyncedList(
     Box(modifier = Modifier.fillMaxWidth()) {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(bottom = 52.dp),
+            contentPadding = PaddingValues(
+                start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
+                end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding() + 52.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             itemsIndexed(
@@ -970,77 +1036,101 @@ private fun TranscriptWordSyncedList(
                 // Track TextLayoutResult for word-precision tap-to-seek
                 var textLayout by remember(cue.startMs) { mutableStateOf<TextLayoutResult?>(null) }
 
+                chapterTitles[idx]?.let { title ->
+                    Text(
+                        modifier = Modifier
+                            .padding(start = 4.dp, top = 14.dp, bottom = 8.dp)
+                            .semantics { heading() },
+                        text = title,
+                        style = Typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .bouncyClickable(enabled = isSynced, pressedScale = 0.985f) {
-                            vm.seek(cue.startMs)
-                            if (!vm.isPlaying) vm.play()
+                            onSeek(cue.startMs)
                         },
                     shape = RoundedCornerShape(18.dp),
                     color = bg,
                     contentColor = fg
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        if (isSynced || !cue.speaker.isNullOrBlank()) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (isSynced) {
-                                    Text(
-                                        text = formatPlayerTime(cue.startMs, durationMs),
-                                        style = Typography.labelSmall.copy(
-                                            fontFamily = googleSansCode(),
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 11.sp
-                                        ),
-                                        color = if (isActiveCue) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
-                                }
-                                if (!cue.speaker.isNullOrBlank()) {
-                                    Text(
-                                        text = cue.speaker,
-                                        style = Typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-
-                        Text(
-                            text = annotatedText,
-                            style = Typography.bodyMedium.copy(
-                                lineHeight = 22.sp,
-                                fontWeight = if (isActiveCue && cue.words.isEmpty()) FontWeight.SemiBold else FontWeight.Normal
-                            ),
-                            color = fg,
-                            onTextLayout = { textLayout = it },
-                            modifier = Modifier.pointerInput(cue.words, isSynced) {
-                                if (isSynced) {
-                                    detectTapGestures { offset ->
-                                        val layout = textLayout
-                                        val targetMs = if (layout != null && cue.words.isNotEmpty()) {
-                                            val charOffset = layout.getOffsetForPosition(offset)
-                                            findWordStartMsForCharOffset(cue, charOffset) ?: cue.startMs
-                                        } else {
-                                            cue.startMs
-                                        }
-                                        vm.seek(targetMs)
-                                        if (!vm.isPlaying) vm.play()
+                    Row {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 14.dp, top = 11.dp, bottom = 11.dp, end = if (isSynced) 0.dp else 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (isSynced || !cue.speaker.isNullOrBlank()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (isSynced) {
+                                        Text(
+                                            text = formatPlayerTime(cue.startMs, durationMs),
+                                            style = Typography.labelSmall.copy(
+                                                fontFamily = googleSansCode(),
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 11.sp
+                                            ),
+                                            color = if (isActiveCue) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
+                                    if (!cue.speaker.isNullOrBlank()) {
+                                        Text(
+                                            text = cue.speaker,
+                                            style = Typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
                                 }
                             }
-                        )
+
+                            Text(
+                                text = annotatedText,
+                                style = Typography.bodyMedium.copy(
+                                    lineHeight = 22.sp,
+                                    fontWeight = if (isActiveCue && cue.words.isEmpty()) FontWeight.SemiBold else FontWeight.Normal
+                                ),
+                                color = fg,
+                                onTextLayout = { textLayout = it },
+                                modifier = Modifier.pointerInput(cue.words, isSynced) {
+                                    if (isSynced) {
+                                        detectTapGestures { offset ->
+                                            val layout = textLayout
+                                            val targetMs = if (layout != null && cue.words.isNotEmpty()) {
+                                                val charOffset = layout.getOffsetForPosition(offset)
+                                                findWordStartMsForCharOffset(cue, charOffset) ?: cue.startMs
+                                            } else {
+                                                cue.startMs
+                                            }
+                                            onSeek(targetMs)
+                                        }
+                                    }
+                                }
+                            )
+                        }
+
+                        if (isSynced) {
+                            val saved = cue.startMs in savedStarts
+                            IconToggleButton(checked = saved, onCheckedChange = { onToggleMoment(idx) }) {
+                                Icon(
+                                    imageVector = if (saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                    contentDescription = stringResource(if (saved) R.string.moment_remove else R.string.moment_save),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -1053,7 +1143,7 @@ private fun TranscriptWordSyncedList(
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 8.dp)
+                .padding(bottom = contentPadding.calculateBottomPadding() + 8.dp)
         ) {
             Surface(
                 modifier = Modifier

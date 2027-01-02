@@ -6,6 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.podiumpodcasts.podium.api.db.dao.ListDao
 import app.podiumpodcasts.podium.api.db.dao.ListItemDao
+import app.podiumpodcasts.podium.api.db.dao.MomentDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodeDao
 import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodeDownloadDao
@@ -16,6 +17,7 @@ import app.podiumpodcasts.podium.api.db.dao.SyncActionDao
 import app.podiumpodcasts.podium.api.db.dao.statistics.UpdatePodcastRunDao
 import app.podiumpodcasts.podium.api.db.model.ListItemModel
 import app.podiumpodcasts.podium.api.db.model.ListModel
+import app.podiumpodcasts.podium.api.db.model.MomentModel
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeDownloadModel
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodePlayStateModel
@@ -24,6 +26,8 @@ import app.podiumpodcasts.podium.api.db.model.PodcastModel
 import app.podiumpodcasts.podium.api.db.model.PodcastSubscriptionModel
 import app.podiumpodcasts.podium.api.db.model.SyncActionModel
 import app.podiumpodcasts.podium.api.db.model.statistics.UpdatePodcastRunModel
+
+const val DATABASE_VERSION = 16
 
 @Database(
     entities = [
@@ -39,8 +43,10 @@ import app.podiumpodcasts.podium.api.db.model.statistics.UpdatePodcastRunModel
 
         UpdatePodcastRunModel::class,
 
-        SyncActionModel::class
-    ], version = 15
+        SyncActionModel::class,
+
+        MomentModel::class
+    ], version = DATABASE_VERSION
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun podcasts(): PodcastDao
@@ -56,6 +62,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun statisticsUpdatePodcastRun(): UpdatePodcastRunDao
 
     abstract fun syncActions(): SyncActionDao
+
+    abstract fun moments(): MomentDao
 }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -254,6 +262,27 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
     }
 }
 
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `moment` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `episodeId` TEXT NOT NULL,
+                `episodeTitle` TEXT NOT NULL,
+                `podcastTitle` TEXT NOT NULL,
+                `imageUrl` TEXT,
+                `startMs` INTEGER NOT NULL,
+                `text` TEXT NOT NULL,
+                `note` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL
+            )
+        """.trimIndent()
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_moment_episodeId_startMs` ON `moment` (`episodeId`, `startMs`)")
+    }
+}
+
 val ALL_MIGRATIONS = arrayOf(
     MIGRATION_1_2,
     MIGRATION_2_3,
@@ -268,5 +297,6 @@ val ALL_MIGRATIONS = arrayOf(
     MIGRATION_11_12,
     MIGRATION_12_13,
     MIGRATION_13_14,
-    MIGRATION_14_15
+    MIGRATION_14_15,
+    MIGRATION_15_16
 )

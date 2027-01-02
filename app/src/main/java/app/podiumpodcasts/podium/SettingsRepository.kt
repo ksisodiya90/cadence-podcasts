@@ -148,7 +148,8 @@ enum class PlayerButton(val key: String) {
     SLEEP_TIMER("sleep_timer"),
     UP_NEXT("up_next"),
     INFO("info"),
-    SAVE("save")
+    SAVE("save"),
+    MOMENT("moment")
 }
 
 class SettingsRepository(val context: Context) {

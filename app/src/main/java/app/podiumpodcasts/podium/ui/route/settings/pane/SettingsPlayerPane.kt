@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -65,6 +66,7 @@ private val bottomButtons = listOf(
 
 private val topButtons = listOf(
     ButtonRow(PlayerButton.UP_NEXT, Icons.AutoMirrored.Rounded.QueueMusic, "Up Next"),
+    ButtonRow(PlayerButton.MOMENT, Icons.Rounded.BookmarkAdd, "Save moment"),
     ButtonRow(PlayerButton.INFO, Icons.Rounded.Info, "Episode info"),
     ButtonRow(PlayerButton.SAVE, Icons.Rounded.MoreHoriz, "Save to list")
 )

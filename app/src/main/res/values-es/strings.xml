@@ -302,4 +302,16 @@
     <string name="playback_error_episode">No se pudo reproducir el episodio. Puede que ya no esté disponible.</string>
     <string name="route_import_some_failed">No se pudieron añadir algunos podcasts</string>
     <string name="route_import_some_failed_text">El resto se ha importado. Estos feeds no se cargaron:</string>
+    <string name="route_moments">Momentos</string>
+    <string name="route_moments_empty_title">Aún no hay momentos</string>
+    <string name="route_moments_empty_text">Toca el marcador junto a una línea de la transcripción, o el del reproductor, para guardarla aquí.</string>
+    <string name="moment_save">Guardar momento</string>
+    <string name="moment_remove">Quitar momento</string>
+    <string name="moment_saved">Guardado en Momentos, en tu biblioteca</string>
+    <string name="moment_removed">Momento quitado</string>
+    <string name="moment_already_saved">Ya está en tus momentos</string>
+    <string name="moment_has_note">Este momento tiene una nota. Elimínalo en Momentos.</string>
+    <string name="moment_episode_missing">Este episodio ya no está en tu biblioteca.</string>
+    <string name="moment_note">Nota</string>
+    <string name="common_action_share">Compartir</string>
 </resources>
