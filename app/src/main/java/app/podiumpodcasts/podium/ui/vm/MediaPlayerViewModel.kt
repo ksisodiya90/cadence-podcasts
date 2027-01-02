@@ -103,7 +103,7 @@ class MediaPlayerViewModel : ViewModel() {
         val mediaItem = bundle.episode
             .createMediaItem(context)
 
-        mediaController?.setMediaItem(mediaItem, bundle.playState!!.state * 1000L)
+        mediaController?.setMediaItem(mediaItem, (bundle.playState?.state ?: 0) * 1000L)
         mediaController?.play()
     }
 
@@ -121,18 +121,9 @@ class MediaPlayerViewModel : ViewModel() {
         episodeId: String
     ) {
         mediaController?.let { mediaController ->
-            for(index in 0..mediaController.mediaItemCount) {
-                if(index == mediaController.currentMediaItemIndex) continue
-
-                val mediaItem = mediaController.getMediaItemAt(index)
-                val mediaItemEpisodeId =
-                    mediaItem.mediaMetadata.extras?.getString(MediaMetadataExtra.EPISODE_ID.name)
-
-                if(episodeId != mediaItemEpisodeId) continue
-
-                mediaController.removeMediaItem(index)
-                break
-            }
+            findRemovableQueueIndex(mediaController.mediaItemCount, mediaController.currentMediaItemIndex, episodeId) { index ->
+                mediaController.getMediaItemAt(index).mediaMetadata.extras?.getString(MediaMetadataExtra.EPISODE_ID.name)
+            }?.let(mediaController::removeMediaItem)
         }
 
         syncQueue()
@@ -399,6 +390,7 @@ class MediaPlayerViewModel : ViewModel() {
 
     fun unregisterMediaController() {
         mediaController?.removeListener(listener)
+        mediaController = null
     }
 
     fun passDB(db: AppDatabase) {

@@ -265,6 +265,7 @@ fun MediaPlayerChaptersBottomSheet(
                                     ) {
                                         Text(
                                             text = when (transcriptionState) {
+                                                LocalTranscriptionState.Queued -> "Waiting to transcribe…"
                                                 is LocalTranscriptionState.DownloadingModel -> "Downloading speech model…"
                                                 is LocalTranscriptionState.DownloadingAudio -> "Downloading episode audio…"
                                                 is LocalTranscriptionState.Transcribing -> "Transcribing · ${(transcriptionState.progress * 100).toInt()}%"

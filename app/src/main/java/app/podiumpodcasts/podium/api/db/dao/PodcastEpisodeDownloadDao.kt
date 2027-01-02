@@ -37,7 +37,7 @@ interface PodcastEpisodeDownloadDao {
     @Query("SELECT SUM(size) FROM podcastEpisodeDownload")
     fun totalSize(): Flow<Long>
 
-    @Query("INSERT INTO podcastEpisodeDownload (episodeId,state,progress,size,timestamp) VALUES (:episodeId,0,0,0,0)")
+    @Query("INSERT OR IGNORE INTO podcastEpisodeDownload (episodeId,state,progress,size,timestamp) VALUES (:episodeId,0,0,0,0)")
     suspend fun add(episodeId: String)
 
     @Query("UPDATE podcastEpisodeDownload SET state=:stateValue WHERE episodeId=:episodeId")

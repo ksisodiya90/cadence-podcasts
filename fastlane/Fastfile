@@ -11,6 +11,13 @@
 #
 require 'fileutils'
 
+def cadence_version
+    build_file = File.expand_path("../app/build.gradle.kts", __dir__)
+    version = File.read(build_file)[/versionName\s*=\s*"([^"]+)"/, 1]
+    UI.user_error!("Could not determine Cadence versionName") unless version
+    version
+end
+
 lane :release do
     build_release
     deploy_release
@@ -56,13 +63,13 @@ end
 
 desc "Prepare deployment on GitHub"
 lane :deploy_github do
-    version = retrieve_version()
+    version = cadence_version()
 
     FileUtils.mkdir_p("out/gh")
     FileUtils.cp("out/release.apk", "out/gh/app-release.apk")
 
     set_github_release(
-        repository_name: "aimok04/podium",
+        repository_name: "ksisodiya90/cadence-podcasts",
         api_token: ENV["GITHUB_TOKEN"],
         name: "v#{version}",
         tag_name: "v#{version}",
@@ -75,13 +82,13 @@ end
 
 desc "Prepare deployment on GitHub (as pre-release)"
 lane :deploy_github_pre_release do
-    version = retrieve_version()
+    version = cadence_version()
 
     FileUtils.mkdir_p("out/gh")
     FileUtils.cp("out/release.apk", "out/gh/app-release.apk")
 
     set_github_release(
-        repository_name: "aimok04/podium",
+        repository_name: "ksisodiya90/cadence-podcasts",
         api_token: ENV["GITHUB_TOKEN"],
         name: "v#{version}",
         tag_name: "v#{version}",

@@ -10,11 +10,11 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import app.podiumpodcasts.podium.R
+import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeDownloadState
 import app.podiumpodcasts.podium.api.rss.TranscriptCue
 import app.podiumpodcasts.podium.api.rss.TranscriptWord
 import app.podiumpodcasts.podium.background.work.PodcastEpisodeDownloadWork
@@ -22,6 +22,7 @@ import app.podiumpodcasts.podium.manager.DatabaseManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -57,20 +58,25 @@ class LocalTranscriptionWorker(
         val episodeTitle = inputData.getString(KEY_EPISODE_TITLE) ?: "Podcast episode"
         val notificationId = NOTIFICATION_BASE_ID + (episodeId.hashCode() and 0x7FFF)
 
-        var currentStage = "Preparing"
+        LocalTranscriptStore.updateState(episodeId, LocalTranscriptionState.Queued)
         return try {
             ensureNotificationChannel()
-            runCatching {
-                setForeground(
-                    buildForegroundInfo(
-                        notificationId = notificationId,
-                        title = "Transcribing locally",
-                        subtitle = episodeTitle,
-                        progress = 0,
-                        indeterminate = true
-                    )
-                )
+            setForeground(buildForegroundInfo(notificationId, "Waiting to transcribe", episodeTitle, 0, true))
+            LocalTranscriptStore.transcriptionMutex.withLock {
+                transcribe(episodeId, notificationId)
             }
+        } catch (e: CancellationException) {
+            LocalTranscriptStore.clearState(episodeId)
+            throw e
+        } catch (e: Exception) {
+            LocalTranscriptStore.updateState(episodeId, LocalTranscriptionState.Error("Preparing", e.message?.take(180) ?: "Could not start transcription"))
+            Result.failure()
+        }
+    }
+
+    private suspend fun transcribe(episodeId: String, notificationId: Int): Result {
+        var currentStage = "Preparing"
+        return try {
 
             // Step 1: Ensure Vosk speech model is downloaded
             currentStage = "Downloading speech model"
@@ -105,10 +111,10 @@ class LocalTranscriptionWorker(
 
             // Step 2: Ensure episode audio is downloaded locally
             currentStage = "Downloading episode audio"
-            val episode = db.podcastEpisodes().getSync(episodeId)?.episode
-                ?: throw IllegalStateException("Episode not found in library")
+            val bundle = db.podcastEpisodes().getSync(episodeId)
+            val episode = bundle.episode
             val audioFile = episode.craftDownloadFile(applicationContext)
-            if (!audioFile.exists() || audioFile.length() < 1024L) {
+            if (bundle.download?.state != PodcastEpisodeDownloadState.DOWNLOADED.value || !audioFile.isFile || audioFile.length() == 0L) {
                 LocalTranscriptStore.updateState(
                     episodeId,
                     LocalTranscriptionState.DownloadingAudio(0f)
@@ -122,7 +128,7 @@ class LocalTranscriptionWorker(
                 )
                 db.podcastEpisodeDownloads().add(episodeId)
                 val ok = PodcastEpisodeDownloadWork(applicationContext, db).doWork(episodeId)
-                if (!ok || !audioFile.exists() || audioFile.length() < 1024L) {
+                if (!ok || !audioFile.isFile || audioFile.length() == 0L) {
                     throw IllegalStateException("Could not download episode audio")
                 }
             }
@@ -394,13 +400,12 @@ class LocalTranscriptionWorker(
                         KEY_EPISODE_TITLE to episodeTitle
                     )
                 )
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .build()
+                    .build()
 
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
                     uniqueWorkName(episodeId),
-                    ExistingWorkPolicy.REPLACE,
+                    ExistingWorkPolicy.KEEP,
                     request
                 )
         }

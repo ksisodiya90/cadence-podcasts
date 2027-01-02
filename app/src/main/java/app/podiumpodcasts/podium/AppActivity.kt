@@ -20,8 +20,9 @@ import app.podiumpodcasts.podium.ui.extractDeepLink
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
 import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
-import com.google.common.util.concurrent.Futures.immediateFuture
-import com.google.common.util.concurrent.MoreExecutors
+import androidx.core.content.ContextCompat
+import android.util.Log
+import com.google.common.util.concurrent.ListenableFuture
 
 class AppActivity : ComponentActivity() {
 
@@ -33,11 +34,16 @@ class AppActivity : ComponentActivity() {
     private val mediaPlayerViewModel: MediaPlayerViewModel by viewModels()
 
     var mediaController: MediaController? = null
+        private set
+    private var controllerFuture: ListenableFuture<MediaController>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         mediaPlayerViewModel.passDB(db)
+        if (DatabaseManager.consumeRestoreFailure(this)) {
+            android.widget.Toast.makeText(this, "Backup restore failed. Your previous library was kept.", android.widget.Toast.LENGTH_LONG).show()
+        }
 
         val deepLink = intent.extractDeepLink()
 
@@ -71,27 +77,29 @@ class AppActivity : ComponentActivity() {
     }
 
     override fun onStart() {
-        val sessionToken = SessionToken(this, ComponentName(this, PlaybackService::class.java))
-        val controllerFuture = MediaController.Builder(this, sessionToken).buildAsync()
-        controllerFuture.addListener(
-            {
-                mediaController = controllerFuture.get()
-                mediaController?.let { mediaPlayerViewModel.registerMediaController(it) }
-            },
-            MoreExecutors.directExecutor()
-        )
-
         super.onStart()
+        val sessionToken = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+        val future = MediaController.Builder(this, sessionToken).buildAsync()
+        controllerFuture = future
+        future.addListener({
+            if (controllerFuture === future) {
+                try {
+                    val controller = future.get()
+                    mediaController = controller
+                    mediaPlayerViewModel.registerMediaController(controller)
+                } catch (e: Exception) {
+                    Log.w("AppActivity", "Failed to connect to playback service", e)
+                }
+            }
+        }, ContextCompat.getMainExecutor(this))
     }
 
     override fun onStop() {
         mediaPlayerViewModel.unregisterMediaController()
-
-        mediaController?.let { controller ->
-            MediaController.releaseFuture(immediateFuture(controller))
-            mediaController = null
-        }
-
+        val future = controllerFuture
+        controllerFuture = null
+        mediaController = null
+        future?.let { MediaController.releaseFuture(it) }
         super.onStop()
     }
 }

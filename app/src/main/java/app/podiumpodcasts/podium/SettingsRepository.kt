@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -12,10 +13,48 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.podiumpodcasts.podium.security.SyncCredentialCipher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    produceMigrations = { listOf(SyncCredentialMigration()) }
+)
+
+/** DataStore commits the migration atomically before exposing settings to readers. */
+private class SyncCredentialMigration : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        currentData.contains(SettingsKeys.SYNC_PASSWORD) || currentData.contains(SettingsKeys.SYNC_AUTH)
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val next = currentData.toMutablePreferences()
+        try {
+            currentData[SettingsKeys.SYNC_PASSWORD]?.let {
+                if (!currentData.contains(SettingsKeys.SYNC_PASSWORD_ENCRYPTED)) {
+                    next[SettingsKeys.SYNC_PASSWORD_ENCRYPTED] = SyncCredentialCipher.encrypt(it, "password")
+                }
+            }
+            currentData[SettingsKeys.SYNC_AUTH]?.let {
+                if (!currentData.contains(SettingsKeys.SYNC_AUTH_ENCRYPTED)) {
+                    next[SettingsKeys.SYNC_AUTH_ENCRYPTED] = SyncCredentialCipher.encrypt(it, "auth")
+                }
+            }
+        } catch (_: Exception) {
+            // Fail closed if this device cannot protect the old credentials. Preserve other preferences.
+            next.remove(SettingsKeys.SYNC_PASSWORD_ENCRYPTED)
+            next.remove(SettingsKeys.SYNC_AUTH_ENCRYPTED)
+            next[SettingsKeys.SYNC_ENABLE] = false
+        }
+        next.remove(SettingsKeys.SYNC_PASSWORD)
+        next.remove(SettingsKeys.SYNC_AUTH)
+        return next
+    }
+
+    override suspend fun cleanUp() = Unit
+}
 
 object SettingsKeys {
     val APPEARANCE_ENABLE_ARTWORK_COLORS = booleanPreferencesKey("appearance_enable_artwork_colors")
@@ -56,6 +95,8 @@ object SettingsKeys {
     val SYNC_USERNAME = stringPreferencesKey("sync_username")
     val SYNC_PASSWORD = stringPreferencesKey("sync_password")
     val SYNC_AUTH = stringPreferencesKey("sync_auth")
+    val SYNC_PASSWORD_ENCRYPTED = stringPreferencesKey("sync_password_encrypted_v1")
+    val SYNC_AUTH_ENCRYPTED = stringPreferencesKey("sync_auth_encrypted_v1")
     val SYNC_TIMESTAMP_SUBSCRIPTIONS = longPreferencesKey("sync_timestamp_subscriptions")
     val SYNC_TIMESTAMP_EPISODE_ACTIONS = longPreferencesKey("sync_timestamp_episode_actions")
 
@@ -335,19 +376,27 @@ class SettingsRepository(val context: Context) {
         }
 
         val password: Flow<String> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.SYNC_PASSWORD] ?: ""
+            withContext(Dispatchers.IO) { SyncCredentialCipher.decrypt(preferences[SettingsKeys.SYNC_PASSWORD_ENCRYPTED].orEmpty(), "password") }
         }
 
-        suspend fun setPassword(password: String) = dataStore.edit { preferences ->
-            preferences[SettingsKeys.SYNC_PASSWORD] = password
+        suspend fun setPassword(password: String) = withContext(Dispatchers.IO) {
+            val encrypted = SyncCredentialCipher.encrypt(password, "password")
+            dataStore.edit { preferences ->
+                preferences.remove(SettingsKeys.SYNC_PASSWORD)
+                preferences[SettingsKeys.SYNC_PASSWORD_ENCRYPTED] = encrypted
+            }
         }
 
         val auth: Flow<String> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.SYNC_AUTH] ?: ""
+            withContext(Dispatchers.IO) { SyncCredentialCipher.decrypt(preferences[SettingsKeys.SYNC_AUTH_ENCRYPTED].orEmpty(), "auth") }
         }
 
-        suspend fun setAuth(auth: String) = dataStore.edit { preferences ->
-            preferences[SettingsKeys.SYNC_AUTH] = auth
+        suspend fun setAuth(auth: String) = withContext(Dispatchers.IO) {
+            val encrypted = SyncCredentialCipher.encrypt(auth, "auth")
+            dataStore.edit { preferences ->
+                preferences.remove(SettingsKeys.SYNC_AUTH)
+                preferences[SettingsKeys.SYNC_AUTH_ENCRYPTED] = encrypted
+            }
         }
 
         val timestampSubscriptions: Flow<Long> = dataStore.data.map { preferences ->

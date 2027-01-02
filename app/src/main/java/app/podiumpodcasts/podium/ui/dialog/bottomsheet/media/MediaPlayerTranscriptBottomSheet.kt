@@ -712,6 +712,7 @@ private fun LocalTranscriptionProgressCard(
     onCancel: () -> Unit
 ) {
     val (headline, detail, progress) = when (state) {
+        LocalTranscriptionState.Queued -> Triple("Waiting to transcribe", "Another transcription may be running", null)
         is LocalTranscriptionState.DownloadingModel -> Triple(
             "Downloading speech model",
             "${state.downloadedMb.toInt()} / ${state.totalMb.toInt()} MB · One-time setup",

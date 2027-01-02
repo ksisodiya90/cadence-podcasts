@@ -58,9 +58,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
     }
 
     packaging {
@@ -82,6 +79,8 @@ android {
 
     buildTypes {
         release {
+            // Keep the existing compact ARM64 release artifact.
+            ndk { abiFilters += listOf("arm64-v8a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -92,6 +91,8 @@ android {
             signingConfig = if (hasReleaseSigning) signingConfigs["release"] else null
         }
         debug {
+            // Allow Intel and Apple Silicon Android emulators in development.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
             applicationIdSuffix = ".debug"
         }
     }
@@ -181,7 +182,6 @@ dependencies {
     // Networking & Content Loading
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.client.serialization)
     implementation(libs.ktor.client.serialization.json)
     implementation(libs.ktor.client.logging)
@@ -216,8 +216,6 @@ dependencies {
     // Background tasks
     implementation(libs.androidx.work.runtime.ktx)
 
-    implementation("androidx.concurrent:concurrent-futures-ktx:1.1.0")
-
     implementation(libs.kotlinx.serialization.json)
 
     // On-device offline speech recognition (word-level timestamps)
@@ -225,6 +223,7 @@ dependencies {
     implementation("net.java.dev.jna:jna:5.18.1@aar")
 
     testImplementation(libs.junit)
+    testImplementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)

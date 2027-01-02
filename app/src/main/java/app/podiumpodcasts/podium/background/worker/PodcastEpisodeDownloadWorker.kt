@@ -16,6 +16,7 @@ import app.podiumpodcasts.podium.SettingsRepository
 import app.podiumpodcasts.podium.background.work.PodcastEpisodeDownloadWork
 import app.podiumpodcasts.podium.manager.DatabaseManager
 import app.podiumpodcasts.podium.ui.route.settings.SettingsRoute
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -45,6 +46,8 @@ class PodcastEpisodeDownloadWorker(
             } else {
                 Result.failure()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch(e: Exception) {
             e.printStackTrace()
             Result.failure()
