@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,6 +35,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
@@ -138,6 +141,9 @@ fun DiscoverRoute(
     val activeState = vm.states[activeKey] ?: State.Loading()
 
     Scaffold(
+        // The bottom space is the grid's own padding, so items scroll behind the floating bar.
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             DiscoverSearch(
                 countryCode = discoverCountryCode,
@@ -261,11 +267,14 @@ fun DiscoverRoute(
                                 val columnCount = if (maxWidth < 600.dp) 2 else 3
 
                                 LazyVerticalGrid(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(bottom = LocalFloatingMediaPlayerHeight.current),
+                                    modifier = Modifier.fillMaxSize(),
                                     columns = GridCells.Fixed(columnCount),
-                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                                    contentPadding = PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 10.dp,
+                                        bottom = 10.dp + LocalFloatingMediaPlayerHeight.current
+                                    ),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {

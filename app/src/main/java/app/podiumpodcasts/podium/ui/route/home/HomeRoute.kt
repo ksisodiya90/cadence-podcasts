@@ -322,9 +322,10 @@ fun HomeRoute(
                 }
             ) {
                 if (loaded.value) LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(bottom = LocalFloatingMediaPlayerHeight.current),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        bottom = LocalFloatingMediaPlayerHeight.current
+                    ),
                     state = listState
                 ) {
                     // Full-bleed Featured Hero Episode Carousel (matching Acquired / LEGO screenshot!)
