@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import app.podiumpodcasts.podium.background.PlaybackService
@@ -23,6 +24,7 @@ import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
 import androidx.core.content.ContextCompat
 import android.util.Log
 import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.launch
 
 class AppActivity : ComponentActivity() {
 
@@ -43,6 +45,21 @@ class AppActivity : ComponentActivity() {
         mediaPlayerViewModel.passDB(db)
         if (DatabaseManager.consumeRestoreFailure(this)) {
             android.widget.Toast.makeText(this, "Backup restore failed. Your previous library was kept.", android.widget.Toast.LENGTH_LONG).show()
+        }
+
+        // Android remembers this for the next start, so its blank splash matches the animated one
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            lifecycleScope.launch {
+                settingsRepository.appearance.themeMode.collect { mode ->
+                    splashScreen.setSplashScreenTheme(
+                        when (mode) {
+                            AppThemeMode.SYSTEM -> 0
+                            AppThemeMode.LIGHT -> R.style.Theme_Podium_SplashLight
+                            AppThemeMode.DARK -> R.style.Theme_Podium_SplashDark
+                        }
+                    )
+                }
+            }
         }
 
         val deepLink = intent.extractDeepLink()

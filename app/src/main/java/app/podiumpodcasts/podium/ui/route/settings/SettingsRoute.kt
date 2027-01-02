@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Warning
@@ -70,6 +71,7 @@ import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDatabaseKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDebugKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDownloadsAndStorageKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackKey
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlayerKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPrivacyKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSynchronizationKey
 import app.podiumpodcasts.podium.ui.vm.RoamingWarningDialogState
@@ -162,8 +164,22 @@ fun SettingsRoute(
                     description = "Theme, AMOLED black & accent colors",
                     trailingContent = { TrailingChevron() },
                     index = 0,
-                    count = 2,
+                    count = 3,
                     onClick = { onPane(SettingsAppearanceKey()) }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(Icons.Rounded.Subtitles, contentDescription = null)
+                    },
+                    label = "Player",
+                    description = "Live transcript & visible buttons",
+                    trailingContent = { TrailingChevron() },
+                    index = 1,
+                    count = 3,
+                    onClick = { onPane(SettingsPlayerKey()) }
                 )
             }
 
@@ -178,8 +194,8 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_playback),
                     description = "Skip intervals, speed & silence trimming",
                     trailingContent = { TrailingChevron() },
-                    index = 1,
-                    count = 2,
+                    index = 2,
+                    count = 3,
                     onClick = { onPane(SettingsPlaybackKey()) }
                 )
             }

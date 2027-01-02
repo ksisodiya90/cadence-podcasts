@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.podiumpodcasts.podium.security.SyncCredentialCipher
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +65,10 @@ object SettingsKeys {
     val APPEARANCE_ACCENT_COLOR = stringPreferencesKey("appearance_accent_color")
     val APPEARANCE_USE_ALTERNATIVE_BRANDING =
         booleanPreferencesKey("appearance_use_alternative_branding")
+
+    val PLAYER_SHOW_LIVE_TRANSCRIPT = booleanPreferencesKey("player_show_live_transcript")
+    val PLAYER_LIVE_SENTENCES = intPreferencesKey("player_live_sentences")
+    val PLAYER_HIDDEN_BUTTONS = stringSetPreferencesKey("player_hidden_buttons")
 
     val BEHAVIOR_PLAYER_PLAYBACK_SPEED =
         floatPreferencesKey("behavior_player_playback_speed")
@@ -134,11 +139,24 @@ enum class AppAccentPalette(val key: String, val label: String, val seedArgb: In
     }
 }
 
+/** Buttons on the playing page that can be hidden in the player settings. */
+enum class PlayerButton(val key: String) {
+    LIKE("like"),
+    SPEED("speed"),
+    CHAPTERS("chapters"),
+    TRANSCRIPT("transcript"),
+    SLEEP_TIMER("sleep_timer"),
+    UP_NEXT("up_next"),
+    INFO("info"),
+    SAVE("save")
+}
+
 class SettingsRepository(val context: Context) {
 
     val dataStore = context.dataStore
 
     val appearance = Appearance()
+    val player = Player()
     val behavior = Behavior()
     val sync = Sync()
     val privacy = Privacy()
@@ -214,6 +232,37 @@ class SettingsRepository(val context: Context) {
             return dataStore.edit { preferences ->
                 preferences[SettingsKeys.APPEARANCE_USE_ALTERNATIVE_BRANDING] = enable
             }
+        }
+    }
+
+    inner class Player {
+        val showLiveTranscript: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.PLAYER_SHOW_LIVE_TRANSCRIPT] ?: false
+            }
+
+        suspend fun setShowLiveTranscript(show: Boolean) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.PLAYER_SHOW_LIVE_TRANSCRIPT] = show
+        }
+
+        val liveSentences: Flow<Int> = dataStore.data
+            .map { preferences ->
+                (preferences[SettingsKeys.PLAYER_LIVE_SENTENCES] ?: 1).coerceIn(1, 3)
+            }
+
+        suspend fun setLiveSentences(count: Int) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.PLAYER_LIVE_SENTENCES] = count
+        }
+
+        val hiddenButtons: Flow<Set<PlayerButton>> = dataStore.data
+            .map { preferences ->
+                val keys = preferences[SettingsKeys.PLAYER_HIDDEN_BUTTONS].orEmpty()
+                PlayerButton.entries.filter { it.key in keys }.toSet()
+            }
+
+        suspend fun setButtonVisible(button: PlayerButton, visible: Boolean) = dataStore.edit { preferences ->
+            val keys = preferences[SettingsKeys.PLAYER_HIDDEN_BUTTONS].orEmpty()
+            preferences[SettingsKeys.PLAYER_HIDDEN_BUTTONS] = if (visible) keys - button.key else keys + button.key
         }
     }
 
