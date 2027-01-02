@@ -113,6 +113,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.podiumpodcasts.podium.PlayerButton
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.api.db.model.SystemLists
 import app.podiumpodcasts.podium.api.directory.DiscoverSource
@@ -310,7 +311,9 @@ fun ExpandableMediaPlayerDock(
     var showSaveToListSheet by remember { mutableStateOf(false) }
     var showChaptersSheet by remember { mutableStateOf(false) }
     var showTranscriptSheet by remember { mutableStateOf(false) }
-    var showInlineTranscript by remember { mutableStateOf(false) }
+    val showInlineTranscript by settingsRepository.player.showLiveTranscript.collectAsState(false)
+    val liveSentences by settingsRepository.player.liveSentences.collectAsState(1)
+    val hiddenButtons by settingsRepository.player.hiddenButtons.collectAsState(emptySet())
 
     fun animateExpand() {
         scope.launch {
@@ -552,6 +555,8 @@ fun ExpandableMediaPlayerDock(
                         expandProgress = progress,
                         compactHeight = isVeryShortScreen,
                         showInlineTranscript = showInlineTranscript,
+                        liveSentences = liveSentences,
+                        hiddenButtons = hiddenButtons,
                         albumSwipeModifier = swipeDownModifier,
                         onCollapse = { animateCollapse() },
                         onOpenInfo = {
@@ -566,7 +571,9 @@ fun ExpandableMediaPlayerDock(
                         onOpenSpeed = { showSpeedSheet = true },
                         onOpenChapters = { showChaptersSheet = true },
                         onOpenTranscript = { showTranscriptSheet = true },
-                        onToggleInlineTranscript = { showInlineTranscript = !showInlineTranscript },
+                        onToggleInlineTranscript = {
+                            scope.launch { settingsRepository.player.setShowLiveTranscript(!showInlineTranscript) }
+                        },
                         onOpenFolders = {
                             if (vm.metadataEpisodeId != null) showSaveToListSheet = true
                         },
@@ -987,6 +994,8 @@ private fun ExpandedNowPlayingContent(
     expandProgress: Float,
     compactHeight: Boolean,
     showInlineTranscript: Boolean,
+    liveSentences: Int,
+    hiddenButtons: Set<PlayerButton>,
     albumSwipeModifier: Modifier,
     onCollapse: () -> Unit,
     onOpenInfo: () -> Unit,
@@ -1120,53 +1129,61 @@ private fun ExpandedNowPlayingContent(
                         onClick = onCollapse
                     )
 
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .bouncyClickable(onClick = onOpenQueue),
-                        shape = CircleShape,
-                        color = palette.pillContainer.copy(alpha = 0.92f),
-                        contentColor = palette.pillContent
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                    if (PlayerButton.UP_NEXT !in hiddenButtons) {
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .bouncyClickable(onClick = onOpenQueue),
+                            shape = CircleShape,
+                            color = palette.pillContainer.copy(alpha = 0.92f),
+                            contentColor = palette.pillContent
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.FormatListBulleted,
-                                contentDescription = "Up Next",
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = if (vm.queue.isNotEmpty()) "Up Next · ${vm.queue.size}" else "Up Next",
-                                style = Typography.labelLarge.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.FormatListBulleted,
+                                    contentDescription = "Up Next",
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = if (vm.queue.isNotEmpty()) "Up Next · ${vm.queue.size}" else "Up Next",
+                                    style = Typography.labelLarge.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
+                    } else {
+                        Spacer(Modifier.weight(1f))
                     }
 
-                    PlayerOverlayIconPill(
-                        icon = Icons.Rounded.Info,
-                        contentDescription = stringResource(R.string.common_info),
-                        containerColor = palette.pillContainer.copy(alpha = 0.92f),
-                        contentColor = palette.pillContent,
-                        onClick = onOpenInfo
-                    )
+                    if (PlayerButton.INFO !in hiddenButtons) {
+                        PlayerOverlayIconPill(
+                            icon = Icons.Rounded.Info,
+                            contentDescription = stringResource(R.string.common_info),
+                            containerColor = palette.pillContainer.copy(alpha = 0.92f),
+                            contentColor = palette.pillContent,
+                            onClick = onOpenInfo
+                        )
+                    }
 
-                    PlayerOverlayIconPill(
-                        icon = Icons.Rounded.MoreHoriz,
-                        contentDescription = stringResource(R.string.common_action_save),
-                        containerColor = palette.pillContainer.copy(alpha = 0.92f),
-                        contentColor = palette.pillContent,
-                        onClick = onOpenFolders
-                    )
+                    if (PlayerButton.SAVE !in hiddenButtons) {
+                        PlayerOverlayIconPill(
+                            icon = Icons.Rounded.MoreHoriz,
+                            contentDescription = stringResource(R.string.common_action_save),
+                            containerColor = palette.pillContainer.copy(alpha = 0.92f),
+                            contentColor = palette.pillContent,
+                            onClick = onOpenFolders
+                        )
+                    }
                 }
             }
 
@@ -1175,6 +1192,9 @@ private fun ExpandedNowPlayingContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
+                    // Stay below the top buttons
+                    .statusBarsPadding()
+                    .padding(top = 72.dp)
                     .drawBehind {
                         // Fades the artwork out behind the live sentence so it stays readable on any cover
                         val fade = (if (compactHeight) 16.dp else 48.dp).toPx()
@@ -1195,6 +1215,8 @@ private fun ExpandedNowPlayingContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AnimatedVisibility(
+                    // The title takes its space first, the sentences get what is left
+                    modifier = Modifier.weight(1f, fill = false),
                     visible = showLiveSentence,
                     enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
                     exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
@@ -1206,6 +1228,7 @@ private fun ExpandedNowPlayingContent(
                         cues = extras.transcriptCues,
                         palette = palette,
                         compactHeight = compactHeight,
+                        sentences = liveSentences,
                         onExpand = onOpenTranscript
                     )
                 }
@@ -1267,7 +1290,7 @@ private fun ExpandedNowPlayingContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp, bottom = 18.dp),
+                .padding(top = 6.dp, bottom = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // 1) Live Current Chapter Banner (if this episode has chapters or show-note timestamps)
@@ -1320,72 +1343,82 @@ private fun ExpandedNowPlayingContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 1) Compact circular Like toggle
-                    ExpandedCircleActionPill(
-                        icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        contentDescription = if (isFavorite) "Liked" else "Like",
-                        active = isFavorite,
-                        palette = palette,
-                        onClick = onToggleFavorite
-                    )
+                    if (PlayerButton.LIKE !in hiddenButtons) {
+                        ExpandedCircleActionPill(
+                            icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = if (isFavorite) "Liked" else "Like",
+                            active = isFavorite,
+                            palette = palette,
+                            onClick = onToggleFavorite
+                        )
+                    }
 
                     // 2) Playback Speed pill (text-only: "1.0x" is self-explanatory and saves ~18dp)
-                    val speedText = if (vm.speed % 1f == 0f) {
-                        String.format(Locale.US, "%.1fx", vm.speed)
-                    } else {
-                        String.format(Locale.US, "%.2gx", vm.speed)
-                    }
-                    ExpandedActionPill(
-                        icon = null,
-                        label = if (vm.skipSilenceEnabled) "$speedText·T" else speedText,
-                        active = vm.speed != 1f || vm.skipSilenceEnabled,
-                        dimmed = false,
-                        palette = palette,
-                        onClick = onOpenSpeed
-                    )
-
-                    // 3) Chapters pill (ActiveChapterPillBanner above already displays live "3/14 · Title")
-                    val hasChapters = extras.chapters.isNotEmpty()
-                    ExpandedActionPill(
-                        icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
-                        label = "Chapters",
-                        active = hasChapters,
-                        dimmed = !hasChapters && !isLoadingExtras,
-                        palette = palette,
-                        onClick = onOpenChapters
-                    )
-
-                    // 4) Transcript pill: shows and hides the live sentence; opens the full sheet when there is none
-                    val hasTranscript = extras.transcriptCues.isNotEmpty()
-                    ExpandedActionPill(
-                        icon = Icons.Rounded.Subtitles,
-                        label = "Transcript",
-                        active = showLiveSentence,
-                        toggled = showLiveSentence.takeIf { hasLiveTranscript },
-                        dimmed = !hasTranscript && !isLoadingExtras,
-                        palette = palette,
-                        onClick = {
-                            if (hasLiveTranscript) onToggleInlineTranscript() else onOpenTranscript()
+                    if (PlayerButton.SPEED !in hiddenButtons) {
+                        val speedText = if (vm.speed % 1f == 0f) {
+                            String.format(Locale.US, "%.1fx", vm.speed)
+                        } else {
+                            String.format(Locale.US, "%.2gx", vm.speed)
                         }
-                    )
-
-                    // 5) Sleep Timer — compact circle when off, expands to pill with minutes when active
-                    if (sleepTimerMinutes != null) {
                         ExpandedActionPill(
-                            icon = Icons.Rounded.Bedtime,
-                            label = "${sleepTimerMinutes}m",
-                            active = true,
+                            icon = null,
+                            label = if (vm.skipSilenceEnabled) "$speedText·T" else speedText,
+                            active = vm.speed != 1f || vm.skipSilenceEnabled,
                             dimmed = false,
                             palette = palette,
-                            onClick = onOpenSleepTimer
+                            onClick = onOpenSpeed
                         )
-                    } else {
-                        ExpandedCircleActionPill(
-                            icon = Icons.Rounded.Bedtime,
-                            contentDescription = stringResource(R.string.common_sleep_timer),
-                            active = false,
+                    }
+
+                    // 3) Chapters pill (ActiveChapterPillBanner above already displays live "3/14 · Title")
+                    if (PlayerButton.CHAPTERS !in hiddenButtons) {
+                        val hasChapters = extras.chapters.isNotEmpty()
+                        ExpandedActionPill(
+                            icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
+                            label = "Chapters",
+                            active = hasChapters,
+                            dimmed = !hasChapters && !isLoadingExtras,
                             palette = palette,
-                            onClick = onOpenSleepTimer
+                            onClick = onOpenChapters
                         )
+                    }
+
+                    // 4) Transcript pill: shows and hides the live sentence; opens the full sheet when there is none
+                    if (PlayerButton.TRANSCRIPT !in hiddenButtons) {
+                        val hasTranscript = extras.transcriptCues.isNotEmpty()
+                        ExpandedActionPill(
+                            icon = Icons.Rounded.Subtitles,
+                            label = "Transcript",
+                            active = showLiveSentence,
+                            toggled = showLiveSentence.takeIf { hasLiveTranscript },
+                            dimmed = !hasTranscript && !isLoadingExtras,
+                            palette = palette,
+                            onClick = {
+                                if (hasLiveTranscript) onToggleInlineTranscript() else onOpenTranscript()
+                            }
+                        )
+                    }
+
+                    // 5) Sleep Timer — compact circle when off, expands to pill with minutes when active
+                    if (PlayerButton.SLEEP_TIMER !in hiddenButtons) {
+                        if (sleepTimerMinutes != null) {
+                            ExpandedActionPill(
+                                icon = Icons.Rounded.Bedtime,
+                                label = "${sleepTimerMinutes}m",
+                                active = true,
+                                dimmed = false,
+                                palette = palette,
+                                onClick = onOpenSleepTimer
+                            )
+                        } else {
+                            ExpandedCircleActionPill(
+                                icon = Icons.Rounded.Bedtime,
+                                contentDescription = stringResource(R.string.common_sleep_timer),
+                                active = false,
+                                palette = palette,
+                                onClick = onOpenSleepTimer
+                            )
+                        }
                     }
                 }
             }

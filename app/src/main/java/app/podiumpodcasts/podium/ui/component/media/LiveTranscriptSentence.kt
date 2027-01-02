@@ -5,8 +5,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,37 +41,36 @@ import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
 
 private const val WORD_LEAD_MS = 80L
 private const val CLEAR_AFTER_MS = 4_000L
+private val SENTENCE_GAP = 6.dp
 
-/** The phrase being spoken right now, lighting up word by word. A tap opens the full transcript. */
+/**
+ * Up to [sentences] sentences around the one being spoken, lighting up word by word. They stay still
+ * until all are spoken, then the next ones fade in. A tap opens the full transcript.
+ */
 @Composable
 internal fun LiveTranscriptSentence(
     vm: MediaPlayerViewModel,
     cues: List<TranscriptCue>,
     palette: VibrantShowPalette,
     compactHeight: Boolean,
+    sentences: Int,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val largeText = LocalDensity.current.fontScale > 1.3f
     val maxChars = if (compactHeight || largeText) 40 else 60
-    val phrases = remember(cues, maxChars) { liveTranscriptPhrases(cues, maxChars) }
+    val fontSize = if (compactHeight) 16.sp else if (sentences > 1) 18.sp else 20.sp
+    val lineHeight = fontSize * 1.3f
 
     // Smaller text needs more contrast
-    val upcomingAlpha = if (compactHeight) 0.90f else 0.75f
+    val upcomingAlpha = if (compactHeight || sentences > 1) 0.90f else 0.75f
 
     val progressState = vm.getProgressState()
     val durationMs = vm.currentDuration
     val positionMs by remember(durationMs) {
         derivedStateOf { (progressState.value * durationMs).toLong() + WORD_LEAD_MS }
     }
-    val current by remember(phrases, durationMs) {
-        derivedStateOf {
-            phrases.lastOrNull { it.startMs <= positionMs }
-                ?.takeIf { positionMs <= it.endMs + CLEAR_AFTER_MS }
-        }
-    }
-
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .semantics { role = Role.Button }
@@ -76,6 +78,19 @@ internal fun LiveTranscriptSentence(
             .padding(vertical = if (compactHeight) 4.dp else 8.dp),
         contentAlignment = Alignment.Center
     ) {
+        // As many of the chosen sentences as fit without covering the top buttons
+        val sentenceHeight = with(LocalDensity.current) { lineHeight.toDp() } * (if (largeText) 3 else 2)
+        val visible = ((maxHeight + SENTENCE_GAP) / (sentenceHeight + SENTENCE_GAP)).toInt().coerceIn(1, sentences)
+        val pages = remember(cues, maxChars, visible) {
+            liveTranscriptPhrases(cues, maxChars).chunked(visible)
+        }
+        val current by remember(pages, durationMs) {
+            derivedStateOf {
+                pages.lastOrNull { it.first().startMs <= positionMs }
+                    ?.takeIf { positionMs <= it.last().endMs + CLEAR_AFTER_MS }
+            }
+        }
+
         AnimatedContent(
             modifier = Modifier.clearAndSetSemantics { contentDescription = "Open full transcript" },
             targetState = current,
@@ -83,29 +98,37 @@ internal fun LiveTranscriptSentence(
                 fadeIn(tween(150, delayMillis = 90)) togetherWith fadeOut(tween(90)) using null
             },
             label = "liveTranscriptSentence"
-        ) { phrase ->
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = buildAnnotatedString {
-                    phrase?.words?.forEachIndexed { index, word ->
-                        if (index > 0) append(" ")
-                        val spoken = word.startMs <= positionMs
-                        withStyle(SpanStyle(palette.onBackdrop.copy(alpha = if (spoken) 1f else upcomingAlpha))) {
-                            append(word.word)
-                        }
-                    }
-                },
-                style = Typography.titleLarge.copy(
-                    fontSize = if (compactHeight) 16.sp else 20.sp,
-                    lineHeight = if (compactHeight) 22.sp else 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    lineBreak = LineBreak.Heading
-                ),
-                textAlign = TextAlign.Center,
-                minLines = 2,
-                maxLines = if (compactHeight && !largeText) 2 else 3,
-                overflow = TextOverflow.Ellipsis
-            )
+        ) { page ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = with(LocalDensity.current) { lineHeight.toDp() } * (2 * visible)),
+                verticalArrangement = Arrangement.spacedBy(SENTENCE_GAP, Alignment.CenterVertically)
+            ) {
+                page?.forEach { phrase ->
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = buildAnnotatedString {
+                            phrase.words.forEachIndexed { index, word ->
+                                if (index > 0) append(" ")
+                                val spoken = word.startMs <= positionMs
+                                withStyle(SpanStyle(palette.onBackdrop.copy(alpha = if (spoken) 1f else upcomingAlpha))) {
+                                    append(word.word)
+                                }
+                            }
+                        },
+                        style = Typography.titleLarge.copy(
+                            fontSize = fontSize,
+                            lineHeight = lineHeight,
+                            fontWeight = FontWeight.Bold,
+                            lineBreak = LineBreak.Heading
+                        ),
+                        textAlign = TextAlign.Center,
+                        maxLines = if (compactHeight && !largeText) 2 else 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }
