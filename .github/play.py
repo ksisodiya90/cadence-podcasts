@@ -79,11 +79,15 @@ db.commit()
 db.execute('pragma wal_checkpoint(truncate)')
 db.close()
 runas('rm','-f','databases/podiumDB-wal','databases/podiumDB-shm')
-sp.run(['adb','exec-in','run-as',pkg,'tee','databases/podiumDB'],input=open('/tmp/podiumDB','rb').read(),stdout=sp.DEVNULL,check=True)
+adb('push','/tmp/podiumDB','/data/local/tmp/live.db')
+print('copy',runas('cp','/data/local/tmp/live.db','databases/podiumDB'))
+print('verified',runas('cat','databases/podiumDB')==open('/tmp/podiumDB','rb').read())
 launch()
 snap('seeded')
-if tap('Early trains.*|Walking by.*'): snap('detail')
-if tap('Play|Resume|.*left|3m|3:00'):
+print('db after launch', b'City Sounds' in runas('cat','databases/podiumDB'))
+print('nodes', [n['text'] or n['content-desc'] for n in nodes()])
+if tap('Early trains.*|Walking by.*|On the night bus'): snap('detail')
+if tap('Play|Resume|.*left|3m|3:00|Play episode|.*min'):
     snap('playing',4)
     sh('input','swipe',485,2060,485,500,450)
     snap('expanded')
@@ -94,6 +98,6 @@ if tap('Library'):
     snap('libraryFull')
     if tap('Shows'):
         snap('showsFull')
-        if tap('City Sounds'):
+        if tap('City Sounds.*'):
             snap('podcast')
             if tap('Early trains.*'):snap('episode')

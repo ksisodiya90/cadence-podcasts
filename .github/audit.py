@@ -40,25 +40,22 @@ def visit(label,name):
         back()
 sh('am','start','-W','-n','com.cadence.podcasts.debug/app.podiumpodcasts.podium.AppActivity')
 snap('home',7)
-if tap('Settings'):
-    snap('settings')
-    for l in ['Appearance','Playback','Downloads and storage','Background activity','Database and Backup','Synchronization','Privacy']:
-        visit(l,l.split()[0]+'Pane')
-    sh('input','swipe',550,1780,550,380,400)
-    snap('settingsLower')
-    visit('Open-source licenses','licenses')
-    back()
-visit('Add','add')
+sh('am','force-stop','com.cadence.podcasts.debug')
+sh('am','start','-W','-n','com.cadence.podcasts.debug/app.podiumpodcasts.podium.AppActivity')
+time.sleep(5)
 if tap('Discover'):
     snap('discover',5)
     if tap('Search.*'):
         snap('discoverSearch')
         back()
         if not any(n['text']=='Library' for n in nodes()): back()
+sh('am','force-stop','com.cadence.podcasts.debug')
+sh('am','start','-W','-n','com.cadence.podcasts.debug/app.podiumpodcasts.podium.AppActivity')
+time.sleep(5)
 if tap('Library'):
     snap('library')
     for l in ['Downloads','Liked','Continue playing.*','New episodes.*','Hear later','History']:
         visit(l,l.split()[0])
     if tap('Shows'): snap('shows')
-    if tap('Folders'): visit('New folder','folder')
+    if tap('Folders'): visit('Create your first folder','folder')
     if tap('Search.*'): snap('librarySearch')
