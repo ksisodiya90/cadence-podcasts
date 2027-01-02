@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -244,7 +246,7 @@ fun DiscoverRoute(
 
             Spacer(Modifier.height(4.dp))
 
-            // Main Fluid 3-Column Podcast Grid (zero floating badge obstruction!)
+            // Keep chart order readable across rows and screen widths.
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 AnimatedContent(
                     targetState = activeState,
@@ -257,14 +259,14 @@ fun DiscoverRoute(
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                                 val columnCount = if (maxWidth < 600.dp) 2 else 3
 
-                                LazyVerticalStaggeredGrid(
+                                LazyVerticalGrid(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(bottom = LocalFloatingMediaPlayerHeight.current),
-                                    columns = StaggeredGridCells.Fixed(columnCount),
+                                    columns = GridCells.Fixed(columnCount),
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalItemSpacing = 16.dp
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                     items(
                                         count = state.result.size,
@@ -272,21 +274,35 @@ fun DiscoverRoute(
                                     ) { idx ->
                                         val item = state.result[idx]
 
-                                        // Deterministic per-card offset so rows never line up
-                                        val scatter = (((item.fetchUrl.hashCode() % 3) + 3) % 3) * 7
-
-                                        PodcastPreviewCard(
-                                            modifier = Modifier.padding(top = scatter.dp),
-                                            podcast = item,
-                                            titleMaxLines = if (item.title.length > 34) 3 else 2,
-                                            onClick = { vm.clickPodcastPreview(item) }
-                                        )
+                                        Box {
+                                            PodcastPreviewCard(
+                                                podcast = item,
+                                                titleMaxLines = 2,
+                                                onClick = { vm.clickPodcastPreview(item) }
+                                            )
+                                            if (vm.selectedSource == DiscoverSource.APPLE_CHARTS) {
+                                                Surface(
+                                                    modifier = Modifier.padding(6.dp),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    shadowElevation = 2.dp
+                                                ) {
+                                                    Text(
+                                                        text = "#${idx + 1}",
+                                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
 
                                     // Subtle, non-obstructive inline source attribution footer
                                     item(
                                         key = "ATTRIBUTION_FOOTER",
-                                        span = StaggeredGridItemSpan.FullLine
+                                        span = { GridItemSpan(maxLineSpan) }
                                     ) {
                                         Text(
                                             modifier = Modifier
@@ -358,6 +374,7 @@ fun DiscoverRoute(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DiscoverFilterPill(
     label: String,
@@ -370,7 +387,7 @@ private fun DiscoverFilterPill(
         targetValue = when {
             selected && highEmphasis -> MaterialTheme.colorScheme.primary
             selected -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> if (highEmphasis) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow
         },
         label = "discPillBg"
     )
@@ -383,11 +400,16 @@ private fun DiscoverFilterPill(
         label = "discPillFg"
     )
 
+    val corner by animateDpAsState(
+        if (selected) 12.dp else 24.dp,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "filterCorner"
+    )
     Surface(
-        modifier = Modifier
-            .height(34.dp)
-            .bouncyClickable(pressedScale = 0.92f, onClick = onClick),
-        shape = CircleShape,
+        selected = selected,
+        onClick = onClick,
+        modifier = Modifier.height(if (highEmphasis) 48.dp else 44.dp),
+        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
         color = bg,
         contentColor = fg
     ) {
@@ -401,7 +423,7 @@ private fun DiscoverFilterPill(
                 text = label,
                 style = Typography.labelMedium.copy(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    fontSize = 12.sp
+                    fontSize = 13.sp
                 ),
                 color = fg,
                 maxLines = 1
