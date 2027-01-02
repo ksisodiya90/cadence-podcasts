@@ -274,7 +274,7 @@ fun Main(
 
     val stageBg by androidx.compose.animation.animateColorAsState(
         targetValue = if (isPlayerDockVisible.value) {
-            Color(0xFF050508)
+            MaterialTheme.colorScheme.surface
         } else {
             MaterialTheme.colorScheme.background
         },

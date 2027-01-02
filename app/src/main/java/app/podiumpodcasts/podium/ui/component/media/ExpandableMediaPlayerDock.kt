@@ -70,6 +70,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import app.podiumpodcasts.podium.ui.theme.ExpressiveControls
+import app.podiumpodcasts.podium.ui.theme.TransportAction
+import androidx.compose.ui.graphics.lerp as mixColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -147,7 +150,7 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.sin
 
-val BottomPlayingDockHeight = 76.dp
+val BottomPlayingDockHeight = ExpressiveControls.dockHeight
 
 private val ExpressiveSheetSpring = spring<Float>(
     dampingRatio = 0.68f,
@@ -156,7 +159,7 @@ private val ExpressiveSheetSpring = spring<Float>(
 
 /**
  * Continuous gesture-driven player surface:
- * - Collapsed ([expandProgress] == 0f): Pitch-black bottom playing pill dock with connected 3-piece
+ * - Collapsed ([expandProgress] == 0f): Tonal mini-player with adaptive
  *   transport + live circular progress ring.
  * - Expanded ([expandProgress] == 1f): Full-bleed color-immersed Now Playing screen with bottom-aligned
  *   controls, 4-tier podcast Chapters + real synced Transcripts, waveform scrubber with chapter ticks, and
@@ -697,12 +700,6 @@ fun ExpandableMediaPlayerDock(
     }
 }
 
-/**
- * Collapsed pitch-black bottom playing pill dock:
- * Left rounded-square artwork (+ subtle playing equalizer badge) |
- * Center connected 3-piece M3 transport ([↺30] [▶ + ring] [↻30]) |
- * Right circular Sleep button
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CollapsedBottomPlayingPillDock(
@@ -712,263 +709,90 @@ private fun CollapsedBottomPlayingPillDock(
     onExpand: () -> Unit,
     onSleepClick: () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
-    val charcoalButton = Color(0xFF272733)
-    val centerCorner by animateDpAsState(
-        targetValue = if (vm.isPlaying) 22.dp else 10.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "miniPlayCornerMorph"
+    val colors = MaterialTheme.colorScheme
+    val progress = vm.getProgressState()
+    val radius by animateDpAsState(
+        if (vm.isPlaying) 16.dp else 24.dp,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "miniTransportShape"
     )
-
-    val backKick = remember { Animatable(0f) }
-    val fwdKick = remember { Animatable(0f) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    val accent = palette.miniPlayAccent
+    val tonal = mixColors(colors.surfaceContainerHigh, accent, 0.14f)
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().padding(horizontal = ExpressiveControls.inset, vertical = 6.dp)
+            .clip(RoundedCornerShape(26.dp)).background(tonal),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .width(34.dp)
-                .height(3.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.24f))
-        )
-
-        Spacer(Modifier.height(7.dp))
-
+        val wide = maxWidth >= 430.dp
+        val regular = maxWidth >= 350.dp
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left: Rounded-Square Cover Thumbnail with subtle live equalizer dot when playing
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .bouncyClickable(onClick = onExpand),
-                contentAlignment = Alignment.Center
-            ) {
-                ShimmerAsyncImage(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(12.dp)),
-                    model = vm.mediaMetadata?.artworkUri,
-                    contentDescription = stringResource(R.string.common_cover_image),
-                    contentScale = ContentScale.Crop
-                )
-
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = vm.isPlaying,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(3.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.72f))
-                            .padding(horizontal = 4.dp, vertical = 3.dp)
-                    ) {
-                        AnimatedEqualizerBars(
-                            isPlaying = true,
-                            color = Color.White,
-                            height = 8.dp,
-                            barWidth = 2.dp
-                        )
-                    }
-                }
-            }
-
-            // Center: Connected 3-Piece Expressive Transport Pill Group
             Row(
-                modifier = Modifier.height(44.dp),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.weight(1f).bouncyClickable(onClick = onExpand),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val leftShape = RoundedCornerShape(
-                    topStart = 22.dp, bottomStart = 22.dp,
-                    topEnd = 6.dp, bottomEnd = 6.dp
+                ShimmerAsyncImage(
+                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(18.dp)),
+                    model = vm.mediaMetadata?.artworkUri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop
                 )
-                Surface(
-                    modifier = Modifier
-                        .width(50.dp)
-                        .fillMaxHeight()
-                        .bouncyClickable {
-                            vm.seekBack()
-                            scope.launch {
-                                backKick.snapTo(-24f)
-                                backKick.animateTo(
-                                    0f,
-                                    spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)
-                                )
-                            }
-                        },
-                    shape = leftShape,
-                    color = charcoalButton,
-                    contentColor = Color.White.copy(alpha = 0.92f)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = when (vm.seekBackIncrement) {
-                                5000L -> Icons.Rounded.Replay5
-                                10000L -> Icons.Rounded.Replay10
-                                30000L -> Icons.Rounded.Replay30
-                                else -> Icons.Rounded.Replay
-                            },
-                            contentDescription = stringResource(R.string.common_action_seek_back),
-                            modifier = Modifier
-                                .size(22.dp)
-                                .graphicsLayer { rotationZ = backKick.value }
-                        )
-                    }
-                }
-
-                // Center Play/Pause pill with isolated circular progress ring
-                Surface(
-                    modifier = Modifier
-                        .width(54.dp)
-                        .fillMaxHeight()
-                        .bouncyClickable {
-                            if (vm.isPlaying) vm.pause() else vm.play()
-                        },
-                    shape = RoundedCornerShape(centerCorner),
-                    color = palette.miniPlayAccent,
-                    contentColor = palette.miniPlayOnAccent
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        MiniPlayProgressRing(
-                            vm = vm,
-                            ringColor = palette.miniPlayOnAccent,
-                            modifier = Modifier.size(36.dp)
-                        )
-
-                        if (vm.isLoading && !vm.isPlaying) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = palette.miniPlayOnAccent
-                            )
-                        } else {
-                            AnimatedContent(
-                                targetState = vm.isPlaying,
-                                label = "dockPlayPause"
-                            ) { playing ->
-                                Icon(
-                                    imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = stringResource(
-                                        if (playing) R.string.common_action_pause else R.string.common_action_play
-                                    ),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                val rightShape = RoundedCornerShape(
-                    topStart = 6.dp, bottomStart = 6.dp,
-                    topEnd = 22.dp, bottomEnd = 22.dp
-                )
-                Surface(
-                    modifier = Modifier
-                        .width(50.dp)
-                        .fillMaxHeight()
-                        .bouncyClickable {
-                            vm.seekForward()
-                            scope.launch {
-                                fwdKick.snapTo(24f)
-                                fwdKick.animateTo(
-                                    0f,
-                                    spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)
-                                )
-                            }
-                        },
-                    shape = rightShape,
-                    color = charcoalButton,
-                    contentColor = Color.White.copy(alpha = 0.92f)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = when (vm.seekForwardIncrement) {
-                                5000L -> Icons.Rounded.Forward5
-                                10000L -> Icons.Rounded.Forward10
-                                30000L -> Icons.Rounded.Forward30
-                                else -> Icons.Rounded.Forward
-                            },
-                            contentDescription = stringResource(R.string.common_action_seek_forward),
-                            modifier = Modifier
-                                .size(22.dp)
-                                .graphicsLayer { rotationZ = fwdKick.value }
-                        )
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                    Text(vm.mediaMetadata?.title?.toString().orEmpty(),
+                        style = MaterialTheme.typography.titleSmall, color = colors.onSurface,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(vm.mediaMetadata?.subtitle?.toString().orEmpty(),
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(5.dp))
+                    Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+                        val y = size.height / 2
+                        val end = size.width - y
+                        val fraction = progress.value.coerceIn(0f, 1f)
+                        drawLine(colors.onSurface.copy(alpha = 0.15f), Offset(y,y), Offset(end,y), size.height, StrokeCap.Round)
+                        drawLine(colors.onSurface, Offset(y,y), Offset(y + (end-y)*fraction,y), size.height, StrokeCap.Round)
                     }
                 }
             }
-
-            // Right: Circular Sleep Timer Button
-            Surface(
-                modifier = Modifier
-                    .size(44.dp)
-                    .bouncyClickable(onClick = onSleepClick),
-                shape = CircleShape,
-                color = if (sleepTimerActive) palette.miniPlayAccent else charcoalButton,
-                contentColor = if (sleepTimerActive) palette.miniPlayOnAccent else Color.White.copy(alpha = 0.90f)
+            if (wide || (regular && !sleepTimerActive)) TransportAction(onClick = { vm.seekBack() }) {
+                Icon(when (vm.seekBackIncrement) {
+                    5000L -> Icons.Rounded.Replay5
+                    10000L -> Icons.Rounded.Replay10
+                    30000L -> Icons.Rounded.Replay30
+                    else -> Icons.Rounded.Replay
+                }, stringResource(R.string.common_action_seek_back))
+            }
+            TransportAction(
+                onClick = { if (vm.isPlaying) vm.pause() else vm.play() },
+                shape = RoundedCornerShape(radius.coerceAtLeast(0.dp)),
+                container = accent, foreground = palette.miniPlayOnAccent
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Bedtime,
-                        contentDescription = stringResource(R.string.common_sleep_timer),
-                        modifier = Modifier.size(20.dp)
-                    )
+                if (vm.isLoading && !vm.isPlaying) {
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp,
+                        color = palette.miniPlayOnAccent)
+                } else {
+                    Icon(if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        stringResource(if (vm.isPlaying) R.string.common_action_pause else R.string.common_action_play),
+                        Modifier.size(28.dp))
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun MiniPlayProgressRing(
-    vm: MediaPlayerViewModel,
-    ringColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val progressState = vm.getProgressState()
-    val progress = progressState.value.coerceIn(0f, 1f)
-
-    Canvas(modifier = modifier) {
-        val strokePx = 2.2.dp.toPx()
-        val inset = strokePx / 2f
-        val arcSize = Size(size.width - strokePx, size.height - strokePx)
-        val topLeft = Offset(inset, inset)
-
-        drawArc(
-            color = ringColor.copy(alpha = 0.28f),
-            startAngle = 0f,
-            sweepAngle = 360f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokePx, cap = StrokeCap.Round)
-        )
-
-        if (progress > 0f) {
-            drawArc(
-                color = ringColor,
-                startAngle = -90f,
-                sweepAngle = 360f * progress,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round)
-            )
+            TransportAction(onClick = { vm.seekForward() }) {
+                Icon(when (vm.seekForwardIncrement) {
+                    5000L -> Icons.Rounded.Forward5
+                    10000L -> Icons.Rounded.Forward10
+                    30000L -> Icons.Rounded.Forward30
+                    else -> Icons.Rounded.Forward
+                }, stringResource(R.string.common_action_seek_forward))
+            }
+            if (wide || sleepTimerActive) TransportAction(
+                onClick = onSleepClick,
+                container = if (sleepTimerActive) colors.primaryContainer else Color.Transparent,
+                foreground = if (sleepTimerActive) colors.onPrimaryContainer else colors.onSurface
+            ) {
+                Icon(Icons.Rounded.Bedtime, stringResource(R.string.common_sleep_timer), Modifier.size(21.dp))
+            }
         }
     }
 }
