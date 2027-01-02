@@ -17,6 +17,7 @@ import app.podiumpodcasts.podium.manager.PodcastManager
 import coil3.compose.AsyncImagePainter
 import coil3.toBitmap
 import com.materialkolor.ktx.themeColorOrNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -53,6 +54,23 @@ class PodcastPreviewViewModel(
 
     init {
         viewModelScope.launch {
+            // Apple charts only give an id: the feed address needs one more request
+            if(podcastPreview.fetchUrl.startsWith("itunes-lookup:")) {
+                state = PodcastPreviewState.Loading()
+                try {
+                    podcastPreview.fetchUrl = ApplePodcastClient().lookup.getRssFeedUrl(
+                        id = podcastPreview.fetchUrl.removePrefix("itunes-lookup:")
+                    )
+                    state = PodcastPreviewState.Idle()
+                } catch(e: CancellationException) {
+                    throw e
+                } catch(e: Exception) {
+                    e.printStackTrace()
+                    state = PodcastPreviewState.Error(e.toString())
+                    return@launch
+                }
+            }
+
             duplicate = db.podcasts().getSync(
                 origin = podcastPreview.fetchUrl
             )

@@ -82,23 +82,6 @@ class DiscoverViewModel : ViewModel() {
         DiscoverSource.PODVERSE_TOP, DiscoverSource.FYYD -> "${source.name}:${topic.name}"
     }
 
-    fun clickPodcastPreview(preview: PodcastPreviewModel) {
-        if (preview.fetchUrl.startsWith("itunes-lookup:")) {
-            viewModelScope.launch {
-                try {
-                    preview.fetchUrl = applePodcastClient.lookup.getRssFeedUrl(
-                        id = preview.fetchUrl.replaceFirst("itunes-lookup:", "")
-                    )
-                    previewBottomSheetState.show(preview)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        } else {
-            previewBottomSheetState.show(preview)
-        }
-    }
-
     fun loadCurrent(
         countryCode: String,
         forceRefresh: Boolean = false

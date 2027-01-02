@@ -27,8 +27,8 @@ enum class DiscoverSource(
     val shortLabel: String,
     val attribution: String
 ) {
-    CHAPTERS_AND_CC("Chapters & CC", "Podcasting 2.0 · Chapters & Transcripts via Podverse"),
-    APPLE_CHARTS("Apple Charts", "Regional charts via Apple Podcasts"),
+    APPLE_CHARTS("Top charts", "Regional charts via Apple Podcasts"),
+    CHAPTERS_AND_CC("Chapters & transcripts", "Podcasting 2.0 · Chapters & Transcripts via Podverse"),
     PODVERSE_TOP("Podverse", "Open Podcasting 2.0 charts via Podverse"),
     FYYD("fyyd", "Open independent directory via fyyd.de")
 }

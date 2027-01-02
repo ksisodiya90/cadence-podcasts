@@ -33,16 +33,9 @@ fun StateDisplayingToggleButton(
 ) {
     val clamped = state.coerceIn(0f, 1f)
     val showProgress = clamped > minimumState && clamped < 0.99f
-    val progressTrackColor = if (checked) {
-        colors.checkedContentColor.copy(alpha = 0.24f)
-    } else {
-        colors.checkedContainerColor.copy(alpha = 0.28f)
-    }
-    val progressFillColor = if (checked) {
-        colors.checkedContentColor.copy(alpha = 0.85f)
-    } else {
-        colors.checkedContainerColor
-    }
+    val progressColor = if (checked) colors.checkedContentColor else colors.contentColor
+    val progressTrackColor = progressColor.copy(alpha = 0.24f)
+    val progressFillColor = progressColor.copy(alpha = 0.85f)
 
     ToggleButton(
         checked = checked,
@@ -53,7 +46,8 @@ fun StateDisplayingToggleButton(
                 val barHeight = 3.dp.toPx()
                 val insetX = 14.dp.toPx()
                 val trackW = (size.width - insetX * 2f).coerceAtLeast(0f)
-                val y = size.height - barHeight - 2.dp.toPx()
+                // The touch area is taller than the visible button: keep the bar inside the button
+                val y = size.height - barHeight - 8.dp.toPx()
                 val radius = androidx.compose.ui.geometry.CornerRadius(barHeight / 2f, barHeight / 2f)
                 drawRoundRect(
                     color = progressTrackColor,
