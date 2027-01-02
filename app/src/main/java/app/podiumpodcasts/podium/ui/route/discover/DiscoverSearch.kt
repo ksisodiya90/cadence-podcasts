@@ -101,10 +101,12 @@ fun DiscoverSearch(
     )
 
     AppBarWithSearch(
+        modifier = Modifier.padding(start = 8.dp),
         state = searchBarState,
         colors = appBarWithSearchColors,
         inputField = {
             CommonSearchInputField(
+                modifier = Modifier.fillMaxWidth(),
                 enabled = searchBarState.currentValue == SearchBarValue.Expanded,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
@@ -279,7 +281,10 @@ private fun SearchContent(
 
             is DiscoverSearchState.Error -> {
                 ErrorLayout {
-                    Text(state.error)
+                    Text(
+                        text = stringResource(R.string.layout_error_load_podcasts),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }

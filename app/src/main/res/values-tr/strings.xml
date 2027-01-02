@@ -31,7 +31,6 @@
     <string name="common_action_toggle_playback_speed">Oynatma hızını değiştir</string>
     <string name="common_action_unsubscribe">Abonelikten çık</string>
     <string name="common_action_wait">Bekle</string>
-    <string name="common_action_yes">Evet</string>
     <string name="common_are_you_sure">Emin misin?</string>
     <string name="common_audio_file">Ses dosyası</string>
     <string name="common_author">Yazar</string>
@@ -55,7 +54,7 @@
     <string name="common_search">Ara</string>
     <string name="common_size">Boyut</string>
     <string name="common_sleep_timer">Uyku Zamanlayıcısı</string>
-    <string name="common_sleep_timer_off">kapalı</string>
+    <string name="common_sleep_timer_off">Kapalı</string>
     <string name="common_source">Kaynak</string>
     <string name="common_state">Durum</string>
     <string name="common_state_played">Dinlendi</string>
@@ -188,7 +187,6 @@
     <string name="route_subscriptions">Abonelikler</string>
     <string name="system_lists_favorites_label">Favoriler</string>
     <string name="system_lists_hear_later_label">Daha sonra dinle</string>
-    <string name="template_elements">%1$d öge</string>
     <string name="template_min">%1$d dk</string>
     <string name="template_seconds">%1$d saniye</string>
     <string name="topic_all">Tümü</string>
@@ -280,4 +278,10 @@
     <string name="route_home_hero_page_indicator">%1$d / %2$d</string>
     <string name="database_export_retry">Yedeklemeyi yeniden dene</string>
     <string name="database_export_failed">Yedek oluşturulamadı veya paylaşılamadı. Yeniden denemek için dokun.</string>
+    <string name="dialog_add_to_list_title">Listeye ekle</string>
+    <string name="layout_error_load_podcasts">Podcast\'ler yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d öge</item>
+        <item quantity="other">%1$d öge</item>
+    </plurals>
 </resources>

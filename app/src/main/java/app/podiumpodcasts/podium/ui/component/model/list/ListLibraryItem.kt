@@ -1,5 +1,7 @@
 package app.podiumpodcasts.podium.ui.component.model.list
 
+import app.podiumpodcasts.podium.R
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -93,7 +95,7 @@ fun ListLibraryItem(
         list.getImageUrls().filter { it.isNotBlank() }.take(3)
     }
     val palette = rememberFolderPalette(seed = list.id + list.name.hashCode(), isDark = isDark)
-    val outerShape = RoundedCornerShape(26.dp)
+    val outerShape = RoundedCornerShape(24.dp)
     val flapShape = RoundedCornerShape(
         topStart = 18.dp,
         topEnd = 18.dp,
@@ -210,8 +212,7 @@ fun ListLibraryItem(
 
             val subtitle = when (list.itemCount) {
                 0 -> "Empty folder"
-                1 -> "1 item"
-                else -> "${list.itemCount} items"
+                else -> pluralStringResource(R.plurals.item_count, list.itemCount, list.itemCount)
             }
             Text(
                 text = subtitle,
@@ -234,16 +235,16 @@ private fun PeekingCover(
             .rotate(rotation)
             .shadow(
                 elevation = 6.dp,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 clip = false
             ),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         AsyncImage(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(14.dp)),
+                .clip(RoundedCornerShape(16.dp)),
             model = url,
             contentScale = ContentScale.Crop,
             contentDescription = null

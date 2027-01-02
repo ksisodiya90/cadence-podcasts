@@ -822,7 +822,7 @@ private fun ImmersiveShowEpisodeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .bouncyClickable(pressedScale = 0.98f, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -831,7 +831,7 @@ private fun ImmersiveShowEpisodeRow(
         AsyncImage(
             modifier = Modifier
                 .size(52.dp)
-                .clip(RoundedCornerShape(14.dp)),
+                .clip(RoundedCornerShape(16.dp)),
             model = episode.imageUrl,
             contentScale = ContentScale.Crop,
             contentDescription = episode.title
@@ -1077,7 +1077,7 @@ fun LazyListScope.podcastDetailViewInfoDestination(
                     ) {
                         Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Add to Folder", style = Typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                        Text("Add to folder", style = Typography.labelLarge.copy(fontWeight = FontWeight.Bold))
                     }
                 }
 

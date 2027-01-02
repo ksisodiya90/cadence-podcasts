@@ -68,7 +68,7 @@ fun DeleteConfirmationDialog(
                     contentColor = MaterialTheme.colorScheme.onError
                 )
             ) {
-                Text(stringResource(R.string.common_action_yes))
+                Text(stringResource(R.string.common_action_delete))
             }
         }
     )

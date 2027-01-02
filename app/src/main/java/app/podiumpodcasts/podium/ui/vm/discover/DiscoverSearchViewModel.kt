@@ -22,7 +22,7 @@ interface DiscoverSearchState {
         val result: List<PodcastPreviewModel>
     ) : DiscoverSearchState
 
-    data class Error(val error: String) : DiscoverSearchState
+    data object Error : DiscoverSearchState
 }
 
 class DiscoverSearchViewModel(
@@ -67,7 +67,7 @@ class DiscoverSearchViewModel(
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                DiscoverSearchState.Error(e.message ?: "Search failed")
+                DiscoverSearchState.Error
             }
             ensureActive()
             if (generation == searchGeneration) state.value = nextState

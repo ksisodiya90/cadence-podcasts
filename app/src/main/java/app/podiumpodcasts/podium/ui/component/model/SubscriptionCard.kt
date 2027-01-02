@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.component.model
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -12,7 +13,7 @@ import app.podiumpodcasts.podium.api.db.model.PodcastSubscriptionBundle
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SubscriptionCard(
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.width(112.dp),
     bundle: PodcastSubscriptionBundle,
     onClick: () -> Unit
 ) {

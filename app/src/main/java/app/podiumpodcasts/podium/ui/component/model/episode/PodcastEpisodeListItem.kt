@@ -195,7 +195,7 @@ fun PodcastEpisodeListItem(
         }
     }
 
-    val cardShape = RoundedCornerShape(26.dp)
+    val cardShape = RoundedCornerShape(24.dp)
 
     Surface(
         modifier = modifier
@@ -223,11 +223,11 @@ fun PodcastEpisodeListItem(
                     app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage(
                         modifier = Modifier
                             .size(50.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .border(
                                 width = 0.75.dp,
                                 color = cardPalette.titleColor.copy(alpha = 0.12f),
-                                shape = RoundedCornerShape(14.dp)
+                                shape = RoundedCornerShape(16.dp)
                             ),
                         model = bundle.episode.imageUrl,
                         contentScale = ContentScale.Crop,
@@ -352,7 +352,7 @@ fun PodcastEpisodeListItem(
                             checkedContainerColor = cardPalette.playButtonPlayedBg,
                             checkedContentColor = cardPalette.playButtonFg
                         ),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                     )
                 }
 

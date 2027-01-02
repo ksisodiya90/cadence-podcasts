@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.route.library
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -195,11 +196,7 @@ fun LibraryRoute(
                     containerColor = if (isDark) Color(0xFF1F3048) else Color(0xFFDCE8FF),
                     contentColor = if (isDark) Color(0xFFD7E6FF) else Color(0xFF16325C),
                     title = stringResource(R.string.route_downloads),
-                    subtitle = when (val c = downloadsPager.itemCount) {
-                        0 -> "0 items"
-                        1 -> "1 item"
-                        else -> "$c items"
-                    },
+                    subtitle = downloadsPager.itemCount.let { pluralStringResource(R.plurals.item_count, it, it) },
                     onClick = onClickDownloads,
                     heroVisual = {
                         Icon(
@@ -221,18 +218,14 @@ fun LibraryRoute(
                     shape = sunnyShape,
                     containerColor = if (isDark) Color(0xFF442232) else Color(0xFFFDE0EC),
                     contentColor = if (isDark) Color(0xFFFFD8E8) else Color(0xFF5D1C3A),
-                    title = "Liked",
-                    subtitle = when (favCount) {
-                        0 -> "0 items"
-                        1 -> "1 item"
-                        else -> "$favCount items"
-                    },
+                    title = stringResource(R.string.system_lists_favorites_label),
+                    subtitle = pluralStringResource(R.plurals.item_count, favCount, favCount),
                     onClick = { onClickList(SystemLists.FAVORITES.id) },
                     heroVisual = {
                         if (favImages.isEmpty()) {
                             Icon(
                                 imageVector = Icons.Rounded.Favorite,
-                                contentDescription = "Liked",
+                                contentDescription = null,
                                 modifier = Modifier.size(30.dp)
                             )
                         } else {
@@ -493,8 +486,8 @@ private fun StackedMiniCovers(urls: List<String>) {
                     .offset(x = (-16).dp, y = 2.dp)
                     .rotate(-10f)
                     .size(34.dp)
-                    .shadow(3.dp, RoundedCornerShape(9.dp))
-                    .clip(RoundedCornerShape(9.dp)),
+                    .shadow(3.dp, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp)),
                 model = urls[1],
                 contentScale = ContentScale.Crop,
                 contentDescription = null
@@ -506,8 +499,8 @@ private fun StackedMiniCovers(urls: List<String>) {
                     .offset(x = 16.dp, y = 2.dp)
                     .rotate(10f)
                     .size(34.dp)
-                    .shadow(3.dp, RoundedCornerShape(9.dp))
-                    .clip(RoundedCornerShape(9.dp)),
+                    .shadow(3.dp, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp)),
                 model = urls[2],
                 contentScale = ContentScale.Crop,
                 contentDescription = null
@@ -516,8 +509,8 @@ private fun StackedMiniCovers(urls: List<String>) {
         AsyncImage(
             modifier = Modifier
                 .size(38.dp)
-                .shadow(4.dp, RoundedCornerShape(10.dp))
-                .clip(RoundedCornerShape(10.dp)),
+                .shadow(4.dp, RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp)),
             model = urls[0],
             contentScale = ContentScale.Crop,
             contentDescription = null
@@ -703,7 +696,7 @@ private fun CreateFolderPocketTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()

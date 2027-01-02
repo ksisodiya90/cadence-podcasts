@@ -1,5 +1,9 @@
 package app.podiumpodcasts.podium.ui.dialog.bottomsheet
 
+import app.podiumpodcasts.podium.ui.theme.Typography
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +49,13 @@ fun SaveToListBottomSheet(
             onDismiss()
         }
     ) {
+        Text(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+            text = stringResource(R.string.dialog_add_to_list_title),
+            style = Typography.headlineMediumEmphasized,
+            textAlign = TextAlign.Center
+        )
+
         LazyColumn(
             Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(24.dp),
@@ -78,8 +89,9 @@ fun SaveToListBottomSheet(
                         },
                         supportingContent = {
                             Text(
-                                text = stringResource(
-                                    R.string.template_elements,
+                                text = pluralStringResource(
+                                    R.plurals.item_count,
+                                    item.list.itemCount,
                                     item.list.itemCount
                                 )
                             )

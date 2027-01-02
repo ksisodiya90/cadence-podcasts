@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommonSearchInputField(
+    modifier: Modifier = Modifier,
     enabled: Boolean,
     textFieldState: TextFieldState,
     searchBarState: SearchBarState,
@@ -35,6 +36,7 @@ fun CommonSearchInputField(
     )
 
     SearchBarDefaults.InputField(
+        modifier = modifier,
         enabled = enabled,
         textFieldState = textFieldState,
         searchBarState = searchBarState,

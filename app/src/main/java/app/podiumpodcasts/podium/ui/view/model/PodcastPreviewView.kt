@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.view.model
 
+import app.podiumpodcasts.podium.ui.component.common.SwitchableDynamicMaterialExpressiveTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -71,7 +72,6 @@ import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.vm.PodcastPreviewState
 import app.podiumpodcasts.podium.ui.vm.PodcastPreviewViewModel
 import coil3.compose.AsyncImagePainter
-import com.materialkolor.DynamicMaterialExpressiveTheme
 import dev.chrisbanes.haze.hazeEffect
 
 @OptIn(
@@ -100,9 +100,9 @@ fun PodcastPreviewView(
         onOpenPodcast(vm.duplicate!!)
     }
 
-    DynamicMaterialExpressiveTheme(
-        seedColor = vm.seedColor ?: MaterialTheme.colorScheme.primary,
-        animate = true
+    SwitchableDynamicMaterialExpressiveTheme(
+        enable = true,
+        seedColor = vm.seedColor ?: MaterialTheme.colorScheme.primary
     ) {
         Surface(
             Modifier.fillMaxSize()

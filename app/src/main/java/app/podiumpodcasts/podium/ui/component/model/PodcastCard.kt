@@ -1,12 +1,14 @@
 package app.podiumpodcasts.podium.ui.component.model
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -26,59 +28,56 @@ import app.podiumpodcasts.podium.ui.theme.Typography
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PodcastCard(
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.width(112.dp),
     podcast: PodcastModel,
     badge: @Composable () -> Unit = { },
     onClick: () -> Unit
 ) {
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center
-    ) {
-        Box {
-            Column(
+    Box(modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .clickable { onClick() }
+                .padding(8.dp)
+        ) {
+            ShimmerAsyncImage(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onClick() }
-                    .padding(8.dp)
-                    .width(96.dp)
-            ) {
-                ShimmerAsyncImage(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(RoundedCornerShape(8.dp)),
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(16.dp)),
 
-                    model = podcast.imageUrl,
-                    contentDescription = null,
+                model = podcast.imageUrl,
+                contentDescription = null,
 
-                    contentScale = ContentScale.Crop
-                )
+                contentScale = ContentScale.Crop
+            )
 
-                Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-                Text(
-                    text = podcast.fetchTitle(),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = Typography.titleSmallEmphasized
-                )
+            Text(
+                text = podcast.fetchTitle(),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = Typography.titleSmallEmphasized
+            )
 
-                Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(4.dp))
 
-                Text(
-                    text = podcast.author,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = Typography.labelMedium
-                )
-            }
+            Text(
+                text = podcast.author,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = Typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-            Box(
-                Modifier.align(Alignment.TopEnd)
-            ) {
-                badge()
-            }
+        Box(
+            Modifier.align(Alignment.TopEnd)
+        ) {
+            badge()
         }
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Restore
@@ -78,7 +77,6 @@ fun PodcastSettingsView(
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     BackButton(
-                        icon = Icons.Rounded.Close,
                         onClick = onBack
                     )
                 },

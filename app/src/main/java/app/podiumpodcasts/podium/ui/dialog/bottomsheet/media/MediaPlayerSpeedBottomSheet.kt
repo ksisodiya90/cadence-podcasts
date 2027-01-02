@@ -44,7 +44,6 @@ import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.theme.googleSansCode
 import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
-import java.util.Locale
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -83,7 +82,7 @@ fun MediaPlayerSpeedBottomSheet(
                 Spacer(Modifier.width(12.dp))
 
                 Text(
-                    text = String.format(Locale.US, "%.2fx", speed),
+                    text = speedLabel(speed),
                     color = MaterialTheme.colorScheme.primary,
                     style = Typography.headlineMediumEmphasized.copy(
                         fontFamily = googleSansCode(),
@@ -129,13 +128,8 @@ fun MediaPlayerSpeedBottomSheet(
                         contentColor = fg
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            val label = if (preset % 1f == 0f) {
-                                String.format(Locale.US, "%.0fx", preset)
-                            } else {
-                                String.format(Locale.US, "%.2gx", preset)
-                            }
                             Text(
-                                text = label,
+                                text = speedLabel(preset),
                                 style = Typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
@@ -165,7 +159,7 @@ fun MediaPlayerSpeedBottomSheet(
                     .bouncyClickable(pressedScale = 0.97f) {
                         vm.setSkipSilence(!vm.skipSilenceEnabled)
                     },
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 Row(
@@ -221,3 +215,5 @@ fun MediaPlayerSpeedBottomSheet(
         }
     }
 }
+
+private fun speedLabel(speed: Float) = "${speed.toString().removeSuffix(".0")}x"

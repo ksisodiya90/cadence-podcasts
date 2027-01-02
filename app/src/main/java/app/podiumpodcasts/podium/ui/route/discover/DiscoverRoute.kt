@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.route.discover
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -325,7 +326,7 @@ fun DiscoverRoute(
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Text(
-                                        text = state.error,
+                                        text = stringResource(R.string.layout_error_load_podcasts),
                                         textAlign = TextAlign.Center,
                                         style = Typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -414,9 +415,9 @@ private fun DiscoverFilterPill(
         contentColor = fg
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp),
+            modifier = Modifier.widthIn(min = 48.dp).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)
         ) {
             if (leadingIcon != null) leadingIcon()
             Text(
