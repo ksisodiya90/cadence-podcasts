@@ -1,6 +1,9 @@
 package app.podiumpodcasts.podium.ui.route.home
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +53,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,6 +101,7 @@ import app.podiumpodcasts.podium.ui.vm.home.LocallyAvailableViewModel
 import app.podiumpodcasts.podium.ui.vm.home.NewEpisodesViewModel
 import app.podiumpodcasts.podium.ui.vm.home.SubscriptionsViewModel
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(
     ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class,
@@ -298,7 +303,7 @@ fun HomeRoute(
                             Spacer(Modifier.height(28.dp))
 
                             Button(
-                                modifier = Modifier.bouncyClickable(onClick = onClickDiscover),
+                                modifier = Modifier.height(52.dp),
                                 onClick = onClickDiscover
                             ) {
                                 Icon(
@@ -308,6 +313,9 @@ fun HomeRoute(
                                 )
                                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                                 Text(stringResource(R.string.route_discover))
+                            }
+                            androidx.compose.material3.TextButton(onClick = onClickAddPodcast) {
+                                Text(stringResource(R.string.route_add_podcast))
                             }
                         }
                     )
@@ -382,6 +390,68 @@ fun HomeRoute(
                         }
                     }
 
+                    val inlineNewEpisodes = buildList {
+                        val total = newEpisodesPager.itemCount.coerceAtMost(8)
+                        for (i in 0 until total) {
+                            val item = newEpisodesPager[i] ?: continue
+                            if (item.episode.id != heroLeadId) {
+                                add(item)
+                                if (size == 4) break
+                            }
+                        }
+                    }
+
+                    if (inlineNewEpisodes.isNotEmpty()) item(
+                        key = "NEW_EPISODES"
+                    ) {
+                        Section(
+                            modifier = Modifier.animateItem(),
+                            title = stringResource(R.string.route_new_episodes),
+                            badge = {
+                                Badge {
+                                    Text(text = inlineNewEpisodes.size.toString())
+                                }
+                            },
+                            onClickExpand = onClickNewEpisodes
+                        ) {
+                            val count = inlineNewEpisodes.size
+
+                            Column(
+                                Modifier.padding(horizontal = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                inlineNewEpisodes.forEachIndexed { idx, item ->
+                                    PodcastEpisodeListItem(
+                                        bundle = item,
+                                        index = idx,
+                                        count = count,
+                                        onClick = { onClickEpisode(item.episode) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (subscriptionsPager.itemCount > 0) item(
+                        key = "SUBSCRIPTIONS"
+                    ) {
+                        SectionCarousel(
+                            modifier = Modifier.animateItem(),
+                            title = stringResource(R.string.route_subscriptions),
+                            onClickExpand = onClickSubscriptions
+                        ) {
+                            items(subscriptionsPager.itemCount) {
+                                val bundle = subscriptionsPager[it] ?: return@items
+
+                                SubscriptionCard(
+                                    modifier = Modifier.animateItem(),
+                                    bundle = bundle,
+                                    onClick = { onClickPodcast(bundle.podcast.origin) }
+                                )
+                            }
+                        }
+                    }
+
                     item(key = "TRENDING_ON_HOME") {
                         val homeContext = LocalContext.current
                         val disableApple by settingsRepository.privacy.disableApplePodcastsApi.collectAsState(false)
@@ -447,68 +517,6 @@ fun HomeRoute(
                         }
                     }
 
-                    val inlineNewEpisodes = buildList {
-                        val total = newEpisodesPager.itemCount.coerceAtMost(8)
-                        for (i in 0 until total) {
-                            val item = newEpisodesPager[i] ?: continue
-                            if (item.episode.id != heroLeadId) {
-                                add(item)
-                                if (size == 4) break
-                            }
-                        }
-                    }
-
-                    if (inlineNewEpisodes.isNotEmpty()) item(
-                        key = "NEW_EPISODES"
-                    ) {
-                        Section(
-                            modifier = Modifier.animateItem(),
-                            title = stringResource(R.string.route_new_episodes),
-                            badge = {
-                                Badge {
-                                    Text(text = inlineNewEpisodes.size.toString())
-                                }
-                            },
-                            onClickExpand = onClickNewEpisodes
-                        ) {
-                            val count = inlineNewEpisodes.size
-
-                            Column(
-                                Modifier.padding(horizontal = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                inlineNewEpisodes.forEachIndexed { idx, item ->
-                                    PodcastEpisodeListItem(
-                                        bundle = item,
-                                        index = idx,
-                                        count = count,
-                                        onClick = { onClickEpisode(item.episode) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (subscriptionsPager.itemCount > 0) item(
-                        key = "SUBSCRIPTIONS"
-                    ) {
-                        SectionCarousel(
-                            modifier = Modifier.animateItem(),
-                            title = stringResource(R.string.route_subscriptions),
-                            onClickExpand = onClickSubscriptions
-                        ) {
-                            items(subscriptionsPager.itemCount) {
-                                val bundle = subscriptionsPager[it] ?: return@items
-
-                                SubscriptionCard(
-                                    modifier = Modifier.animateItem(),
-                                    bundle = bundle,
-                                    onClick = { onClickPodcast(bundle.podcast.origin) }
-                                )
-                            }
-                        }
-                    }
-
                     if (locallyAvailablePager.itemCount > 0) item(
                         key = "LOCALLY_AVAILABLE"
                     ) {
@@ -534,11 +542,21 @@ fun HomeRoute(
     }
 }
 
-/**
- * Full-bleed edge-to-edge Hero Featured Episode Carousel:
- * Truly centered `1 of N` pill badge, full-bleed cover blending smoothly into vibrant show color,
- * centered show + episode title + description, bold dark `▶ X left` pill + `⋯` circle.
- */
+/** Uses the player's progress once it knows the duration (it reports 1 ms until then), else the saved position. */
+internal fun heroProgress(live: Float?, playerDurationMs: Long, savedSeconds: Int, episodeSeconds: Int): Float = when {
+    live != null && playerDurationMs > 1L -> live
+    episodeSeconds > 0 -> savedSeconds.toFloat() / episodeSeconds
+    else -> 0f
+}.coerceIn(0f, 1f)
+
+@Composable
+private fun HeroProgressBar(progress: () -> Float, color: Color, trackColor: Color) {
+    Box(Modifier.fillMaxWidth(0.74f).height(5.dp).clip(CircleShape).background(trackColor)) {
+        Box(Modifier.fillMaxWidth(progress()).height(5.dp).clip(CircleShape).background(color))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HomeHeroEpisodeCarousel(
     bundles: List<PodcastEpisodeBundle>,
@@ -584,13 +602,30 @@ private fun HomeHeroEpisodeCarousel(
             val isCurrent = playerVm.metadataEpisodeId == episode.id
             val isPlayingThis = isCurrent && playerVm.isPlaying
 
-            val timeLabel = remember(episode.duration, bundle.playState?.state) {
-                formatEpisodePlayTime(
-                    context = context,
-                    duration = episode.duration,
-                    state = bundle.playState?.state ?: 0
-                )
+            val savedSeconds = bundle.playState?.state ?: 0
+            val liveProgress = if (isCurrent) playerVm.getProgressState() else null
+            // Live progress changes 10 times a second: read it only through this lambda, so the
+            // card recomposes when a label changes and not on every tick.
+            val progress = {
+                heroProgress(liveProgress?.value, playerVm.currentDuration, savedSeconds, episode.duration)
             }
+            val inProgress by remember(liveProgress, savedSeconds, episode.duration) {
+                derivedStateOf { progress().let { it > 0f && it < 1f } }
+            }
+            val timeLabel by remember(liveProgress, savedSeconds, episode.duration) {
+                derivedStateOf {
+                    formatEpisodePlayTime(
+                        context = context,
+                        duration = episode.duration,
+                        state = (progress() * episode.duration).roundToInt()
+                    )
+                }
+            }
+            val actionLabel = stringResource(when {
+                isPlayingThis -> R.string.common_action_pause
+                inProgress -> R.string.home_continue_episode
+                else -> R.string.common_action_play
+            })
 
             Column(
                 modifier = Modifier
@@ -603,7 +638,7 @@ private fun HomeHeroEpisodeCarousel(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(1.30f)
+                        .aspectRatio(1.60f)
                 ) {
                     ShimmerAsyncImage(
                         modifier = Modifier.fillMaxSize(),
@@ -696,14 +731,21 @@ private fun HomeHeroEpisodeCarousel(
 
                     Spacer(Modifier.height(16.dp))
 
-                    // Signature Bold Dark Play Pill + Circular More Details Button
+                    if (inProgress) {
+                        HeroProgressBar(
+                            progress = progress,
+                            color = palette.transportCenterContainer,
+                            trackColor = palette.onBackdrop.copy(alpha = 0.20f)
+                        )
+                        Spacer(Modifier.height(14.dp))
+                    }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
                             modifier = Modifier
-                                .height(46.dp)
+                                .height(52.dp)
                                 .bouncyClickable {
                                     if (!isCurrent) {
                                         playerVm.play(context, bundle)
@@ -716,8 +758,8 @@ private fun HomeHeroEpisodeCarousel(
                                     }
                                 },
                             shape = CircleShape,
-                            color = palette.darkChipContainer,
-                            contentColor = palette.darkChipContent
+                            color = palette.transportCenterContainer,
+                            contentColor = palette.transportCenterContent
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 22.dp),
@@ -726,13 +768,11 @@ private fun HomeHeroEpisodeCarousel(
                             ) {
                                 Icon(
                                     imageVector = if (isPlayingThis) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = stringResource(
-                                        if (isPlayingThis) R.string.common_action_pause else R.string.common_action_play
-                                    ),
+                                    contentDescription = null,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = if (isPlayingThis) "Pause · $timeLabel" else timeLabel,
+                                    text = "$actionLabel · $timeLabel",
                                     style = Typography.labelLarge.copy(
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 14.sp
@@ -743,7 +783,7 @@ private fun HomeHeroEpisodeCarousel(
 
                         Surface(
                             modifier = Modifier
-                                .size(46.dp)
+                                .size(52.dp)
                                 .bouncyClickable { onOpenEpisode(episode) },
                             shape = CircleShape,
                             color = palette.darkChipContainer.copy(alpha = 0.28f),
@@ -798,18 +838,24 @@ private fun HomeHeroEpisodeCarousel(
                     contentColor = Color.White,
                     border = overlayPillBorder
                 ) {
-                    Text(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        text = stringResource(
-                            R.string.route_home_hero_page_indicator,
-                            pagerState.currentPage + 1,
-                            bundles.size
-                        ),
-                        style = Typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp
-                        )
-                    )
+                    val pageLabel = stringResource(R.string.route_home_hero_page_indicator,
+                        pagerState.currentPage + 1, bundles.size)
+                    Row(
+                        modifier = Modifier.semantics { contentDescription = pageLabel }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        repeat(bundles.size) { index ->
+                            val active = index == pagerState.currentPage
+                            val length by animateDpAsState(
+                                if (active) 22.dp else 6.dp,
+                                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                label = "featuredPage"
+                            )
+                            Box(Modifier.width(length.coerceAtLeast(4.dp)).height(6.dp)
+                                .clip(CircleShape).background(Color.White.copy(alpha = if (active) 1f else 0.5f)))
+                        }
+                    }
                 }
             }
 

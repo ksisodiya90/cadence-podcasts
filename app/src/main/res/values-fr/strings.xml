@@ -271,4 +271,9 @@
     <string name="route_settings_privacy">Confidentialité</string>
     <string name="route_settings_privacy_disable_apple_podcasts_api">Désactiver l\'utilisation de l\'API d\'Apple Podcasts</string>
     <string name="route_settings_privacy_disable_apple_podcasts_api_description">Si cette option est activée, Cadence n\'utilisera plus l\'API d\'Apple Podcasts</string>
+    <string name="home_continue_episode">Reprendre</string>
+    <string name="discover_recent_terms">Recherches récentes</string>
+    <string name="discover_clear_terms">Effacer</string>
+    <string name="discover_try_topic">Explorer un thème</string>
+    <string name="discover_search_hint">Recherchez par titre, créateur ou URL de flux RSS.</string>
 </resources>

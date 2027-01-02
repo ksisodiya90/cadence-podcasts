@@ -19,6 +19,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.TextButton
+import app.podiumpodcasts.podium.ui.vm.discover.Topics
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
@@ -36,10 +42,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +87,15 @@ fun DiscoverSearch(
 
     val vm = viewModel(key = countryCode) { DiscoverSearchViewModel(countryCode, db) }
 
+    val context = LocalContext.current
+    var recent by remember { mutableStateOf(loadSearchHistory(context)) }
+    fun submit(input: String) {
+        val term = input.trim()
+        recent = cleanSearchHistory(listOf(term) + recent)
+        saveSearchHistory(context, recent)
+        vm.search(term, includeApple = includeApple)
+    }
+
     val appBarWithSearchColors = SearchBarDefaults.appBarWithSearchColors(
         searchBarColors = SearchBarDefaults.containedColors(state = searchBarState)
     )
@@ -90,7 +108,7 @@ fun DiscoverSearch(
                 enabled = searchBarState.currentValue == SearchBarValue.Expanded,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
-                onSearch = { vm.search(it, includeApple = includeApple) }
+                onSearch = ::submit
             )
         },
         navigationIcon = navigationIcon,
@@ -104,13 +122,50 @@ fun DiscoverSearch(
                 enabled = searchBarState.currentValue == SearchBarValue.Expanded,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
-                onSearch = { vm.search(it, includeApple = includeApple) }
+                onSearch = ::submit
             )
         },
         colors = appBarWithSearchColors.searchBarColors,
     ) {
         Box(Modifier.fillMaxSize()) {
-            SearchContent(vm = vm)
+            if (textFieldState.text.isBlank() || vm.state.value is DiscoverSearchState.Idle) {
+                val terms = recent.filter { it.contains(textFieldState.text.toString(), ignoreCase = true) }
+                fun choose(term: String) {
+                    textFieldState.setTextAndPlaceCursorAtEnd(term)
+                    submit(term)
+                }
+                LazyColumn(contentPadding = PaddingValues(20.dp)) {
+                    if (terms.isNotEmpty()) {
+                        item {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.discover_recent_terms), style = MaterialTheme.typography.titleMedium)
+                                TextButton(onClick = {
+                                    recent = emptyList()
+                                    saveSearchHistory(context, recent)
+                                }) {
+                                    Text(stringResource(R.string.discover_clear_terms))
+                                }
+                            }
+                        }
+                        items(terms) { term ->
+                            TextButton(onClick = { choose(term) }) { Text(term) }
+                        }
+                    }
+                    item {
+                        Text(stringResource(R.string.discover_try_topic), style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.height(6.dp))
+                        Text(stringResource(R.string.discover_search_hint), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(Topics.entries.drop(1)) { topic ->
+                                val label = stringResource(topic.label)
+                                SuggestionChip(onClick = { choose(label) }, label = { Text(label) })
+                            }
+                        }
+                    }
+                }
+            } else SearchContent(vm = vm)
         }
     }
 
@@ -134,17 +189,7 @@ private fun SearchContent(
         label = "searchState"
     ) { state ->
         when (state) {
-            is DiscoverSearchState.Idle -> {
-                InfoLayout(
-                    icon = Icons.Rounded.Explore,
-                    title = { stringResource(R.string.route_discover_search_title) }
-                ) {
-                    Text(
-                        text = "Search across Apple Podcasts, Podverse, and fyyd.de — or paste any RSS feed URL directly.",
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
+            is DiscoverSearchState.Idle -> Unit
 
             is DiscoverSearchState.Loading -> LoadingLayout()
 

@@ -226,4 +226,9 @@
     <string name="view_podcast_settings_subscription_enable_automatic_downloads_description">Yeni bölümler otomatik olarak indirilecek</string>
     <string name="view_podcast_settings_subscription_enable_notifications">Bildirimleri etkinleştir</string>
     <string name="view_podcast_settings_subscription_enable_notifications_description">Yeni bölümler yayınlandığında bildirim al</string>
+    <string name="home_continue_episode">Devam et</string>
+    <string name="discover_recent_terms">Son aramalar</string>
+    <string name="discover_clear_terms">Temizle</string>
+    <string name="discover_try_topic">Bir konu keşfet</string>
+    <string name="discover_search_hint">Başlığa, içerik üreticisine veya RSS akışı adresine göre ara.</string>
 </resources>

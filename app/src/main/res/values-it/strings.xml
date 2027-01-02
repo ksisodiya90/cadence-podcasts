@@ -273,4 +273,9 @@
     <string name="view_podcast_settings_subscription_enable_automatic_downloads_description">I nuovi episodi saranno scaricati automaticamente</string>
     <string name="view_podcast_settings_subscription_enable_notifications">Abilita notifiche</string>
     <string name="view_podcast_settings_subscription_enable_notifications_description">Ricevi notifiche quando vengono pubblicati nuovi episodi</string>
+    <string name="home_continue_episode">Riprendi</string>
+    <string name="discover_recent_terms">Ricerche recenti</string>
+    <string name="discover_clear_terms">Cancella</string>
+    <string name="discover_try_topic">Esplora un argomento</string>
+    <string name="discover_search_hint">Cerca per titolo, autore o URL del feed RSS.</string>
 </resources>

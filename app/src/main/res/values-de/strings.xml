@@ -287,4 +287,9 @@
     <string name="route_settings_synchronization_enable">Aktivieren</string>
     <string name="route_settings_synchronization_full_synchronize">Vollständige Synchronisation starten</string>
     <string name="route_settings_synchronization_last_synced">Letzter Sync: %1$s</string>
+    <string name="home_continue_episode">Fortsetzen</string>
+    <string name="discover_recent_terms">Letzte Suchanfragen</string>
+    <string name="discover_clear_terms">Löschen</string>
+    <string name="discover_try_topic">Thema entdecken</string>
+    <string name="discover_search_hint">Nach Titel, Autor oder RSS-Feed-URL suchen.</string>
 </resources>
