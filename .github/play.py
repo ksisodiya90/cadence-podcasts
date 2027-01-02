@@ -83,21 +83,29 @@ adb('push','/tmp/podiumDB','/data/local/tmp/live.db')
 print('copy',runas('cp','/data/local/tmp/live.db','databases/podiumDB'))
 print('verified',runas('cat','databases/podiumDB')==open('/tmp/podiumDB','rb').read())
 launch()
-snap('seeded')
-print('db after launch', b'City Sounds' in runas('cat','databases/podiumDB'))
-print('nodes', [n['text'] or n['content-desc'] for n in nodes()])
-if tap('Early trains.*|Walking by.*|On the night bus'): snap('detail')
+w,h=map(int,re.findall(r'(\d+)x(\d+)',sh('wm','size').decode())[-1])
+def hit(x,y):
+    sh('input','tap',int(w*x),int(h*y))
+hit(.5,.935)
+snap('explore',5)
+hit(.28,.935)
+time.sleep(2)
 if tap('Play|Resume|.*left|3m|3:00|Play episode|.*min'):
-    snap('playing',4)
-    sh('input','swipe',485,2060,485,500,450)
-    snap('expanded')
-    for l in ['Up Next','Sleep timer','Chapters.*','Transcript.*','1(\\.0)?x']:
-        visit(l,l.split()[0])
+    time.sleep(3)
+    hit(.1,.94)
+    snap('fullPlayer',3)
+    print('player',[(n['text'] or n['content-desc'],n['bounds']) for n in nodes() if n['text'] or n['content-desc']])
+    for label,name in [('Up Next.*','queue'),('.*[x×]','speed'),('Chapters.*','chapters'),('Transcript.*','transcript'),('Save','save'),('Info','episodeInfo')]:
+        visit(label,name)
+    hit(.5,.52)
+    snap('titleTap',3)
+sh('am','force-stop',pkg)
 launch()
-if tap('Library'):
-    snap('libraryFull')
-    if tap('Shows'):
-        snap('showsFull')
-        if tap('City Sounds.*'):
-            snap('podcast')
-            if tap('Early trains.*'):snap('episode')
+hit(.72,.935)
+time.sleep(1)
+if tap('Shows'):
+    time.sleep(1)
+    hit(.24,.56)
+    snap('podcast',4)
+    if tap('Early trains.*|Walking by.*|On the night bus'):
+        snap('episode',3)
