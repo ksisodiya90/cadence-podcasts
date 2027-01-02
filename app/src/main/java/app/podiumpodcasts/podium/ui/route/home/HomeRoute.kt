@@ -53,6 +53,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -100,6 +101,7 @@ import app.podiumpodcasts.podium.ui.vm.home.LocallyAvailableViewModel
 import app.podiumpodcasts.podium.ui.vm.home.NewEpisodesViewModel
 import app.podiumpodcasts.podium.ui.vm.home.SubscriptionsViewModel
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(
     ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class,
@@ -540,6 +542,20 @@ fun HomeRoute(
     }
 }
 
+/** Uses the player's progress once it knows the duration (it reports 1 ms until then), else the saved position. */
+internal fun heroProgress(live: Float?, playerDurationMs: Long, savedSeconds: Int, episodeSeconds: Int): Float = when {
+    live != null && playerDurationMs > 1L -> live
+    episodeSeconds > 0 -> savedSeconds.toFloat() / episodeSeconds
+    else -> 0f
+}.coerceIn(0f, 1f)
+
+@Composable
+private fun HeroProgressBar(progress: () -> Float, color: Color, trackColor: Color) {
+    Box(Modifier.fillMaxWidth(0.74f).height(5.dp).clip(CircleShape).background(trackColor)) {
+        Box(Modifier.fillMaxWidth(progress()).height(5.dp).clip(CircleShape).background(color))
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HomeHeroEpisodeCarousel(
@@ -587,25 +603,29 @@ private fun HomeHeroEpisodeCarousel(
             val isPlayingThis = isCurrent && playerVm.isPlaying
 
             val savedSeconds = bundle.playState?.state ?: 0
-            val fraction = if (isCurrent && playerVm.currentDuration > 0L) {
-                playerVm.getProgressState().value.coerceIn(0f, 1f)
-            } else if (episode.duration > 0) {
-                (savedSeconds.toFloat() / episode.duration).coerceIn(0f, 1f)
-            } else 0f
+            val liveProgress = if (isCurrent) playerVm.getProgressState() else null
+            // Live progress changes 10 times a second: read it only through this lambda, so the
+            // card recomposes when a label changes and not on every tick.
+            val progress = {
+                heroProgress(liveProgress?.value, playerVm.currentDuration, savedSeconds, episode.duration)
+            }
+            val inProgress by remember(liveProgress, savedSeconds, episode.duration) {
+                derivedStateOf { progress().let { it > 0f && it < 1f } }
+            }
+            val timeLabel by remember(liveProgress, savedSeconds, episode.duration) {
+                derivedStateOf {
+                    formatEpisodePlayTime(
+                        context = context,
+                        duration = episode.duration,
+                        state = (progress() * episode.duration).roundToInt()
+                    )
+                }
+            }
             val actionLabel = stringResource(when {
                 isPlayingThis -> R.string.common_action_pause
-                fraction > 0f && fraction < 1f -> R.string.home_continue_episode
+                inProgress -> R.string.home_continue_episode
                 else -> R.string.common_action_play
             })
-            val seconds = if (isCurrent && playerVm.currentDuration > 0L)
-                (fraction * episode.duration).toInt() else savedSeconds
-            val timeLabel = remember(episode.duration, seconds) {
-                formatEpisodePlayTime(
-                    context = context,
-                    duration = episode.duration,
-                    state = seconds
-                )
-            }
 
             Column(
                 modifier = Modifier
@@ -711,12 +731,12 @@ private fun HomeHeroEpisodeCarousel(
 
                     Spacer(Modifier.height(16.dp))
 
-                    if (fraction > 0f && fraction < 1f) {
-                        Box(Modifier.fillMaxWidth(0.74f).height(5.dp).clip(CircleShape)
-                            .background(palette.onBackdrop.copy(alpha = 0.20f))) {
-                            Box(Modifier.fillMaxWidth(fraction).height(5.dp).clip(CircleShape)
-                                .background(palette.transportCenterContainer))
-                        }
+                    if (inProgress) {
+                        HeroProgressBar(
+                            progress = progress,
+                            color = palette.transportCenterContainer,
+                            trackColor = palette.onBackdrop.copy(alpha = 0.20f)
+                        )
                         Spacer(Modifier.height(14.dp))
                     }
                     Row(
