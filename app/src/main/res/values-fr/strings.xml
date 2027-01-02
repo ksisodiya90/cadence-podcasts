@@ -285,4 +285,9 @@
         <item quantity="many">%1$d éléments</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
+    <string name="common_action_try_again">Réessayer</string>
+    <string name="playback_error_connection">Impossible de lire cet épisode. Vérifiez votre connexion.</string>
+    <string name="playback_error_episode">Impossible de lire cet épisode. Il n’est peut-être plus disponible.</string>
+    <string name="route_import_some_failed">Certains podcasts n’ont pas pu être ajoutés</string>
+    <string name="route_import_some_failed_text">Le reste a été importé. Ces flux n’ont pas pu être chargés :</string>
 </resources>

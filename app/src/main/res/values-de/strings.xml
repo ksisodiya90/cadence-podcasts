@@ -299,4 +299,9 @@
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>
     </plurals>
+    <string name="common_action_try_again">Erneut versuchen</string>
+    <string name="playback_error_connection">Folge konnte nicht abgespielt werden. Prüfe deine Verbindung.</string>
+    <string name="playback_error_episode">Folge konnte nicht abgespielt werden. Sie ist vielleicht nicht mehr verfügbar.</string>
+    <string name="route_import_some_failed">Einige Podcasts konnten nicht hinzugefügt werden</string>
+    <string name="route_import_some_failed_text">Alles andere wurde importiert. Diese Feeds ließen sich nicht laden:</string>
 </resources>

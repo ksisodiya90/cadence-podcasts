@@ -284,4 +284,9 @@
         <item quantity="one">%1$d öge</item>
         <item quantity="other">%1$d öge</item>
     </plurals>
+    <string name="common_action_try_again">Tekrar dene</string>
+    <string name="playback_error_connection">Bu bölüm oynatılamadı. Bağlantınızı kontrol edin.</string>
+    <string name="playback_error_episode">Bu bölüm oynatılamadı. Artık mevcut olmayabilir.</string>
+    <string name="route_import_some_failed">Bazı podcast’ler eklenemedi</string>
+    <string name="route_import_some_failed_text">Diğerleri içe aktarıldı. Bu akışlar yüklenemedi:</string>
 </resources>

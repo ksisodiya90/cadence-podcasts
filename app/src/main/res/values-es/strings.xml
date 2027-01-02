@@ -297,4 +297,9 @@
         <item quantity="many">%1$d elementos</item>
         <item quantity="other">%1$d elementos</item>
     </plurals>
+    <string name="common_action_try_again">Reintentar</string>
+    <string name="playback_error_connection">No se pudo reproducir el episodio. Comprueba tu conexión.</string>
+    <string name="playback_error_episode">No se pudo reproducir el episodio. Puede que ya no esté disponible.</string>
+    <string name="route_import_some_failed">No se pudieron añadir algunos podcasts</string>
+    <string name="route_import_some_failed_text">El resto se ha importado. Estos feeds no se cargaron:</string>
 </resources>

@@ -1,7 +1,9 @@
 package app.podiumpodcasts.podium.manager
 
+import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.room.withTransaction
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
 import app.podiumpodcasts.podium.api.db.model.PodcastModel
@@ -10,6 +12,7 @@ import app.podiumpodcasts.podium.api.rss.FetchPodcastClientResult
 import app.podiumpodcasts.podium.utils.normalizeOrigin
 import app.podiumpodcasts.podium.utils.rss.toPodcast
 import app.podiumpodcasts.podium.utils.rss.toPodcastEpisode
+import kotlinx.coroutines.CancellationException
 
 interface AddPodcastResult {
     data class Duplicate(val duplicate: PodcastModel) : AddPodcastResult
@@ -17,10 +20,9 @@ interface AddPodcastResult {
 }
 
 class PodcastManager(
-    val db: AppDatabase
+    val db: AppDatabase,
+    private val fetchPodcastClient: FetchPodcastClient = FetchPodcastClient()
 ) {
-
-    private val fetchPodcastClient = FetchPodcastClient()
 
     suspend fun addPodcast(
         origin: String,
@@ -58,13 +60,40 @@ class PodcastManager(
         podcast.imageSeedColor = seedColor?.toArgb() ?: 0
         episodes.forEach { it.imageSeedColor = podcast.imageSeedColor }
 
-        db.podcasts().insertAll(podcast)
-        db.podcastEpisodes()._insertAll(*episodes.toTypedArray())
-        episodes.forEach { db.podcastEpisodePlayStates().initState(it.id) }
+        db.withTransaction {
+            db.podcasts().insertAll(podcast)
+            db.podcastEpisodes()._insertAll(*episodes.toTypedArray())
+            episodes.forEach { db.podcastEpisodePlayStates().initState(it.id) }
+        }
 
         return AddPodcastResult.Created(
             podcast = podcast
         )
+    }
+
+    /**
+     * Adds the podcast if needed and subscribes to it. Returns the origin it is stored under
+     * (which can differ cosmetically from [origin]), or null if it could not be added, so that
+     * one dead feed doesn't stop a whole import or sync.
+     */
+    suspend fun addAndSubscribe(origin: String): String? {
+        val storedOrigin = try {
+            when(val result = addPodcast(origin, null)) {
+                is AddPodcastResult.Created -> result.podcast.origin
+                is AddPodcastResult.Duplicate -> result.duplicate.origin
+                else -> origin
+            }
+        } catch(cancelled: CancellationException) {
+            throw cancelled
+        } catch(e: Exception) {
+            Log.w("PodcastManager", "Could not add $origin", e)
+            return null
+        }
+
+        if(db.podcastSubscriptions().getSync(storedOrigin) == null)
+            db.podcastSubscriptions().subscribe(storedOrigin)
+
+        return storedOrigin
     }
 
     /**

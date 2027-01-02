@@ -300,4 +300,9 @@
         <item quantity="many">%1$d elementi</item>
         <item quantity="other">%1$d elementi</item>
     </plurals>
+    <string name="common_action_try_again">Riprova</string>
+    <string name="playback_error_connection">Impossibile riprodurre l’episodio. Controlla la connessione.</string>
+    <string name="playback_error_episode">Impossibile riprodurre l’episodio. Potrebbe non essere più disponibile.</string>
+    <string name="route_import_some_failed">Impossibile aggiungere alcuni podcast</string>
+    <string name="route_import_some_failed_text">Tutto il resto è stato importato. Questi feed non sono stati caricati:</string>
 </resources>
