@@ -276,4 +276,8 @@
     <string name="discover_clear_terms">Effacer</string>
     <string name="discover_try_topic">Explorer un thème</string>
     <string name="discover_search_hint">Recherchez par titre, créateur ou URL de flux RSS.</string>
+    <string name="route_continue_playing_empty_title">Vous êtes à jour</string>
+    <string name="route_home_hero_page_indicator">%1$d sur %2$d</string>
+    <string name="database_export_retry">Réessayer la sauvegarde</string>
+    <string name="database_export_failed">Impossible de créer ou de partager la sauvegarde. Appuyez pour réessayer.</string>
 </resources>
