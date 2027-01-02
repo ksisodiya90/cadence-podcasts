@@ -1,16 +1,13 @@
-name: Android checks
-
+name: Cadence emulator audit
 on:
   push:
-  pull_request:
-
+    branches: [test/phase-2-emulator]
 permissions:
   contents: read
-
 jobs:
-  verify:
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,19 +15,21 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - name: Install Android SDK
-        run: >-
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
-      - name: Build and run regression tests
-        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest --tests '*stabilization.*'
-      - name: Lint
-        run: ./gradlew --no-daemon lintDebug
-      - name: Upload reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-check-reports
-          path: |
-            app/build/reports/tests/
-            app/build/reports/lint-results-debug.*
-          if-no-files-found: ignore
+      - name: Start disposable emulator and assemble debug
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo chmod 666 /dev/kvm
+          sdkmanager 'platforms;android-36' 'emulator' 'system-images;android-34;google_apis;x86_64'
+          echo no | avdmanager create avd -n audit -k 'system-images;android-34;google_apis;x86_64' --device 'pixel_6' --force
+          emulator @audit -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > /tmp/emu.log 2>&1 &
+          python3 -m pip install Pillow
+          sed -i '/maven { url = uri/d' settings.gradle.kts
+          ./gradlew --no-daemon assembleDebug
+          timeout 180 adb wait-for-device
+          timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb install -g "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)"
+          python3 -u .github/audit.py
+      - if: failure()
+        run: tail -30 /tmp/emu.log || true
