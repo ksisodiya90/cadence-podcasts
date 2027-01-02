@@ -51,4 +51,36 @@ class BackupStabilizationTest {
     @Test(expected = IOException::class) fun wrongFileHeaderIsRejected() {
         DatabaseBackupArchive.unpack(archive(DATABASE_NAME to "not sqlite".toByteArray()), folder.newFolder())
     }
+
+    @Test fun exportUsesLockedSnapshotEvenWhenLiveFilesChange() {
+        val dir = folder.newFolder()
+        val source = dir.resolve(DATABASE_NAME)
+        val wal = dir.resolve("$DATABASE_NAME-wal")
+        val target = dir.resolve("backup")
+        var locked = false
+        DatabaseBackupArchive.export(source, target, { assertFalse(locked) }) { copy ->
+            locked = true
+            source.writeBytes(header)
+            wal.writeText("before")
+            copy()
+            locked = false
+            source.writeText("changed")
+            wal.writeText("after")
+        }
+        val restored = folder.newFolder()
+        DatabaseBackupArchive.unpack(target.inputStream(), restored)
+        assertArrayEquals(header, restored.resolve(DATABASE_NAME).readBytes())
+        assertEquals("before", restored.resolve(wal.name).readText())
+    }
+
+    @Test fun invalidSnapshotLeavesPreviousExportIntact() {
+        val source = folder.newFile().apply { writeBytes(header) }
+        val dir = folder.newFolder()
+        val target = dir.resolve("backup").apply { writeText("previous") }
+        assertThrows(IOException::class.java) {
+            DatabaseBackupArchive.export(source, target, { throw IOException("invalid") }) { it() }
+        }
+        assertEquals("previous", target.readText())
+        assertEquals(listOf("backup"), dir.list()!!.toList())
+    }
 }

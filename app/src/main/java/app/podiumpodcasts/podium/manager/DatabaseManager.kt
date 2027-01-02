@@ -10,15 +10,11 @@ import androidx.core.content.FileProvider
 import androidx.room.Room
 import app.podiumpodcasts.podium.api.db.ALL_MIGRATIONS
 import app.podiumpodcasts.podium.api.db.AppDatabase
-import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileOutputStream
 import java.util.Date
-import java.util.zip.ZipEntry
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.zip.ZipOutputStream
 
 class DatabaseManager {
     companion object {
@@ -48,29 +44,29 @@ class DatabaseManager {
 
         fun getBackupFile(context: Context): File {
             val backupDir = File(context.cacheDir, "backup")
-            backupDir.deleteRecursively()
+            // Keep active exports and recently shared files available.
+            val cutoff = System.currentTimeMillis() - 86_400_000L
+            backupDir.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
             backupDir.mkdirs()
 
             val timestamp = DateFormat.format("yyyy-MM-dd_HHmm", Date()).toString()
-            return File(backupDir, "Backup_$timestamp.$DATABASE_EXTENSION")
+            return Files.createTempDirectory(backupDir.toPath(), "export-").toFile()
+                .resolve("Backup_$timestamp.$DATABASE_EXTENSION")
         }
 
         fun writeBackupFile(context: Context, file: File): File {
-            val dbDir = getDatabaseFile(context)?.parentFile
-
-            FileOutputStream(file).use { outputStream ->
-                ZipOutputStream(BufferedOutputStream(outputStream)).use { zipOutputStream ->
-                    DATABASE_BACKUP_FILES.forEach { fileName ->
-                        val file = File(dbDir, fileName)
-                        if(!file.exists()) return@forEach
-
-                        zipOutputStream.putNextEntry(ZipEntry(file.name))
-                        file.inputStream().use { it.copyTo(zipOutputStream) }
-                        zipOutputStream.closeEntry()
-                    }
+            val db = build(context).openHelper.writableDatabase
+            val source = context.getDatabasePath(DATABASE_NAME)
+            DatabaseBackupArchive.export(source, file, ::validateSQLite) { copy ->
+                // Hold the SQLite writer lock only for the raw copy, never for compression.
+                db.beginTransactionNonExclusive()
+                try {
+                    copy()
+                    db.setTransactionSuccessful()
+                } finally {
+                    db.endTransaction()
                 }
             }
-
             return file
         }
 

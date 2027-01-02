@@ -4,6 +4,10 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 const val DATABASE_NAME = "podiumDB"
 const val DATABASE_EXTENSION = "podiumdb"
@@ -18,6 +22,34 @@ val DATABASE_BACKUP_FILES = arrayOf(
 internal object DatabaseBackupArchive {
     private const val MAX_EXTRACTED_BYTES = 1024L * 1024L * 1024L
     private val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
+
+    fun export(source: File, target: File, validate: (File) -> Unit, withWriterLock: (() -> Unit) -> Unit) {
+        val stage = Files.createTempDirectory(target.absoluteFile.parentFile!!.toPath(), "snapshot-").toFile()
+        try {
+            val snapshot = stage.resolve(DATABASE_NAME)
+            val wal = stage.resolve("$DATABASE_NAME-wal")
+            withWriterLock {
+                source.copyTo(snapshot)
+                val log = File(source.parentFile, wal.name)
+                if (log.exists() && log.length() > 0) log.copyTo(wal)
+            }
+            if (snapshot.length() + wal.length() > MAX_EXTRACTED_BYTES) {
+                throw IOException("Snapshot exceeds restore limit")
+            }
+            validate(stage)
+            val archive = stage.resolve("backup.zip")
+            ZipOutputStream(archive.outputStream().buffered()).use { zip ->
+                for (part in listOfNotNull(snapshot, wal.takeIf { it.exists() })) {
+                    zip.putNextEntry(ZipEntry(part.name))
+                    part.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+            Files.move(archive.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            stage.deleteRecursively()
+        }
+    }
 
     fun unpack(input: InputStream, destination: File) {
         check(destination.isDirectory && destination.list().orEmpty().isEmpty())
