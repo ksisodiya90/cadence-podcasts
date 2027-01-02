@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.podiumpodcasts.podium.BuildConfig
 import app.podiumpodcasts.podium.R
@@ -312,7 +313,7 @@ fun SettingsRoute(
             item {
                 val version = remember {
                     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                    Pair(packageInfo.versionName, packageInfo.longVersionCode)
+                    Pair(packageInfo.versionName, PackageInfoCompat.getLongVersionCode(packageInfo))
                 }
 
                 SettingsListItem(

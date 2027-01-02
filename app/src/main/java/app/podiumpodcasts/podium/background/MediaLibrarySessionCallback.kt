@@ -332,21 +332,33 @@ class MediaLibrarySessionCallback(
         MediaSession.MediaItemsWithStartPosition(items, 0, position)
     }
 
+    private suspend fun resolve(item: MediaItem): MediaItem {
+        if(item.localConfiguration != null) return item
+
+        // "Play <podcast>" by voice; a blank search means "play something".
+        item.requestMetadata.searchQuery?.trim()?.let { query ->
+            val resume = if(query.isEmpty()) service.db.podcastEpisodePlayStates()
+                .getContinuePlayingSync(limit = 1, offset = 0)
+                .firstOrNull()?.toPodcastEpisodeBundle() else null
+            val bundle = resume ?: service.db.podcastEpisodes().findForVoiceSearch(query)
+
+            // Failing the request keeps the current queue.
+            return bundle?.createMediaItem(service) ?: throw UnsupportedOperationException()
+        }
+
+        if(!item.mediaId.startsWith("episode:")) return item
+
+        val episodeId = item.mediaId.replaceFirst("episode:", "")
+        return service.db.podcastEpisodes().get(episodeId).first().createMediaItem(service)
+    }
+
     override fun onAddMediaItems(
         mediaSession: MediaSession,
         controller: MediaSession.ControllerInfo,
         mediaItems: List<MediaItem>
     ): ListenableFuture<List<MediaItem>> {
         return scope.future(Dispatchers.IO) {
-            mediaItems.map { item ->
-                if(item.localConfiguration != null) return@map item
-                if(!item.mediaId.startsWith("episode:")) return@map item
-
-                val episodeId = item.mediaId.replaceFirst("episode:", "")
-                val bundle = service.db.podcastEpisodes().get(episodeId).first()
-
-                bundle.createMediaItem(service)
-            }
+            mediaItems.map { resolve(it) }
         }
     }
 
@@ -359,15 +371,7 @@ class MediaLibrarySessionCallback(
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         return scope.future(Dispatchers.IO) {
             MediaSession.MediaItemsWithStartPosition(
-                mediaItems.map { item ->
-                    if(item.localConfiguration != null) return@map item
-                    if(!item.mediaId.startsWith("episode:")) return@map item
-
-                    val episodeId = item.mediaId.replaceFirst("episode:", "")
-                    val bundle = service.db.podcastEpisodes().get(episodeId).first()
-
-                    bundle.createMediaItem(service)
-                },
+                mediaItems.map { resolve(it) },
                 startIndex,
                 startPositionMs
             )

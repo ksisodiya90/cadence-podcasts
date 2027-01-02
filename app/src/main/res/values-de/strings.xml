@@ -292,4 +292,7 @@
     <string name="discover_clear_terms">Löschen</string>
     <string name="discover_try_topic">Thema entdecken</string>
     <string name="discover_search_hint">Nach Titel, Autor oder RSS-Feed-URL suchen.</string>
+    <string name="route_home_hero_page_indicator">%1$d von %2$d</string>
+    <string name="database_export_retry">Backup erneut versuchen</string>
+    <string name="database_export_failed">Das Backup konnte nicht erstellt oder geteilt werden. Tippe, um es erneut zu versuchen.</string>
 </resources>

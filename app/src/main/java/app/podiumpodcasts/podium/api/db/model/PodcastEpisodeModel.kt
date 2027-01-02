@@ -3,10 +3,12 @@ package app.podiumpodcasts.podium.api.db.model
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import androidx.media3.session.legacy.MediaDescriptionCompat
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaConstants
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -67,6 +69,7 @@ data class PodcastEpisodeModel(
     @ColumnInfo("new")
     val new: Boolean = false
 ) {
+    @OptIn(UnstableApi::class)
     fun createMediaItem(
         context: Context,
         playState: PodcastEpisodePlayStateModel? = null
@@ -97,9 +100,9 @@ data class PodcastEpisodeModel(
                             )
 
                             putLong(
-                                MediaDescriptionCompat.EXTRA_DOWNLOAD_STATUS, when(isDownload) {
-                                    true -> MediaDescriptionCompat.STATUS_DOWNLOADED
-                                    false -> MediaDescriptionCompat.STATUS_NOT_DOWNLOADED
+                                MediaConstants.EXTRAS_KEY_DOWNLOAD_STATUS, when(isDownload) {
+                                    true -> MediaConstants.EXTRAS_VALUE_STATUS_DOWNLOADED
+                                    false -> MediaConstants.EXTRAS_VALUE_STATUS_NOT_DOWNLOADED
                                 }
                             )
                         }
