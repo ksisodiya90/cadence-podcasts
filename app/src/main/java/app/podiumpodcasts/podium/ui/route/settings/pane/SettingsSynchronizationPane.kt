@@ -53,7 +53,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.media3.common.util.UnstableApi
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.background.worker.sync.FullSynchronizationWorker
 import app.podiumpodcasts.podium.background.worker.sync.PartialSynchronizationWorker
@@ -75,7 +74,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 class SettingsSynchronizationKey : SettingsPaneKey()
 
-@UnstableApi
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsSynchronizationPane(
