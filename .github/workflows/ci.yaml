@@ -25,6 +25,19 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug testDebugUnitTest --tests '*stabilization.*'
       - name: Lint
         run: ./gradlew --no-daemon lintDebug
+      - name: List lint errors (temporary)
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import collections, xml.etree.ElementTree as E
+          g = collections.defaultdict(list)
+          for i in E.parse('app/build/reports/lint-results-debug.xml').getroot():
+              if i.get('severity') in ('Error', 'Fatal'):
+                  l = i.find('location')
+                  g[i.get('id')].append(l.get('file').split('/podium/')[-1].split('/app/src/')[-1] + ':' + str(l.get('line')) + ' ' + i.get('message')[:160])
+          for k, v in g.items():
+              print('::error title=' + k + ' x' + str(len(v)) + '::' + '%0A'.join(v)[:3500])
+          PY
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
