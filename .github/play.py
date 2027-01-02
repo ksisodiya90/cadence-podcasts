@@ -2,15 +2,15 @@ import subprocess as sp, time, re, io, base64
 import xml.etree.ElementTree as ET
 from PIL import Image
 def adb(*args):
-    return sp.check_output(['adb',*args],timeout=30)
+    return sp.check_output(['adb',*args],timeout=65)
 def sh(*args):
     return adb('shell',*map(str,args))
 def snap(name,delay=1.6):
     time.sleep(delay)
     im=Image.open(io.BytesIO(adb('exec-out','screencap','-p'))).convert('RGB')
-    im.thumbnail((390,880))
+    
     b=io.BytesIO()
-    im.save(b,'JPEG',quality=82)
+    im.save(b,'JPEG',quality=86)
     data=base64.b64encode(b.getvalue()).decode()
     for i in range(0,len(data),3500):
         print('FRAME',name,i,data[i:i+3500])
@@ -86,26 +86,18 @@ launch()
 w,h=map(int,re.findall(r'(\d+)x(\d+)',sh('wm','size').decode())[-1])
 def hit(x,y):
     sh('input','tap',int(w*x),int(h*y))
-hit(.5,.935)
-snap('explore',5)
-hit(.28,.935)
-time.sleep(2)
-if tap('Play|Resume|.*left|3m|3:00|Play episode|.*min'):
-    time.sleep(3)
-    hit(.1,.94)
-    snap('fullPlayer',3)
-    print('player',[(n['text'] or n['content-desc'],n['bounds']) for n in nodes() if n['text'] or n['content-desc']])
-    for label,name in [('Up Next.*','queue'),('.*[x×]','speed'),('Chapters.*','chapters'),('Transcript.*','transcript'),('Save','save'),('Info','episodeInfo')]:
-        visit(label,name)
-    hit(.5,.52)
-    snap('titleTap',3)
-sh('am','force-stop',pkg)
-launch()
-hit(.72,.935)
-time.sleep(1)
-if tap('Shows'):
-    time.sleep(1)
-    hit(.24,.56)
-    snap('podcast',4)
-    if tap('Early trains.*|Walking by.*|On the night bus'):
-        snap('episode',3)
+def capture(name):
+    global snap
+    snap(os.environ['PASS']+name,2)
+capture('Home')
+assert tap('Play|Resume|.*left|3m|3:00|Play episode|.*min')
+time.sleep(3)
+sh('input','keyevent',127)
+capture('Player')
+assert tap('Library')
+if tap('Shows'): time.sleep(1)
+capture('Library')
+sh('cmd','uimode','night','yes')
+capture('Dark')
+sh('cmd','uimode','night','no')
+server.shutdown()

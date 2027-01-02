@@ -35,6 +35,14 @@ jobs:
           timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
           adb install -g "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)"
-          python3 -u .github/play.py
+          PASS=Before python3 -u .github/play.py
+          adb uninstall com.cadence.podcasts.debug
+          git fetch --depth=1 origin cdec14b54e56f250ca1ce0f857a07a7063b71b5a
+          git restore --source=FETCH_HEAD -- app/src
+          rm -f /tmp/podiumDB*
+          rm -rf /tmp/media
+          ./gradlew --no-daemon assembleDebug
+          adb install -g "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)"
+          PASS=After python3 -u .github/play.py
       - if: failure()
         run: tail -30 /tmp/emu.log || true
