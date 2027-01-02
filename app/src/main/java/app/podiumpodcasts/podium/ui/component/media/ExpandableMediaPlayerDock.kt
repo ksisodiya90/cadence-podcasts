@@ -376,7 +376,8 @@ fun ExpandableMediaPlayerDock(
 
         // 1) Collapsed Bottom Playing Pill Dock
         val dockAlpha = (1f - progress * 2.4f).coerceIn(0f, 1f)
-        if (dockAlpha > 0.01f) {
+        var isDraggingUp by remember { mutableStateOf(false) }
+        if (dockAlpha > 0.01f || isDraggingUp) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -390,18 +391,25 @@ fun ExpandableMediaPlayerDock(
                     .pointerInput(dragTravelPx) {
                         val velocityTracker = VelocityTracker()
                         var crossedThreshold = false
+                        var totalDragY = 0f
                         detectVerticalDragGestures(
                             onDragStart = {
+                                isDraggingUp = true
                                 velocityTracker.resetTracking()
                                 crossedThreshold = false
+                                totalDragY = 0f
                                 view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                             },
                             onVerticalDrag = { change, dragAmount ->
                                 change.consume()
-                                velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                totalDragY += dragAmount
+                                velocityTracker.addPosition(
+                                    change.uptimeMillis,
+                                    androidx.compose.ui.geometry.Offset(0f, totalDragY)
+                                )
                                 val deltaProgress = -dragAmount / dragTravelPx
                                 val next = (expandProgress.value + deltaProgress).coerceIn(0f, 1f)
-                                if (!crossedThreshold && next > 0.16f) {
+                                if (!crossedThreshold && next > 0.12f) {
                                     crossedThreshold = true
                                     view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                                 }
@@ -410,8 +418,9 @@ fun ExpandableMediaPlayerDock(
                                 }
                             },
                             onDragEnd = {
+                                isDraggingUp = false
                                 val velocityY = velocityTracker.calculateVelocity().y
-                                val shouldExpand = velocityY < -500f || expandProgress.value > 0.16f
+                                val shouldExpand = velocityY < -350f || expandProgress.value > 0.12f
                                 if (shouldExpand) {
                                     val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                                         android.view.HapticFeedbackConstants.CONFIRM
@@ -428,8 +437,13 @@ fun ExpandableMediaPlayerDock(
                                 }
                             },
                             onDragCancel = {
+                                isDraggingUp = false
+                                val shouldExpand = expandProgress.value > 0.12f
                                 scope.launch {
-                                    expandProgress.animateTo(0f, ExpressiveSheetSpring)
+                                    expandProgress.animateTo(
+                                        targetValue = if (shouldExpand) 1f else 0f,
+                                        animationSpec = ExpressiveSheetSpring
+                                    )
                                 }
                             }
                         )

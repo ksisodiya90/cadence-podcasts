@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FolderCopy
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import app.podiumpodcasts.podium.R
@@ -17,7 +16,6 @@ enum class NavBarItems(
     val navKey: NavKey
 ) {
     HOME(R.string.route_home, Icons.Rounded.Home, Home),
-    SEARCH(R.string.common_search, Icons.Rounded.Search, Search),
     DISCOVER(R.string.route_discover, Icons.Rounded.Explore, Discover),
     LIBRARY(R.string.route_library, Icons.Rounded.FolderCopy, Library)
 }
