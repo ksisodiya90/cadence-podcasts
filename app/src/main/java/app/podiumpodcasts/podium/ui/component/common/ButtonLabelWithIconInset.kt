@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -25,7 +26,9 @@ fun ButtonLabelWithIconInset(
         )
 
         Text(
-            text = label
+            text = label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

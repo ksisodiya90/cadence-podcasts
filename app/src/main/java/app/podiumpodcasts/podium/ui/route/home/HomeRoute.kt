@@ -377,7 +377,7 @@ fun HomeRoute(
                                     key = { idx -> "CP_${inlineContinuePlaying[idx].episode.id}" }
                                 ) { idx ->
                                     val item = inlineContinuePlaying[idx]
-                                    Box(modifier = Modifier.width(308.dp)) {
+                                    Box(modifier = Modifier.width(328.dp)) {
                                         PodcastEpisodeListItem(
                                             bundle = item.toPodcastEpisodeBundle(),
                                             index = 0,
@@ -444,7 +444,7 @@ fun HomeRoute(
                                 val bundle = subscriptionsPager[it] ?: return@items
 
                                 SubscriptionCard(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem().width(112.dp),
                                     bundle = bundle,
                                     onClick = { onClickPodcast(bundle.podcast.origin) }
                                 )
@@ -529,7 +529,7 @@ fun HomeRoute(
                                 val podcast = locallyAvailablePager[it] ?: return@items
 
                                 PodcastCard(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem().width(112.dp),
                                     podcast = podcast,
                                     onClick = { onClickPodcast(podcast.origin) }
                                 )

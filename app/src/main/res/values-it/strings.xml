@@ -6,7 +6,7 @@
     <string name="badge_powered_by_apple_podcasts">Basato su Apple Podcasts</string>
     <string name="badge_powered_by_apple_podcasts_text">%1$s utilizza diverse API di Apple che alimentano le funzionalità di Scoperta e Ricerca.\n\nPuoi disattivare l’utilizzo delle API Apple nelle impostazioni.</string>
     
-    <string name="common_action_abort">Interrompi</string>
+    <string name="common_action_abort">Annulla</string>
     <string name="common_action_add">Aggiungi</string>
     <string name="common_action_add_to_favorites">Aggiungi ai preferiti</string>
     <string name="common_action_add_to_queue">Aggiungi alla coda</string>
@@ -35,7 +35,6 @@
     <string name="common_action_undo">Annulla</string>
     <string name="common_action_unsubscribe">Annulla iscrizione</string>
     <string name="common_action_wait">Attendi</string>
-    <string name="common_action_yes">Sì</string>
     <string name="common_are_you_sure">Sei sicuro?</string>
     <string name="common_ascending">Crescente</string>
     <string name="common_audio_file">File audio</string>
@@ -233,7 +232,6 @@
     <string name="system_lists_favorites_label">Preferiti</string>
     <string name="system_lists_hear_later_label">Ascolta più tardi</string>
 
-    <string name="template_elements">%1$d elementi</string>
     <string name="template_min">%1$d min</string>
     <string name="template_seconds">%1$d secondi</string>
 
@@ -295,4 +293,11 @@
     <string name="route_home_hero_page_indicator">%1$d di %2$d</string>
     <string name="database_export_retry">Riprova il backup</string>
     <string name="database_export_failed">Impossibile creare o condividere il backup. Tocca per riprovare.</string>
+    <string name="dialog_add_to_list_title">Aggiungi a una lista</string>
+    <string name="layout_error_load_podcasts">Impossibile caricare i podcast. Controlla la connessione a Internet e riprova.</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="many">%1$d elementi</item>
+        <item quantity="other">%1$d elementi</item>
+    </plurals>
 </resources>

@@ -57,7 +57,7 @@ interface State {
         val countryCode: String
     ) : State
 
-    data class Error(val error: String) : State
+    data object Error : State
 }
 
 class DiscoverViewModel : ViewModel() {
@@ -136,7 +136,7 @@ class DiscoverViewModel : ViewModel() {
                 )
             } catch (e: Exception) {
                 e.printStackTrace()
-                State.Error(e.message ?: "Unable to load podcasts")
+                State.Error
             }
         }
     }

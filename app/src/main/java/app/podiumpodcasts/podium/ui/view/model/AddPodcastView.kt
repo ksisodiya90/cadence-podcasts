@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.view.model
 
+import app.podiumpodcasts.podium.ui.component.common.SwitchableDynamicMaterialExpressiveTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +59,6 @@ import app.podiumpodcasts.podium.ui.vm.AddPodcastState
 import app.podiumpodcasts.podium.ui.vm.AddPodcastViewModel
 import coil3.compose.AsyncImagePainter
 import coil3.toBitmap
-import com.materialkolor.DynamicMaterialExpressiveTheme
 import com.materialkolor.ktx.themeColorOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -100,7 +100,7 @@ fun AddPodcastView(
                 Modifier
                     .padding(24.dp)
                     .fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.TopCenter
             ) {
                 val focusRequester = remember { FocusRequester() }
 
@@ -245,7 +245,8 @@ fun AddPodcastView(
                         }
                     }
 
-                    DynamicMaterialExpressiveTheme(
+                    SwitchableDynamicMaterialExpressiveTheme(
+                        enable = true,
                         seedColor = vm.seedColor
                             ?: MaterialTheme.colorScheme.primary
                     ) {

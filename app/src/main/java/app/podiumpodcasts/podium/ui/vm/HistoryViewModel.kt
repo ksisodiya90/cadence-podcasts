@@ -14,6 +14,15 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
+internal data class HistorySections(val week: LocalDate, val month: LocalDate, val year: LocalDate)
+
+/** A week can begin in the previous month or year; sections must never overlap, or an entry is listed twice and the list crashes. */
+internal fun historySections(today: LocalDate): HistorySections {
+    val week = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val month = minOf(week, today.withDayOfMonth(1))
+    return HistorySections(week, month, year = minOf(month, today.withDayOfYear(1)))
+}
+
 class HistoryViewModel(
     val db: AppDatabase
 ) : ViewModel() {
@@ -33,17 +42,10 @@ class HistoryViewModel(
         .toInstant()
         .toEpochMilli()
 
-    val startOfWeek = now
-        .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        .toMillis()
-
-    val startOfMonth = LocalDate.now()
-        .with(TemporalAdjusters.firstDayOfMonth())
-        .toMillis()
-
-    val startOfYear = LocalDate.now()
-        .withDayOfYear(1)
-        .toMillis()
+    private val sections = historySections(now)
+    val startOfWeek = sections.week.toMillis()
+    val startOfMonth = sections.month.toMillis()
+    val startOfYear = sections.year.toMillis()
 
     val historyElements = Pager(
         PagingConfig(

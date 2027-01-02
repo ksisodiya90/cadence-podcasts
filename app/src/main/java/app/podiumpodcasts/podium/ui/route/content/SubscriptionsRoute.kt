@@ -1,5 +1,11 @@
 package app.podiumpodcasts.podium.ui.route.content
 
+import app.podiumpodcasts.podium.ui.helper.PagerScaffold
+import app.podiumpodcasts.podium.ui.component.layout.InfoLayout
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -53,26 +59,43 @@ fun SubscriptionsRoute(
             )
         }
     ) { inset ->
-        LazyVerticalGrid(
-            state = when(subscriptions.itemCount) {
-                0 -> LazyGridState()
-                else -> vm.lazyGridState
-            },
-            columns = GridCells.Adaptive(100.dp),
-            modifier = Modifier.padding(inset),
-            contentPadding = PaddingValues(16.dp),
-        ) {
-            items(subscriptions.itemCount) {
-                val item = subscriptions[it] ?: return@items
-
-                SubscriptionCard(
-                    bundle = item,
-                    onClick = { onClickPodcast(item.podcast.origin) }
-                )
+        PagerScaffold(
+            subscriptions,
+            isEmpty = {
+                InfoLayout(
+                    modifier = Modifier.padding(inset),
+                    icon = Icons.Rounded.LibraryMusic,
+                    title = { stringResource(R.string.route_home_empty_title) }
+                ) {
+                    Text(
+                        text = stringResource(R.string.route_home_empty_text),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
+        ) {
+            LazyVerticalGrid(
+                state = when(subscriptions.itemCount) {
+                    0 -> LazyGridState()
+                    else -> vm.lazyGridState
+                },
+                columns = GridCells.Adaptive(100.dp),
+                modifier = Modifier.padding(inset),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
+            ) {
+                items(subscriptions.itemCount) {
+                    val item = subscriptions[it] ?: return@items
 
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                FloatingMediaPlayerSpacer()
+                    SubscriptionCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        bundle = item,
+                        onClick = { onClickPodcast(item.podcast.origin) }
+                    )
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    FloatingMediaPlayerSpacer()
+                }
             }
         }
     }

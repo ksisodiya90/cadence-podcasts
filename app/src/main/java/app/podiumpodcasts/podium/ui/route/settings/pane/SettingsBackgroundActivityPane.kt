@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.route.settings.pane
 
+import androidx.compose.material.icons.rounded.Update
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -113,7 +113,7 @@ fun SettingsBackgroundActivityPane(
                 SettingsSliderListItem(
                     icon = {
                         Icon(
-                            Icons.Rounded.SignalCellularAlt,
+                            Icons.Rounded.Update,
                             stringResource(R.string.route_settings_background_activity_update_frequency)
                         )
                     },

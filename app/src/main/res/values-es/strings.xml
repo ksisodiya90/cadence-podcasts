@@ -6,7 +6,7 @@
     <string name="badge_powered_by_apple_podcasts">Con tecnología de Apple Podcasts</string>
     <string name="badge_powered_by_apple_podcasts_text">%1$s usa múltiples APIs de Apple que impulsan las funciones de Descubrir y Buscar.\n\nPuedes deshabilitar el uso de las APIs de Apple en la configuración.</string>
 
-    <string name="common_action_abort">Abortar</string>
+    <string name="common_action_abort">Cancelar</string>
     <string name="common_action_add">Agregar</string>
     <string name="common_action_add_to_favorites">Agregar a los favoritos</string>
     <string name="common_action_add_to_queue">Agregar a la cola</string>
@@ -33,7 +33,6 @@
     <string name="common_action_toggle_playback_speed">Cambiar la velocidad de reproducción</string>
     <string name="common_action_unsubscribe">Desuscribirse</string>
     <string name="common_action_wait">Esperar</string>
-    <string name="common_action_yes">Sí</string>
     <string name="common_are_you_sure">¿Estás seguro?</string>
     <string name="common_audio_file">Archivo de audio</string>
     <string name="common_author">Autor</string>
@@ -198,7 +197,6 @@
     <string name="system_lists_favorites_label">Favoritos</string>
     <string name="system_lists_hear_later_label">Escuchar después</string>
 
-    <string name="template_elements">%1$d elementos</string>
     <string name="template_min">%1$d minutos</string>
     <string name="template_seconds">%1$d segundos</string>
 
@@ -292,4 +290,11 @@
     <string name="route_home_hero_page_indicator">%1$d de %2$d</string>
     <string name="database_export_retry">Reintentar copia de seguridad</string>
     <string name="database_export_failed">No se pudo crear o compartir la copia de seguridad. Toca para reintentar.</string>
+    <string name="dialog_add_to_list_title">Agregar a una lista</string>
+    <string name="layout_error_load_podcasts">No se pudieron cargar los podcasts. Comprueba tu conexión a Internet e inténtalo de nuevo.</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="many">%1$d elementos</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
 </resources>

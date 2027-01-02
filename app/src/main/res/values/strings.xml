@@ -6,9 +6,9 @@
     <string name="badge_powered_by_apple_podcasts">Powered by Apple Podcasts</string>
     <string name="badge_powered_by_apple_podcasts_text">%1$s uses multiple Apple APIs which power the Discover and Search features.\n\nYou can disable the usage of Apple APIs in the settings.</string>
 
-    <string name="common_action_abort">Abort</string>
+    <string name="common_action_abort">Cancel</string>
     <string name="common_action_add">Add</string>
-    <string name="common_action_add_to_favorites">Add to favorites</string>
+    <string name="common_action_add_to_favorites">Add to Liked</string>
     <string name="common_action_add_to_queue">Add to queue</string>
     <string name="common_action_back">Back</string>
     <string name="common_action_continue">Continue</string>
@@ -24,7 +24,7 @@
     <string name="common_action_mark_as_played">Mark as played</string>
     <string name="common_action_pause">Pause</string>
     <string name="common_action_play">Play</string>
-    <string name="common_action_remove_from_favorites">Remove from favorites</string>
+    <string name="common_action_remove_from_favorites">Remove from Liked</string>
     <string name="common_action_remove_from_queue">Remove from queue</string>
     <string name="common_action_save">Save</string>
     <string name="common_action_scroll_to_top">Scroll to top</string>
@@ -37,7 +37,6 @@
     <string name="common_action_undo">Undo</string>
     <string name="common_action_unsubscribe">Unsubscribe</string>
     <string name="common_action_wait">Wait</string>
-    <string name="common_action_yes">Yes</string>
     <string name="common_are_you_sure">Are you sure?</string>
     <string name="common_ascending">Ascending</string>
     <string name="common_audio_file">Audio file</string>
@@ -69,7 +68,7 @@
     <string name="common_search">Search</string>
     <string name="common_size">Size</string>
     <string name="common_sleep_timer">Sleep Timer</string>
-    <string name="common_sleep_timer_off">off</string>
+    <string name="common_sleep_timer_off">Off</string>
     <string name="common_source">Source</string>
     <string name="common_state">State</string>
     <string name="common_state_played">Played</string>
@@ -80,16 +79,16 @@
 
     <string name="dialog_artwork_not_analyzed_yet_text">The artwork colors weren\'t analyzed yet. If you continue, the dynamic color scheme won\'t apply for this podcast.</string>
     <string name="dialog_artwork_not_analyzed_yet_title">Artwork colors not analyzed yet</string>
-    <string name="dialog_create_new_list_title">Create new list</string>
+    <string name="dialog_create_new_list_title">New folder</string>
     <string name="dialog_delete_confirmation_all_data_will_be_lost">All data will be lost.</string>
     <string name="dialog_delete_confirmation_podcast">All data including play state, history and statistics will be lost.</string>
     <string name="dialog_delete_confirmation_text">Delete “%1$s”?</string>
-    <string name="dialog_edit_list_title">Edit list</string>
+    <string name="dialog_edit_list_title">Edit folder</string>
 
     <string name="filter_downloaded">Downloaded</string>
     <string name="filter_downloaded_inverted">Not downloaded</string>
-    <string name="filter_favorite">Favorite</string>
-    <string name="filter_favorite_inverted">Not favorite</string>
+    <string name="filter_favorite">Liked</string>
+    <string name="filter_favorite_inverted">Not liked</string>
     <string name="filter_new">New</string>
     <string name="filter_new_inverted">Not new</string>
     <string name="filter_paused">Paused</string>
@@ -156,8 +155,8 @@
     <string name="route_library_search_text">Type a title and press enter to filter your collection.</string>
     <string name="route_library_search_title">Search your library</string>
     <string name="route_licenses">Licenses</string>
-    <string name="route_list_empty_text">No episodes or podcasts have been added to this collection yet.</string>
-    <string name="route_list_empty_title">Empty list</string>
+    <string name="route_list_empty_text">No episodes or podcasts have been added to this folder yet.</string>
+    <string name="route_list_empty_title">Empty folder</string>
     <string name="route_locally_available">Locally available</string>
     <string name="route_new_episodes">New episodes</string>
     <string name="route_new_episodes_empty_text">You\'ve seen everything! Take a break, or head over to Discover to find your next favorite voice.</string>
@@ -188,8 +187,8 @@
     <string name="route_settings_background_activity_allow_update_while_roaming">Allow updating podcasts while roaming</string>
     <string name="route_settings_background_activity_allow_update_while_roaming_description">Using data on foreign networks can result in significant roaming charges from your carrier</string>
     <string name="route_settings_background_activity_update_frequency">Update frequency</string>
-    <string name="route_settings_background_activity_update_frequency_every_hours">every %1$d hours</string>
-    <string name="route_settings_background_activity_update_frequency_every_hours_mins">every %1$d hours, %2$d min</string>
+    <string name="route_settings_background_activity_update_frequency_every_hours">every %1$d h</string>
+    <string name="route_settings_background_activity_update_frequency_every_hours_mins">every %1$d h %2$d min</string>
     <string name="route_settings_background_activity_update_frequency_every_min">every %1$d min</string>
     <string name="route_settings_background_activity_update_frequency_usage">%1$s / month</string>
     <string name="route_settings_database">Database</string>
@@ -245,10 +244,9 @@
     <string name="snackbar_removed_from_hear_later">Removed from “Hear later”</string>
     <string name="snackbar_reset_progress">Reset progress</string>
 
-    <string name="system_lists_favorites_label">Favorites</string>
+    <string name="system_lists_favorites_label">Liked</string>
     <string name="system_lists_hear_later_label">Hear later</string>
 
-    <string name="template_elements">%1$d elements</string>
     <string name="template_min">%1$d min</string>
     <string name="template_seconds">%1$d seconds</string>
 
@@ -295,4 +293,10 @@
     <string name="discover_clear_terms">Clear</string>
     <string name="discover_try_topic">Explore a topic</string>
     <string name="discover_search_hint">Search by title, creator or RSS feed URL.</string>
+    <string name="dialog_add_to_list_title">Add to folder</string>
+    <string name="layout_error_load_podcasts">Podcasts couldn\'t be loaded. Check your internet connection and try again.</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 </resources>

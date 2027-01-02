@@ -179,7 +179,7 @@ fun PodcastEpisodeDetailView(
                             .size(128.dp)
                             .shadow(
                                 elevation = 8.dp,
-                                shape = RoundedCornerShape(18.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 clip = true
                             ),
 
@@ -359,7 +359,7 @@ fun PodcastEpisodeDetailView(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(RoundedCornerShape(24.dp))
                                     .clickable(enabled = !localState.isActive && !episodeExtras.isLocalTranscript) {
                                         app.podiumpodcasts.podium.api.transcription.LocalTranscriptionWorker.enqueue(
                                             context = episodeContext.applicationContext,
@@ -568,7 +568,7 @@ fun PodcastEpisodeDetailView(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(22.dp))
+                                    .clip(RoundedCornerShape(24.dp))
                                     .clickable(canExpandDescription || expandDescription) {
                                         expandDescription = !expandDescription
                                     },

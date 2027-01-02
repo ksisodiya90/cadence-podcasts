@@ -107,7 +107,7 @@ fun SettingsAppearancePane(
             // 1. Visual Theme Mode Selector (System · Light · Dark)
             item(key = "THEME_MODE_CARD") {
                 Surface(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Column(
@@ -173,7 +173,7 @@ fun SettingsAppearancePane(
             // 2. Expressive Accent Color Swatches (Material You Wallpaper + Curated Swatches)
             item(key = "ACCENT_PALETTE_CARD") {
                 Surface(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Column(
@@ -317,7 +317,7 @@ private fun ThemeModeOptionChip(
         modifier = modifier
             .height(66.dp)
             .bouncyClickable(pressedScale = 0.93f, onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = bg,
         contentColor = fg
     ) {

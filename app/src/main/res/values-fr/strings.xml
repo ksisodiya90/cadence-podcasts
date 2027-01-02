@@ -4,7 +4,7 @@
     <string name="app_name_alternative">Podcasts</string>
     <string name="badge_powered_by_apple_podcasts">Via Apple Podcasts</string>
     <string name="badge_powered_by_apple_podcasts_text">%1$s utilise plusieurs APIs d\'Apple fournissant les fonctionnalités \"Recherche\" et \"Découvrir\". Vous pouvez désactiver l\'utilisation des APIs Apple dans les paramètres.</string>
-    <string name="common_action_abort">Abandonner</string>
+    <string name="common_action_abort">Annuler</string>
     <string name="common_action_add">Ajouter</string>
     <string name="common_action_add_to_favorites">Ajouter aux favoris</string>
     <string name="common_action_add_to_queue">Ajouter à la file d\'attente</string>
@@ -35,7 +35,6 @@
     <string name="common_action_undo">Annuler</string>
     <string name="common_action_unsubscribe">Se désabonner</string>
     <string name="common_action_wait">Patientez</string>
-    <string name="common_action_yes">Oui</string>
     <string name="common_are_you_sure">Êtes-vous sûr ?</string>
     <string name="common_ascending">Croissant</string>
     <string name="common_audio_file">Fichier audio</string>
@@ -133,7 +132,6 @@
     <string name="snackbar_reset_progress">Réinitaliser la progression</string>
     <string name="system_lists_favorites_label">Favoris</string>
     <string name="system_lists_hear_later_label">Écouter plus tard</string>
-    <string name="template_elements">%1$d éléments</string>
     <string name="template_min">%1$d minutes</string>
     <string name="template_seconds">%1$d secondes</string>
     <string name="topic_all">Tout</string>
@@ -280,4 +278,11 @@
     <string name="route_home_hero_page_indicator">%1$d sur %2$d</string>
     <string name="database_export_retry">Réessayer la sauvegarde</string>
     <string name="database_export_failed">Impossible de créer ou de partager la sauvegarde. Appuyez pour réessayer.</string>
+    <string name="dialog_add_to_list_title">Ajouter à une liste</string>
+    <string name="layout_error_load_podcasts">Impossible de charger les podcasts. Vérifiez votre connexion Internet et réessayez.</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d éléments</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
 </resources>

@@ -1,5 +1,6 @@
 package app.podiumpodcasts.podium.ui.route.library
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,12 +78,14 @@ fun LibrarySearch(
     }
 
     AppBarWithSearch(
+        modifier = Modifier.padding(horizontal = 8.dp),
         state = searchBarState,
         colors = SearchBarDefaults.appBarWithSearchColors(
             scrolledAppBarContainerColor = MaterialTheme.colorScheme.surface
         ),
         inputField = {
             CommonSearchInputField(
+                modifier = Modifier.fillMaxWidth(),
                 enabled = searchBarState.currentValue == SearchBarValue.Expanded,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
@@ -184,8 +187,8 @@ private fun SearchContent(
                                         LazyRow(
                                             Modifier.animateItem(),
                                             contentPadding = PaddingValues(
-                                                start = 16.dp,
-                                                end = 16.dp
+                                                start = 8.dp,
+                                                end = 8.dp
                                             )
                                         ) {
                                             items(

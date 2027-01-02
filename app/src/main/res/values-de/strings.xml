@@ -36,7 +36,6 @@
     <string name="common_action_undo">Rückgängig</string>
     <string name="common_action_unsubscribe">Abbestellen</string>
     <string name="common_action_wait">Warten</string>
-    <string name="common_action_yes">Ja</string>
     <string name="common_are_you_sure">Bist du sicher?</string>
     <string name="common_ascending">Aufsteigend</string>
     <string name="common_audio_file">Audiodatei</string>
@@ -241,7 +240,6 @@
     <string name="system_lists_favorites_label">Favoriten</string>
     <string name="system_lists_hear_later_label">Später anhören</string>
 
-    <string name="template_elements">%1$d Elemente</string>
     <string name="template_min">%1$d Min</string>
     <string name="template_seconds">%1$d Sekunden</string>
 
@@ -295,4 +293,10 @@
     <string name="route_home_hero_page_indicator">%1$d von %2$d</string>
     <string name="database_export_retry">Backup erneut versuchen</string>
     <string name="database_export_failed">Das Backup konnte nicht erstellt oder geteilt werden. Tippe, um es erneut zu versuchen.</string>
+    <string name="dialog_add_to_list_title">Zu Liste hinzufügen</string>
+    <string name="layout_error_load_podcasts">Podcasts konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
 </resources>
