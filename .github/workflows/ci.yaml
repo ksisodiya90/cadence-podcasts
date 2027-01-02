@@ -19,9 +19,10 @@ jobs:
           java-version: '17'
           cache: gradle
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36'
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
       - name: Build and run regression tests
-        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest --tests '*StabilizationTest'
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest --tests '*stabilization.*'
       - name: Lint
         run: ./gradlew --no-daemon lintDebug
       - name: Upload reports
