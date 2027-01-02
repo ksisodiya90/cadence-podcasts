@@ -30,12 +30,11 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -66,9 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,6 +86,8 @@ import app.podiumpodcasts.podium.ui.component.model.PodcastCard
 import app.podiumpodcasts.podium.ui.component.model.SubscriptionCard
 import app.podiumpodcasts.podium.ui.component.model.episode.PodcastEpisodeListItem
 import app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage
+import app.podiumpodcasts.podium.ui.dialog.bottomsheet.PodcastPreviewBottomSheet
+import app.podiumpodcasts.podium.ui.dialog.bottomsheet.PodcastPreviewBottomSheetState
 import app.podiumpodcasts.podium.ui.formatEpisodePlayTime
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
@@ -126,6 +125,7 @@ fun HomeRoute(
     val db = LocalDatabase.current
     val settingsRepository = LocalSettingsRepository.current
     val scope = rememberCoroutineScope()
+    val trendingPreview = remember { PodcastPreviewBottomSheetState() }
     val isDarkTheme = LocalIsDarkTheme.current
     val lastThemeToggleMs = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
 
@@ -360,13 +360,6 @@ fun HomeRoute(
                         Section(
                             modifier = Modifier.animateItem(),
                             title = stringResource(R.string.route_continue_playing),
-                            badge = if (inlineContinuePlaying.size > 1) {
-                                {
-                                    Badge {
-                                        Text(text = inlineContinuePlaying.size.toString())
-                                    }
-                                }
-                            } else null,
                             onClickExpand = onClickContinuePlaying
                         ) {
                             androidx.compose.foundation.lazy.LazyRow(
@@ -378,7 +371,10 @@ fun HomeRoute(
                                     key = { idx -> "CP_${inlineContinuePlaying[idx].episode.id}" }
                                 ) { idx ->
                                     val item = inlineContinuePlaying[idx]
-                                    Box(modifier = Modifier.width(328.dp)) {
+                                    Box(
+                                        // A single card fills the row, so nothing looks missing beside it
+                                        modifier = if (inlineContinuePlaying.size == 1) Modifier.fillParentMaxWidth() else Modifier.width(328.dp)
+                                    ) {
                                         PodcastEpisodeListItem(
                                             bundle = item.toPodcastEpisodeBundle(),
                                             index = 0,
@@ -408,11 +404,6 @@ fun HomeRoute(
                         Section(
                             modifier = Modifier.animateItem(),
                             title = stringResource(R.string.route_new_episodes),
-                            badge = {
-                                Badge {
-                                    Text(text = inlineNewEpisodes.size.toString())
-                                }
-                            },
                             onClickExpand = onClickNewEpisodes
                         ) {
                             val count = inlineNewEpisodes.size
@@ -509,7 +500,7 @@ fun HomeRoute(
                                         Box(modifier = Modifier.width(126.dp)) {
                                             app.podiumpodcasts.podium.ui.component.model.PodcastPreviewCard(
                                                 podcast = show,
-                                                onClick = { onClickPodcast(show.fetchUrl) }
+                                                onClick = { trendingPreview.show(show) }
                                             )
                                         }
                                     }
@@ -541,6 +532,11 @@ fun HomeRoute(
             }
         }
     }
+
+    PodcastPreviewBottomSheet(
+        state = trendingPreview,
+        onOpenPodcast = { onClickPodcast(it.origin) }
+    )
 }
 
 /** Uses the player's progress once it knows the duration (it reports 1 ms until then), else the saved position. */
@@ -593,13 +589,6 @@ private fun HomeHeroEpisodeCarousel(
             val palette = remember(episode.imageSeedColor, enableArtworkColors) {
                 buildVibrantShowPalette(episode.imageSeedColor, enableArtworkColors)
             }
-            val parsedDescription = remember(episode.description) {
-                val cleaned = episode.description.trim()
-                if (cleaned.isEmpty()) "" else runCatching {
-                    AnnotatedString.fromHtml(cleaned.replace("\n", "<br>")).text
-                }.getOrElse { cleaned }
-            }
-
             val isCurrent = playerVm.metadataEpisodeId == episode.id
             val isPlayingThis = isCurrent && playerVm.isPlaying
 
@@ -639,12 +628,12 @@ private fun HomeHeroEpisodeCarousel(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(1.60f)
+                        .aspectRatio(1.50f)
                 ) {
                     ShimmerAsyncImage(
                         modifier = Modifier.fillMaxSize(),
                         model = episode.imageUrl,
-                        contentDescription = episode.title,
+                        contentDescription = null,
                         contentScale = ContentScale.Crop
                     )
 
@@ -682,47 +671,38 @@ private fun HomeHeroEpisodeCarousel(
                     )
                 }
 
-                // Centered Show Name + Bold Episode Title + 2-Line Description
+                // Centered Show Name + Bold Episode Title, opening the episode like the player's title does
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (episode.podcastTitle.isNotBlank()) {
-                        Text(
-                            text = episode.podcastTitle,
-                            style = Typography.labelLarge.copy(
-                                color = palette.onBackdropMuted,
-                                fontWeight = FontWeight.SemiBold
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(4.dp))
-                    }
+                    Column(
+                        modifier = Modifier.bouncyClickable(pressedScale = 0.97f) { onOpenEpisode(episode) },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (episode.podcastTitle.isNotBlank()) {
+                            Text(
+                                text = episode.podcastTitle,
+                                style = Typography.labelLarge.copy(
+                                    color = palette.onBackdropMuted,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(4.dp))
+                        }
 
-                    Text(
-                        text = episode.title,
-                        style = Typography.headlineSmall.copy(
-                            color = palette.onBackdrop,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 22.sp,
-                            lineHeight = 27.sp
-                        ),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
-                    )
-
-                    if (parsedDescription.isNotBlank()) {
-                        Spacer(Modifier.height(6.dp))
                         Text(
-                            text = parsedDescription,
-                            style = Typography.bodySmall.copy(
-                                color = palette.onBackdropMuted,
-                                lineHeight = 18.sp
+                            text = episode.title,
+                            style = Typography.headlineSmall.copy(
+                                color = palette.onBackdrop,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 22.sp,
+                                lineHeight = 27.sp
                             ),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -792,7 +772,7 @@ private fun HomeHeroEpisodeCarousel(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.MoreHoriz,
+                                    imageVector = Icons.Rounded.Info,
                                     contentDescription = stringResource(R.string.common_info),
                                     modifier = Modifier.size(22.dp)
                                 )

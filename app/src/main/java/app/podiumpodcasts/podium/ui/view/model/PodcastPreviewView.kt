@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.podiumpodcasts.podium.R
@@ -367,7 +368,10 @@ fun PodcastPreviewView(
 
                     is PodcastPreviewState.Error -> {
                         ErrorLayout {
-                            Text(state.reason)
+                            Text(
+                                text = stringResource(R.string.layout_error_load_podcasts),
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }

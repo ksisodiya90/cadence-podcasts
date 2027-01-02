@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
@@ -40,7 +41,11 @@ fun CommonSearchInputField(
         enabled = enabled,
         textFieldState = textFieldState,
         searchBarState = searchBarState,
-        colors = appBarWithSearchColors.searchBarColors.inputFieldColors,
+        // Collapsed, the field is disabled but still opens search, so it must not look switched off
+        colors = appBarWithSearchColors.searchBarColors.inputFieldColors.copy(
+            disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
         onSearch = { onSearch(it) },
         placeholder = {
             Text(

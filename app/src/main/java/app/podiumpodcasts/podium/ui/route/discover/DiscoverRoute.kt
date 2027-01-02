@@ -10,13 +10,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -27,7 +30,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
@@ -48,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -121,6 +125,7 @@ fun DiscoverRoute(
 
     val textFieldState = rememberTextFieldState()
     val searchBarState = rememberSearchBarState()
+    val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
     val showCountryCodeSelector = remember { mutableStateOf(false) }
 
     LaunchedEffect(
@@ -140,7 +145,11 @@ fun DiscoverRoute(
     )
     val activeState = vm.states[activeKey] ?: State.Loading()
 
+    // A new list starts at the top, and may be too short to scroll the search bar back in
+    LaunchedEffect(activeKey) { scrollBehavior.scrollOffset = 0f }
+
     Scaffold(
+        Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         // The bottom space is the grid's own padding, so items scroll behind the floating bar.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets
             .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
@@ -150,6 +159,7 @@ fun DiscoverRoute(
                 includeApple = !disableApplePodcastsApi,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
+                scrollBehavior = scrollBehavior,
                 actions = {
                     if (vm.selectedSource == DiscoverSource.APPLE_CHARTS) {
                         Surface(
@@ -184,12 +194,15 @@ fun DiscoverRoute(
             )
         }
     ) { inset ->
+        val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Column(
             modifier = Modifier
                 .padding(inset)
+                // With the search bar scrolled away, the filters stop below the status bar
+                .padding(top = (statusBarHeight - inset.calculateTopPadding()).coerceAtLeast(0.dp))
                 .fillMaxSize()
         ) {
-            // Row 1: Concise 34dp Multi-Source Switcher Pills (Chapters & CC · Apple Charts · Podverse · fyyd)
+            // Row 1: Concise 34dp Multi-Source Switcher Pills (Top charts · Chapters & transcripts · Podverse · fyyd)
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
@@ -202,15 +215,6 @@ fun DiscoverRoute(
                         label = source.shortLabel,
                         selected = isSelected,
                         highEmphasis = true,
-                        leadingIcon = if (source == DiscoverSource.CHAPTERS_AND_CC) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Rounded.AutoAwesome,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        } else null,
                         onClick = { vm.selectedSource = source }
                     )
                 }
@@ -288,7 +292,7 @@ fun DiscoverRoute(
                                             PodcastPreviewCard(
                                                 podcast = item,
                                                 titleMaxLines = 2,
-                                                onClick = { vm.clickPodcastPreview(item) }
+                                                onClick = { vm.previewBottomSheetState.show(item) }
                                             )
                                             if (vm.selectedSource == DiscoverSource.APPLE_CHARTS) {
                                                 Surface(
@@ -340,25 +344,7 @@ fun DiscoverRoute(
                                         style = Typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Surface(
-                                        modifier = Modifier
-                                            .height(40.dp)
-                                            .bouncyClickable {
-                                                vm.loadCurrent(discoverCountryCode, forceRefresh = true)
-                                            },
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 16.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Text("Retry", style = Typography.labelLarge.copy(fontWeight = FontWeight.Bold))
-                                        }
-                                    }
+                                    DiscoverRetryButton { vm.loadCurrent(discoverCountryCode, forceRefresh = true) }
                                 }
                             }
                         }
@@ -386,11 +372,10 @@ fun DiscoverRoute(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DiscoverFilterPill(
+internal fun DiscoverFilterPill(
     label: String,
     selected: Boolean,
     highEmphasis: Boolean,
-    leadingIcon: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val bg by animateColorAsState(
@@ -428,7 +413,6 @@ private fun DiscoverFilterPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)
         ) {
-            if (leadingIcon != null) leadingIcon()
             Text(
                 text = label,
                 style = Typography.labelMedium.copy(
@@ -438,6 +422,27 @@ private fun DiscoverFilterPill(
                 color = fg,
                 maxLines = 1
             )
+        }
+    }
+}
+
+@Composable
+internal fun DiscoverRetryButton(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .height(48.dp)
+            .bouncyClickable(onClick = onClick),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text("Retry", style = Typography.labelLarge.copy(fontWeight = FontWeight.Bold))
         }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -46,7 +47,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Favorite
@@ -54,7 +54,6 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Forward30
 import androidx.compose.material.icons.rounded.Forward5
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -85,6 +84,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -103,6 +103,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -117,7 +120,6 @@ import app.podiumpodcasts.podium.api.directory.P20SubFilter
 import app.podiumpodcasts.podium.api.rss.EpisodeExtras
 import app.podiumpodcasts.podium.api.rss.EpisodeExtrasRepository
 import app.podiumpodcasts.podium.api.rss.PodcastChapter
-import app.podiumpodcasts.podium.manager.DownloadManager
 import app.podiumpodcasts.podium.ui.component.common.AnimatedEqualizerBars
 import app.podiumpodcasts.podium.ui.component.common.SwitchableDynamicMaterialExpressiveTheme
 import app.podiumpodcasts.podium.ui.component.common.VibrantShowPalette
@@ -997,6 +999,11 @@ private fun ExpandedNowPlayingContent(
     onOpenFolders: () -> Unit,
     onOpenSleepTimer: () -> Unit
 ) {
+    // Only a timed transcript can follow the audio; any other opens in the full sheet.
+    val hasLiveTranscript = extras.isTranscriptSynced && extras.transcriptCues.isNotEmpty()
+    val showLiveSentence = showInlineTranscript && hasLiveTranscript
+    val liveShade by animateFloatAsState(if (showLiveSentence) 0.94f else 0f, label = "liveSentenceShade")
+
     val containerModifier = if (compactHeight) {
         Modifier
             .fillMaxSize()
@@ -1019,7 +1026,12 @@ private fun ExpandedNowPlayingContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (compactHeight) Modifier.height(250.dp) else Modifier.weight(1f)
+                    if (compactHeight) {
+                        // Large system text needs more room below the top buttons; this layout scrolls
+                        Modifier.height(if (LocalDensity.current.fontScale > 1.3f) 320.dp else 250.dp)
+                    } else {
+                        Modifier.weight(1f)
+                    }
                 )
                 .then(albumSwipeModifier)
         ) {
@@ -1162,21 +1174,37 @@ private fun ExpandedNowPlayingContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.BottomCenter),
+                    .align(Alignment.BottomCenter)
+                    .drawBehind {
+                        // Fades the artwork out behind the live sentence so it stays readable on any cover
+                        val fade = (if (compactHeight) 16.dp else 48.dp).toPx()
+                        val shadeHeight = size.height + fade
+                        val shade = palette.backdrop.copy(alpha = liveShade)
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                0f to palette.backdrop.copy(alpha = 0f),
+                                fade / shadeHeight to shade,
+                                1f to shade,
+                                startY = -fade,
+                                endY = size.height
+                            ),
+                            topLeft = Offset(0f, -fade),
+                            size = Size(size.width, shadeHeight)
+                        )
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AnimatedVisibility(
-                    visible = showInlineTranscript && extras.transcriptCues.isNotEmpty(),
+                    visible = showLiveSentence,
                     enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
                     exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
-                    label = "inlineTranscriptPanel"
+                    label = "liveTranscriptSentence"
                 ) {
-                    InlineTranscriptPanel(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    LiveTranscriptSentence(
+                        modifier = Modifier.padding(horizontal = 24.dp),
                         vm = vm,
                         cues = extras.transcriptCues,
                         palette = palette,
-                        isSynced = extras.isTranscriptSynced,
                         compactHeight = compactHeight,
                         onExpand = onOpenTranscript
                     )
@@ -1227,7 +1255,7 @@ private fun ExpandedNowPlayingContent(
                             lineHeight = 28.sp
                         ),
                         textAlign = TextAlign.Center,
-                        maxLines = 2,
+                        maxLines = if (compactHeight && showLiveSentence) 1 else 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -1326,16 +1354,17 @@ private fun ExpandedNowPlayingContent(
                         onClick = onOpenChapters
                     )
 
-                    // 4) Transcript pill: shows and hides the inline panel; opens the full sheet when there is no transcript
+                    // 4) Transcript pill: shows and hides the live sentence; opens the full sheet when there is none
                     val hasTranscript = extras.transcriptCues.isNotEmpty()
                     ExpandedActionPill(
                         icon = Icons.Rounded.Subtitles,
                         label = "Transcript",
-                        active = hasTranscript && showInlineTranscript,
+                        active = showLiveSentence,
+                        toggled = showLiveSentence.takeIf { hasLiveTranscript },
                         dimmed = !hasTranscript && !isLoadingExtras,
                         palette = palette,
                         onClick = {
-                            if (hasTranscript) onToggleInlineTranscript() else onOpenTranscript()
+                            if (hasLiveTranscript) onToggleInlineTranscript() else onOpenTranscript()
                         }
                     )
 
@@ -1484,6 +1513,7 @@ private fun ExpandedActionPill(
     label: String,
     active: Boolean,
     dimmed: Boolean = false,
+    toggled: Boolean? = null,
     palette: VibrantShowPalette,
     onClick: () -> Unit
 ) {
@@ -1509,6 +1539,7 @@ private fun ExpandedActionPill(
     Surface(
         modifier = Modifier
             .height(40.dp)
+            .semantics { if (toggled != null) toggleableState = ToggleableState(toggled) }
             .bouncyClickable(onClick = onClick),
         shape = CircleShape,
         color = containerColor,

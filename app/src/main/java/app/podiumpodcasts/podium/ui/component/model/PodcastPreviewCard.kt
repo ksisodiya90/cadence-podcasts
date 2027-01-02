@@ -68,7 +68,7 @@ fun PodcastPreviewCard(
             ShimmerAsyncImage(
                 modifier = Modifier.fillMaxSize(),
                 model = podcast.imageUrl,
-                contentDescription = podcast.title,
+                contentDescription = null,
                 contentScale = ContentScale.Crop
             )
 
@@ -134,8 +134,8 @@ fun PodcastPreviewCard(
             maxLines = titleMaxLines,
             overflow = TextOverflow.Ellipsis,
             style = Typography.titleSmallEmphasized.copy(
-                fontSize = 13.sp,
-                lineHeight = 17.sp,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold
             ),
             color = MaterialTheme.colorScheme.onSurface
@@ -147,7 +147,7 @@ fun PodcastPreviewCard(
                 text = podcast.author,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = Typography.labelSmall.copy(fontSize = 11.sp),
+                style = Typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

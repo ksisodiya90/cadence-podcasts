@@ -3,7 +3,6 @@ package app.podiumpodcasts.podium.ui.component.common
 import android.graphics.Color as AndroidColor
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -197,12 +196,14 @@ fun buildVibrantShowPalette(
             sat.coerceIn(0.56f, 0.84f),
             value.coerceIn(0.50f, 0.72f)
         )
+        // Yellow, green and teal look far brighter than red or blue at the same value: darken them
+        // until the light text on top reaches 4.5:1.
+        while (Color(AndroidColor.HSVToColor(vibrantHsv)).luminance() > 0.15f) vibrantHsv[2] -= 0.01f
         Color(AndroidColor.HSVToColor(vibrantHsv))
     }
 
-    val isLightBackdrop = backdrop.luminance() > 0.46f
-    val onBackdrop = if (isLightBackdrop) Color(0xFF141218) else Color(0xFFFDFBFF)
-    val onBackdropMuted = onBackdrop.copy(alpha = 0.78f)
+    val onBackdrop = Color(0xFFFDFBFF)
+    val onBackdropMuted = onBackdrop.copy(alpha = 0.92f)
 
     return if (isDeepMoody) {
         val accentLight = Color(AndroidColor.HSVToColor(floatArrayOf(hue, sat.coerceIn(0.18f, 0.42f), 0.92f)))
@@ -253,7 +254,7 @@ fun buildVibrantShowPalette(
             darkChipContainer = darkChip,
             darkChipContent = Color(0xFFFDFBFF),
             transportSideContainer = sideGlass,
-            transportSideContent = if (sideGlass.luminance() > 0.42f) inkColor else Color.White,
+            transportSideContent = if (sideGlass.luminance() > 0.30f) inkColor else Color.White,
             transportCenterContainer = centerBright,
             transportCenterContent = inkColor,
             trackActive = onBackdrop,

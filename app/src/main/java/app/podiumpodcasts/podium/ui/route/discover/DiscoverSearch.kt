@@ -1,7 +1,6 @@
 package app.podiumpodcasts.podium.ui.route.discover
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.layout.Row
@@ -27,7 +25,6 @@ import androidx.compose.material3.TextButton
 import app.podiumpodcasts.podium.ui.vm.discover.Topics
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.AppBarWithSearch
 import androidx.compose.material3.ExpandedFullScreenContainedSearchBar
@@ -35,9 +32,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarScrollBehavior
 import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
@@ -50,14 +47,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.ui.component.common.CommonSearchInputField
-import app.podiumpodcasts.podium.ui.component.common.bouncyClickable
 import app.podiumpodcasts.podium.ui.component.layout.ErrorLayout
 import app.podiumpodcasts.podium.ui.component.layout.InfoLayout
 import app.podiumpodcasts.podium.ui.component.layout.LoadingLayout
@@ -77,6 +72,7 @@ fun DiscoverSearch(
 
     searchBarState: SearchBarState = rememberSearchBarState(),
     textFieldState: TextFieldState = rememberTextFieldState(),
+    scrollBehavior: SearchBarScrollBehavior? = null,
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit)? = null,
 
@@ -101,7 +97,7 @@ fun DiscoverSearch(
     )
 
     AppBarWithSearch(
-        modifier = Modifier.padding(start = 8.dp),
+        modifier = Modifier.padding(start = 8.dp, end = 4.dp),
         state = searchBarState,
         colors = appBarWithSearchColors,
         inputField = {
@@ -114,7 +110,8 @@ fun DiscoverSearch(
             )
         },
         navigationIcon = navigationIcon,
-        actions = actions
+        actions = actions,
+        scrollBehavior = scrollBehavior
     )
 
     ExpandedFullScreenContainedSearchBar(
@@ -167,7 +164,7 @@ fun DiscoverSearch(
                         }
                     }
                 }
-            } else SearchContent(vm = vm)
+            } else SearchContent(vm = vm, onRetry = { submit(textFieldState.text.toString()) })
         }
     }
 
@@ -184,7 +181,8 @@ fun DiscoverSearch(
 
 @Composable
 private fun SearchContent(
-    vm: DiscoverSearchViewModel
+    vm: DiscoverSearchViewModel,
+    onRetry: () -> Unit
 ) {
     AnimatedContent(
         targetState = vm.state.value,
@@ -224,7 +222,8 @@ private fun SearchContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             item {
-                                SearchSourceChip(
+                                DiscoverFilterPill(
+                                    highEmphasis = false,
                                     label = "All (${state.result.size})",
                                     selected = selectedSource == null,
                                     onClick = { vm.selectedSourceFilter.value = null }
@@ -232,7 +231,8 @@ private fun SearchContent(
                             }
                             items(sources) { src ->
                                 val count = state.result.count { it.sourceLabel == src }
-                                SearchSourceChip(
+                                DiscoverFilterPill(
+                                    highEmphasis = false,
                                     label = "$src ($count)",
                                     selected = selectedSource == src,
                                     onClick = { vm.selectedSourceFilter.value = src }
@@ -281,50 +281,18 @@ private fun SearchContent(
 
             is DiscoverSearchState.Error -> {
                 ErrorLayout {
-                    Text(
-                        text = stringResource(R.string.layout_error_load_podcasts),
-                        textAlign = TextAlign.Center
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.layout_error_load_podcasts),
+                            textAlign = TextAlign.Center
+                        )
+                        DiscoverRetryButton(onRetry)
+                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SearchSourceChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val bg by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        label = "searchSrcBg"
-    )
-    val fg by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "searchSrcFg"
-    )
-    Surface(
-        modifier = Modifier
-            .height(32.dp)
-            .bouncyClickable(pressedScale = 0.92f, onClick = onClick),
-        shape = CircleShape,
-        color = bg,
-        contentColor = fg
-    ) {
-        Box(
-            modifier = Modifier.padding(horizontal = 12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = label,
-                style = Typography.labelMedium.copy(
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    fontSize = 12.sp
-                ),
-                color = fg
-            )
         }
     }
 }
