@@ -42,10 +42,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -84,15 +87,12 @@ fun DiscoverSearch(
 
     val vm = viewModel(key = countryCode) { DiscoverSearchViewModel(countryCode, db) }
 
-    val recent = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    val context = LocalContext.current
+    var recent by remember { mutableStateOf(loadSearchHistory(context)) }
     fun submit(input: String) {
         val term = input.trim()
-        // Keep history in memory only. Feed links can contain private access tokens.
-        if (term.isNotBlank() && !term.contains("://") && !term.contains('/') && !term.contains('?')) {
-            recent.removeAll { it.equals(term, ignoreCase = true) }
-            recent.add(0, term)
-            if (recent.size > 5) recent.removeAt(recent.lastIndex)
-        }
+        recent = cleanSearchHistory(listOf(term) + recent)
+        saveSearchHistory(context, recent)
         vm.search(term, includeApple = includeApple)
     }
 
@@ -140,7 +140,10 @@ fun DiscoverSearch(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.discover_recent_terms), style = MaterialTheme.typography.titleMedium)
-                                TextButton(onClick = { recent.clear() }) {
+                                TextButton(onClick = {
+                                    recent = emptyList()
+                                    saveSearchHistory(context, recent)
+                                }) {
                                     Text(stringResource(R.string.discover_clear_terms))
                                 }
                             }
